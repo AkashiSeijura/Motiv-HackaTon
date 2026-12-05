@@ -9,6 +9,7 @@ from inspect import isawaitable
 
 from contracts.chat import ChatRequest, Intent
 from services.agent import rules
+from services.agent.answer_check import number_tokens
 from services.agent.charge_context import is_charge_clarification, is_service_reference, select_charges
 
 
@@ -59,16 +60,16 @@ class _Context:
     search_kb: KBSearch | None = None
 
 
+def _is_apn_prompt(text: str) -> bool:
+    text = text.casefold()
+    return "точку доступа (apn)" in text and "оператор" in text
+
+
 def is_apn_follow_up(body: ChatRequest) -> bool:
     if not body.history or body.history[-1].role != "assistant":
         return False
-    previous = body.history[-1].content.casefold()
     message = body.message.strip(" .!?…")
-    return (
-        "точку доступа (apn)" in previous
-        and "оператор" in previous
-        and _APN_FAILED.fullmatch(message) is not None
-    )
+    return _is_apn_prompt(body.history[-1].content) and _APN_FAILED.fullmatch(message) is not None
 
 
 def _own_charge_prompt(content: str) -> bool:
@@ -394,6 +395,49 @@ def profile_status(intent: Intent) -> str:
     return _PROFILE_STATUSES.get(intent, "Проверяю профиль…")
 
 
+def rewritable_message(events: list[dict]) -> int | None:
+    """Индекс сообщения правил, текст которого может переформулировать модель, или None.
+
+    Не переписываются ответы с передачей оператору, уточнения с вариантами ответа и тексты, по которым
+    маршрутизатор узнаёт продолжение диалога в истории (точное сравнение с _PICK_CHARGE и _NO_CHARGE, подсказка APN).
+    """
+    if any(event["type"] == "handoff" for event in events):
+        return None
+    for index, event in enumerate(events):
+        if event["type"] != "message":
+            continue
+        if event["text"] in {_PICK_CHARGE, _NO_CHARGE} or _is_apn_prompt(event["text"]):
+            continue
+        if any(button.get("kind") == "reply" for button in event.get("buttons", ())):
+            continue
+        return index
+    return None
+
+
+# Значения карточек правил, которые модель может упомянуть в ответе по намерению. Остальным профиль не нужен.
+_INTERNET_FACTS = ("balance_card", "tariff_card", "charge_date_card", "quota_card")
+_ANSWER_FACT_CARDS = {
+    Intent.INTERNET_DOWN: _INTERNET_FACTS,
+    Intent.SLOW_INTERNET: _INTERNET_FACTS,
+    Intent.NO_SIGNAL: ("balance_card",),
+}
+
+
+def answer_facts(intent: Intent, profile: dict, event: dict) -> dict[str, str]:
+    """Все числа и даты, которые разрешено упомянуть: значения карточек правил, подписи кнопок, числа draft."""
+    facts = {}
+    for name in _ANSWER_FACT_CARDS.get(intent, ()):
+        card = getattr(rules, name)(profile)
+        for row in card["rows"] if card else ():
+            facts.setdefault(row["label"], row["value"])
+    labels = [button["label"] for button in event.get("buttons", ()) if any(char.isdigit() for char in button["label"])]
+    for number, label in enumerate(labels, 1):
+        facts[f"Кнопка {number}"] = label
+    if tokens := number_tokens(event["text"]):
+        facts["Числа из черновика"] = "; ".join(tokens)
+    return facts
+
+
 async def route_intent(
     intent: Intent,
     body: ChatRequest,
@@ -411,3 +455,34 @@ async def route_intent(
     result = _ROUTES[intent](context)
     events = await result if isawaitable(result) else result
     return [_with_handoff_context(event, context) for event in events]
+
+
+# Бонус кейса: агент сам замечает проблему при открытии приложения. Причина и сумма — из той же
+# диагностики, что и в чате; плашка ведёт в чат с сообщением «Не работает интернет».
+_PROACTIVE_TEXTS = {
+    1: "В вашем регионе действуют ограничения: работают сервисы из белого списка.",
+    2: "На SIM действует период охлаждения, мобильный интернет ограничен.",
+    3: "Абонплата не списалась. Пополните баланс минимум на {amount}.",
+    4: "Пакет интернета закончился, скорость снижена до следующего списания абонплаты.",
+    5: "Баланс отрицательный. Пополните его минимум на {amount}.",
+    6: "Услуга «Мобильный интернет» не подключена.",
+    7: "Активен «Доступный интернет»: работают только Госуслуги и ВКонтакте.",
+}
+
+
+def proactive_hint(profile: dict) -> dict | None:
+    """Плашка для главного экрана или None, если по профилю с интернетом всё в порядке."""
+    diagnosis = rules.diagnose_internet(profile)
+    text = _PROACTIVE_TEXTS.get(diagnosis.reason_id)
+    if text is None:
+        return None
+    if "{amount}" in text:
+        if diagnosis.top_up_min_rub is None:
+            return None
+        text = text.format(amount=rules._rubles(diagnosis.top_up_min_rub))
+    return {
+        "title": "Похоже, не работает интернет",
+        "text": text,
+        "message": "Не работает интернет",
+        "button": "Проверить",
+    }
