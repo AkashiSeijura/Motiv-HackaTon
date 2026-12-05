@@ -25,5 +25,6 @@ class StandProfileTests(unittest.TestCase):
 
     def test_subscription_charges(self):
         card = explain_charges(PROFILES["9000000011"], "Почему списали деньги?")
-        self.assertEqual(card["rows"], [{"label": "Новости", "value": "5,00 ₽"},
-                                        {"label": "Афиша", "value": "7,00 ₽"}])
+        self.assertEqual(card["rows"], [{"label": "Афиша", "value": "7,00 ₽"},
+                                        {"label": "Новости", "value": "5,00 ₽"},
+                                        {"label": "Итого", "value": "12,00 ₽"}])

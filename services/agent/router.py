@@ -1,6 +1,7 @@
 """Маршрутизирует намерения чата и переводит результаты правил в события."""
 
 import re
+from decimal import Decimal
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
@@ -264,6 +265,21 @@ async def _internet(context: _Context) -> list[dict]:
     return [diagnosis.event]
 
 
+def _same_charge(profile: dict) -> bool:
+    """Все найденные платные операции относятся к одной услуге: их можно показать одной строкой без уточнения."""
+    operations = profile.get("detalization", {}).get("operations", [])
+    keys = set()
+    for operation in operations:
+        if not isinstance(operation, dict):
+            continue
+        price = operation.get("price")
+        if not isinstance(price, int | float | Decimal) or isinstance(price, bool) or price <= 0:
+            continue
+        code = operation.get("service_id")
+        keys.add(("service", code) if type(code) is int else ("name", operation.get("name") or operation.get("type")))
+    return len(keys) == 1
+
+
 def _charges(context: _Context) -> list[dict]:
     message = context.body.message
     if _MONEY_REVIEW.search(message):
@@ -274,21 +290,16 @@ def _charges(context: _Context) -> list[dict]:
             (turn.content for turn in reversed(context.body.history[:-1]) if turn.role == "user"), "",
         )
     selected = select_charges(context.profile, message, context.today, previous_message=previous_message)
-    if selected.ambiguous_filters or (selected.has_filter and selected.positive_operations > 1):
+    if selected.ambiguous_filters or (
+        selected.has_filter and selected.positive_operations > 1 and not _same_charge(selected.profile)
+    ):
         return [{"type": "message", "text": _PICK_CHARGE}]
     if selected.has_filter and selected.positive_operations == 0:
         return [{"type": "message", "text": _NO_CHARGE}]
     result = rules.explain_charges(selected.profile, message)
-    events = result if isinstance(result, list) else [result]
-    if not selected.has_filter and selected.positive_operations > 1:
-        events = [
-            {**event, "buttons": [button for button in event["buttons"] if button.get("kind") != "service"]}
-            if "buttons" in event else event
-            for event in events
-        ]
-        if any(event.get("type") == "card" for event in events):
-            events.append({"type": "message", "text": _PICK_CHARGE})
-    return events
+    # Общий вопрос о списаниях получает сводку по услугам с кнопками отключения платных подписок,
+    # без требования уточнить одно списание.
+    return result if isinstance(result, list) else [result]
 
 
 _Route = Callable[[_Context], list[dict] | Awaitable[list[dict]]]

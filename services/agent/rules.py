@@ -400,10 +400,12 @@ def payment_status(profile: dict) -> list[dict]:
     def payment_time(value: object) -> datetime | None:
         if not isinstance(value, str):
             return None
+        # Стенд отдаёт дату платежа в виде «(17.11.26)».
+        value = value.strip().strip("()").strip()
         try:
             return datetime.fromisoformat(value)
         except ValueError:
-            for date_format in ("%d.%m.%Y %H:%M:%S", "%d.%m.%Y %H:%M", "%d.%m.%Y"):
+            for date_format in ("%d.%m.%Y %H:%M:%S", "%d.%m.%Y %H:%M", "%d.%m.%Y", "%d.%m.%y"):
                 try:
                     return datetime.strptime(value, date_format)
                 except ValueError:
@@ -454,6 +456,7 @@ def explain_charges(profile: dict, question: str) -> dict:
     """Объясняет подтверждённые операции и предлагает отключение платных услуг."""
     operations = _object(profile.get("detalization")).get("operations")
     rows = []
+    groups: dict[tuple, dict] = {}
     charged_services: dict[int, str] = {}
     checked = []
     incomplete = False
@@ -475,9 +478,27 @@ def explain_charges(profile: dict, question: str) -> dict:
                 description = "Платная услуга" if service else "Списание"
                 if isinstance(operation_type, str) and not service:
                     description = CHARGE_LABELS.get(operation_type, description)
-            rows.append({"label": description.strip(), "value": _rubles(price)})
+            label = description.strip()
+            key = ("service", service_id) if service else ("label", label)
+            group = groups.setdefault(key, {"label": label, "prices": []})
+            group["prices"].append(price)
             if service and service_id not in COOLDOWN_SERVICES:
-                charged_services.setdefault(service_id, description.strip())
+                charged_services.setdefault(service_id, label)
+
+    # Одинаковые списания сворачиваются в одну строку: «7 × 15,00 ₽ = 105,00 ₽». Самые крупные суммы сверху.
+    ordered = sorted(groups.items(), key=lambda item: sum(item[1]["prices"]), reverse=True)
+    for _, group in ordered:
+        prices = group["prices"]
+        total = sum(prices, Decimal("0"))
+        if len(prices) == 1:
+            value = _rubles(total)
+        elif len(set(prices)) == 1:
+            value = f"{len(prices)} × {_rubles(prices[0])} = {_rubles(total)}"
+        else:
+            value = f"{len(prices)} списаний = {_rubles(total)}"
+        rows.append({"label": group["label"], "value": value})
+    if len(ordered) > 1:
+        rows.append({"label": "Итого", "value": _rubles(sum((sum(g["prices"]) for _, g in ordered), Decimal("0")))})
 
     if CHARGE_REVIEW.search(question):
         summary = "Абонент просит оспорить списание или вернуть деньги."
@@ -499,7 +520,10 @@ def explain_charges(profile: dict, question: str) -> dict:
         }
 
     buttons = []
-    for service_id, description in charged_services.items():
+    service_totals = {key[1]: sum(group["prices"]) for key, group in groups.items() if key[0] == "service"}
+    for service_id, description in sorted(charged_services.items(), key=lambda item: -service_totals.get(item[0], 0)):
+        if len(buttons) == 3:
+            break
         entry = _available_service(profile, service_id, "deactivate")
         if entry is not None:
             name = entry.get("name")
@@ -588,9 +612,13 @@ def diagnose_internet(
         text = "На вашей SIM действует период охлаждения. Для восстановления интернета пройдите проверку."
         if captcha_url:
             return message(text, {"kind": "link", "label": "Пройти проверку", "url": captcha_url})
+        # По базе знаний стенда ограничение снимается проверкой с капчей или исходящим звонком на любой номер.
         return message(
-            f"{text} Откройте ссылку из SMS от Мотива.",
-            handoff("На SIM действует период охлаждения. Абоненту предложено пройти проверку по ссылке из SMS."),
+            "На вашей SIM действует период охлаждения: по требованиям безопасности мобильный интернет ограничен. "
+            "Чтобы снять ограничение, пройдите проверку по ссылке с капчей или сделайте исходящий звонок "
+            "на любой номер. Если не поможет, позовите оператора.",
+            handoff("На SIM действует период охлаждения. Абоненту предложено пройти проверку "
+                    "или сделать исходящий звонок."),
         )
     if reason_id == 3:
         fee = _monthly_fee(_object(roaming))

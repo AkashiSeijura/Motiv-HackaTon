@@ -232,8 +232,10 @@ class ChargeRulesTests(unittest.TestCase):
         }
         event = explain_charges(profile, "За что списали деньги?")
         self.assertEqual(event["type"], "card")
+        # Повторяющиеся списания одной услуги сворачиваются, крупные суммы сверху, в конце итог.
         self.assertEqual([row["value"] for row in event["rows"]],
-                         ["120,10 ₽", "3,20 ₽", "22,30 ₽", "22,30 ₽", "2,00 ₽", "5,00 ₽"])
+                         ["120,10 ₽", "2 × 22,30 ₽ = 44,60 ₽", "5,00 ₽", "3,20 ₽", "2,00 ₽", "174,90 ₽"])
+        self.assertEqual(event["rows"][-1]["label"], "Итого")
         self.assertEqual(event["rows"][0]["label"], "Абонплата")
         self.assertEqual(event["buttons"][0],
                          {"kind": "service", "label": "Отключить «Подписка»", "service_id": 510, "action": "deactivate"})
@@ -247,3 +249,31 @@ class ChargeRulesTests(unittest.TestCase):
         unknown = explain_charges(profile, "Почему списали?")
         self.assertEqual(unknown["type"], "message")
         self.assertEqual([b["kind"] for b in unknown["buttons"]], ["handoff"])
+
+
+class ChargeGroupingTests(unittest.TestCase):
+    def test_daily_subscriptions_are_grouped_and_offer_deactivation(self):
+        operations = (
+            [{"type": "fee", "price": 15, "service_id": 2102, "name": "Гороскоп дня"}] * 7
+            + [{"type": "fee", "price": 3, "service_id": 2101, "name": "Мелодия вместо гудка"}] * 8
+            + [{"type": "fee", "price": 313, "name": "Свой тариф"}] * 3
+            + [{"type": "call", "price": 13, "name": "Звонок"}]
+            + [{"type": "fee", "price": 12, "service_id": 113, "name": "Переадресация"}]
+        )
+        catalog = [
+            {"id": 2102, "name": "Гороскоп дня", "is_active": True, "can_deactivate": True},
+            {"id": 2101, "name": "Мелодия вместо гудка", "is_active": True, "can_deactivate": True},
+            {"id": 113, "name": "Переадресация", "is_active": True, "can_deactivate": True},
+        ]
+        card = explain_charges({"detalization": {"operations": operations}, "available_services": catalog},
+                               "Почему списали деньги?")
+        self.assertEqual(card["rows"], [
+            {"label": "Свой тариф", "value": "3 × 313,00 ₽ = 939,00 ₽"},
+            {"label": "Гороскоп дня", "value": "7 × 15,00 ₽ = 105,00 ₽"},
+            {"label": "Мелодия вместо гудка", "value": "8 × 3,00 ₽ = 24,00 ₽"},
+            {"label": "Звонок", "value": "13,00 ₽"},
+            {"label": "Переадресация", "value": "12,00 ₽"},
+            {"label": "Итого", "value": "1093,00 ₽"},
+        ])
+        self.assertEqual([b.get("service_id") for b in card["buttons"]], [2102, 2101, 113, None])
+

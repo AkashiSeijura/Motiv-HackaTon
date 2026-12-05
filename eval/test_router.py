@@ -121,6 +121,20 @@ class ChargeRoutingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["rows"][0]["value"], "99,00 ₽")
         self.assertEqual(result["buttons"][0]["service_id"], 510)
 
+    async def test_amount_matching_one_service_needs_no_clarification(self):
+        profile = {
+            "detalization": {"operations": [
+                {"type": "fee", "price": "15", "date": "2026-12-01", "service_id": 2102, "name": "Гороскоп"},
+                {"type": "fee", "price": "15", "date": "2026-11-30", "service_id": 2102, "name": "Гороскоп"},
+                {"type": "fee", "price": "3", "date": "2026-11-30", "service_id": 2101, "name": "Мелодия"},
+            ]},
+            "available_services": [{"id": 2102, "name": "Гороскоп", "is_active": True, "can_deactivate": True}],
+        }
+        request = ChatRequest(message="Почему списали 15 рублей?")
+        result, = await route_intent(Intent.CHARGE_DISPUTE, request, profile, today=self.today)
+        self.assertEqual(result["rows"], [{"label": "Гороскоп", "value": "2 × 15,00 ₽ = 30,00 ₽"}])
+        self.assertEqual(result["buttons"][0]["service_id"], 2102)
+
     async def test_amount_ambiguity_can_be_resolved_by_follow_up(self):
         request = ChatRequest(message="Почему списали 22,30?")
         clarification, = await route_intent(Intent.CHARGE_DISPUTE, request, self.profile, today=self.today)
