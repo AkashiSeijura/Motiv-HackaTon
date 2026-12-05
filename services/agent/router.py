@@ -1,0 +1,258 @@
+"""Маршрутизирует намерения чата и переводит результаты правил в события."""
+
+import re
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta, timezone
+from functools import partial
+from inspect import isawaitable
+
+from contracts.chat import ChatRequest, Intent
+from services.agent import rules
+from services.agent.charge_context import is_charge_clarification, select_charges
+
+
+_QUESTION_LIMIT = 2000
+_SUMMARY_LIMIT = 4000
+_BILLING_TZ = timezone(timedelta(hours=5))
+_PICK_CHARGE = "Уточните дату, сумму или название услуги, чтобы я мог выделить одно списание."
+_NO_CHARGE = "По указанным данным не нашёл списания в доступной детализации. Проверьте дату или сумму."
+_APN_FAILED = re.compile(
+    r"(?:(?:проверил[аи]?|настроил[аи]?)\s+apn\s*[,—-]?\s*)?"
+    r"(?:(?:это\s+)?не\s+помогло|(?:интернет\s+)?вс[её]\s+равно\s+не\s+работает)",
+    re.IGNORECASE,
+)
+_NON_INTERNET_APN = re.compile(r"\b(?:mms|wap|ims|ммс)\b|мультимедийн", re.IGNORECASE)
+_MONEY_REVIEW = re.compile(
+    r"\b(?:верни(?:те)?|вернуть|возврат\w*|оспор\w*|возмест\w*|компенсац\w*|"
+    r"не\s+соглас(?:ен|на|ны))\b",
+    re.IGNORECASE,
+)
+
+APNLoader = Callable[[], Awaitable[tuple[dict, ...]]]
+
+
+@dataclass(frozen=True)
+class _Context:
+    intent: Intent
+    body: ChatRequest
+    profile: dict
+    has_profile: bool
+    today: date
+    owner_checked: bool
+    load_apn: APNLoader | None
+
+
+def is_apn_follow_up(body: ChatRequest) -> bool:
+    if not body.history or body.history[-1].role != "assistant":
+        return False
+    previous = body.history[-1].content.casefold()
+    message = body.message.strip(" .!?…")
+    return (
+        "точку доступа (apn)" in previous
+        and "оператор" in previous
+        and _APN_FAILED.fullmatch(message) is not None
+    )
+
+
+def is_charge_follow_up(body: ChatRequest) -> bool:
+    return (
+        len(body.history) >= 2
+        and body.history[-1].role == "assistant"
+        and body.history[-1].content in {_PICK_CHARGE, _NO_CHARGE}
+        and is_charge_clarification(body.message)
+    )
+
+
+def _handoff(summary: str, checked: tuple[str, ...] = ()) -> dict:
+    return {"type": "handoff", "summary": summary, "checked": list(checked)}
+
+
+def _complete_handoff(event: dict, context: _Context) -> dict:
+    checked = list(event.get("checked") or ())
+    if context.has_profile:
+        checked.append("профиль абонента")
+    if context.owner_checked:
+        checked.append("владелец номера")
+    facts = []
+    card = rules.balance_card(context.profile)
+    if card is not None:
+        facts.append(f"баланс {card['rows'][0]['value']}")
+    tariff = context.profile
+    for key in ("billing", "tariff", "tariffPlan"):
+        value = tariff.get(key)
+        tariff = value if isinstance(value, dict) else {}
+    name = tariff.get("name")
+    if isinstance(name, str) and name.strip():
+        facts.append(f"тариф «{name.strip()[:120]}»")
+    summary = event["summary"]
+    if facts:
+        summary += " В профиле указаны " + ", ".join(facts) + "."
+    return {
+        **event,
+        "question": (event.get("question") or context.body.message)[:_QUESTION_LIMIT],
+        "summary": summary[:_SUMMARY_LIMIT],
+        "checked": list(dict.fromkeys(checked)),
+        "intent": context.intent.value,
+    }
+
+
+def _with_handoff_context(event: dict, context: _Context) -> dict:
+    if event.get("type") == "handoff":
+        return _complete_handoff(event, context)
+    if "buttons" in event:
+        return {
+            **event,
+            "buttons": [
+                _complete_handoff(button, context) if button.get("kind") == "handoff" else button
+                for button in event["buttons"]
+            ],
+        }
+    return event
+
+
+def _off_topic(context: _Context) -> list[dict]:
+    return [{"type": "message", "text": "Я помогаю с услугами Мотива. Что проверить по вашему номеру?"}]
+
+
+def _unclear(context: _Context) -> list[dict]:
+    return [{
+        "type": "message",
+        "text": "Что хотите проверить?",
+        "buttons": [
+            {"kind": "reply", "label": "Баланс", "text": "Проверь баланс"},
+            {"kind": "reply", "label": "Интернет", "text": "Не работает интернет"},
+            {"kind": "reply", "label": "Списания", "text": "Почему списали деньги?"},
+        ],
+    }]
+
+
+def _operator(summary: str, context: _Context) -> list[dict]:
+    return [_handoff(summary)]
+
+
+def _card(rule: str, context: _Context) -> list[dict]:
+    render = getattr(rules, rule)
+    card = render(context.profile)
+    if card is not None:
+        return [card]
+    text = "Стенд не вернул данные для ответа. Передать вопрос оператору?"
+    if context.intent == Intent.BALANCE:
+        text = "Стенд не вернул полный баланс. Передать вопрос оператору?"
+    return [{
+        "type": "message",
+        "text": text,
+        "buttons": [{
+            "kind": "handoff",
+            "label": "Позвать оператора",
+            "summary": "В профиле недостаточно данных для ответа на вопрос абонента.",
+        }],
+    }]
+
+
+def _service(action: str, context: _Context) -> list[dict]:
+    return rules.service_offer(context.profile, action, context.body.message)
+
+
+def _apn_articles(articles: tuple[dict, ...]) -> tuple[dict, ...]:
+    return tuple(
+        article for article in articles
+        if not any(
+            isinstance(value := article.get(field), str) and _NON_INTERNET_APN.search(value)
+            for field in ("title", "section", "text")
+        )
+    )
+
+
+async def _internet(context: _Context) -> list[dict]:
+    diagnosis = rules.diagnose_internet(context.profile)
+    if is_apn_follow_up(context.body):
+        checked = tuple(getattr(diagnosis, "checked", ()))
+        return [_handoff("Абонент сообщил, что проверка точки доступа (APN) не восстановила интернет.", checked)]
+    if isinstance(diagnosis, list):
+        return diagnosis
+    if diagnosis.reason_id == 8 and context.load_apn is not None:
+        articles = _apn_articles(await context.load_apn())
+        diagnosis = rules.diagnose_internet(context.profile, apn_articles=articles)
+    return [diagnosis.event]
+
+
+def _charges(context: _Context) -> list[dict]:
+    message = context.body.message
+    if _MONEY_REVIEW.search(message):
+        return [_handoff("Абонент просит оспорить списание или вернуть деньги.")]
+    previous_message = ""
+    if is_charge_follow_up(context.body):
+        previous_message = next(
+            (turn.content for turn in reversed(context.body.history[:-1]) if turn.role == "user"), "",
+        )
+    selected = select_charges(context.profile, message, context.today, previous_message=previous_message)
+    if selected.ambiguous_filters or (selected.has_filter and selected.positive_operations > 1):
+        return [{"type": "message", "text": _PICK_CHARGE}]
+    if selected.has_filter and selected.positive_operations == 0:
+        return [{"type": "message", "text": _NO_CHARGE}]
+    result = rules.explain_charges(selected.profile, message)
+    events = result if isinstance(result, list) else [result]
+    if not selected.has_filter and selected.positive_operations > 1:
+        events = [
+            {**event, "buttons": [button for button in event["buttons"] if button.get("kind") != "service"]}
+            if "buttons" in event else event
+            for event in events
+        ]
+        if any(event.get("type") == "card" for event in events):
+            events.append({"type": "message", "text": _PICK_CHARGE})
+    return events
+
+
+_Route = Callable[[_Context], list[dict] | Awaitable[list[dict]]]
+_ROUTES: dict[Intent, _Route] = {
+    Intent.INTERNET_DOWN: _internet,
+    Intent.TARIFF: partial(_card, "tariff_card"),
+    # TODO(Захар): заменить временные передачи на правила для этих сценариев, когда они появятся.
+    Intent.NO_SIGNAL: partial(_operator, "Абонент сообщает, что нет сигнала сети."),
+    Intent.CHARGE_DISPUTE: _charges,
+    Intent.PAYMENT_MISSING: partial(_operator, "Абонент сообщает, что платёж не зачислился."),
+    Intent.NUMBER_BLOCK: partial(_operator, "Абонент просит проверить или изменить статус номера."),
+    Intent.SLOW_INTERNET: _internet,
+    Intent.CHANGE_TARIFF: partial(_operator, "Абонент хочет сменить тариф."),
+    Intent.DEACTIVATE_SERVICE: partial(_service, "deactivate"),
+    Intent.ROAMING: partial(_operator, "Вопрос абонента о роуминге требует помощи оператора."),
+    Intent.SETTINGS: partial(_operator, "Абонент просит помочь с настройками телефона или модема."),
+    Intent.CHARGE_DATE: partial(_card, "charge_date_card"),
+    Intent.QUOTA: partial(_card, "quota_card"),
+    Intent.ACTIVATE_SERVICE: partial(_service, "activate"),
+    Intent.BALANCE: partial(_card, "balance_card"),
+    Intent.OFF_TOPIC: _off_topic,
+    Intent.UNCLEAR: _unclear,
+    Intent.OTHER_SUPPORT: partial(_operator, "Для решения вопроса по услугам Мотива нужна помощь оператора."),
+}
+
+PROFILELESS_INTENTS = {Intent.OFF_TOPIC, Intent.UNCLEAR}
+_PROFILE_STATUSES = {
+    Intent.INTERNET_DOWN: "Проверяю интернет…",
+    Intent.SLOW_INTERNET: "Проверяю интернет…",
+    Intent.CHARGE_DISPUTE: "Проверяю списания…",
+    Intent.BALANCE: "Проверяю баланс…",
+}
+
+
+def profile_status(intent: Intent) -> str:
+    return _PROFILE_STATUSES.get(intent, "Проверяю профиль…")
+
+
+async def route_intent(
+    intent: Intent,
+    body: ChatRequest,
+    profile: dict | None,
+    *,
+    owner_checked: bool = False,
+    load_apn: APNLoader | None = None,
+    today: date | None = None,
+) -> list[dict]:
+    context = _Context(
+        intent, body, profile or {}, profile is not None, today or datetime.now(_BILLING_TZ).date(),
+        owner_checked, load_apn,
+    )
+    result = _ROUTES[intent](context)
+    events = await result if isawaitable(result) else result
+    return [_with_handoff_context(event, context) for event in events]

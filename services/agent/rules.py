@@ -42,6 +42,29 @@ CHARGE_REVIEW = re.compile(
     re.IGNORECASE,
 )
 CHARGE_LABELS = {"fee": "Абонплата", "call": "Звонок", "sms": "SMS"}
+PACKAGE_UNITS = {
+    "гб": ("Интернет", "ГБ"),
+    "gb": ("Интернет", "ГБ"),
+    "мин": ("Минуты", "мин"),
+    "min": ("Минуты", "мин"),
+    "sms": ("SMS", "SMS"),
+    "смс": ("SMS", "SMS"),
+}
+SERVICE_ALIASES = {
+    MOBILE_INTERNET: ("мобильный интернет",),
+    ACCESSIBLE_INTERNET: ("доступный интернет",),
+    TARIFF_RESTART: ("перезагрузка тарифа", "перезагрузить тариф"),
+    EXTRA_INTERNET: ("3 гб", "3 gb", "3 гигабайта"),
+}
+SERVICE_REQUEST_PREFIX = re.compile(
+    r"^(?:(?:подключи(?:те|ть)?|отключи(?:те|ть)?|активируй(?:те)?|деактивируй(?:те)?|"
+    r"прошу|хочу|можно|пожалуйста|мне)\s+)+"
+)
+BULK_SERVICE_REQUEST = re.compile(
+    r"\b(?:все|всех|любые|каждую)\b(?:\s+(?:мои|подключенные|платные|активные))*"
+    r"(?:\s+(?:услуг\w*|подписк\w*|опци\w*|включая\b)|$)"
+)
+NEGATED_SERVICE_REQUEST = re.compile(r"\bне\s+(?:подключ\w*|отключ\w*|активиру\w*|деактивиру\w*)\b")
 
 
 @dataclass(frozen=True)
@@ -194,16 +217,74 @@ def _monthly_fee(roaming: dict) -> Decimal | None:
     return _nonnegative_decimal(constructor.get("abon"))
 
 
+def tariff_card(profile: dict) -> dict | None:
+    billing = _object(profile.get("billing"))
+    plan = _object(_object(billing.get("tariff")).get("tariffPlan"))
+    name = plan.get("name")
+    if not isinstance(name, str) or not name.strip():
+        return None
+    rows = [{"label": "Тариф", "value": name.strip()}]
+    fee = _monthly_fee(_object(profile.get("roaming")))
+    if fee is not None:
+        rows.append({"label": "Абонплата", "value": _rubles(fee)})
+    return {"type": "card", "title": "Ваш тариф", "rows": rows}
+
+
+def _quantity(amount: Decimal) -> str:
+    value = format(amount, "f")
+    if "." in value:
+        value = value.rstrip("0").rstrip(".")
+    return value.replace(".", ",")
+
+
+def quota_card(profile: dict) -> dict | None:
+    packs = _object(profile.get("billing")).get("resourcePack")
+    if not isinstance(packs, list):
+        return None
+    rows = []
+    for package in packs:
+        entry = _object(package)
+        unit = entry.get("unit_name")
+        kind = PACKAGE_UNITS.get(unit.strip().casefold()) if isinstance(unit, str) else None
+        volume = _nonnegative_decimal(entry.get("volume"))
+        if kind is None or volume is None:
+            continue
+        label, unit_label = kind
+        name = entry.get("name")
+        if isinstance(name, str) and name.strip():
+            label = name.strip()
+        nominal = _nonnegative_decimal(entry.get("nominal"))
+        quantity = _quantity(volume)
+        if nominal is not None and nominal >= volume:
+            quantity += f" из {_quantity(nominal)}"
+        rows.append({"label": label, "value": f"{quantity} {unit_label}"})
+    if not rows:
+        return None
+    return {"type": "card", "title": "Остатки пакетов", "rows": rows}
+
+
+def charge_date_card(profile: dict) -> dict | None:
+    date = _next_charge_date(_object(profile.get("billing")), _object(profile.get("roaming")))
+    if date is None:
+        return None
+    return {"type": "card", "title": "Следующее списание", "rows": [{"label": "Дата списания", "value": date}]}
+
+
+def _activation_price(profile: dict, entry: dict) -> Decimal | None:
+    price = _nonnegative_decimal(entry.get("price_rub"))
+    if entry["id"] == TARIFF_RESTART and price != _monthly_fee(_object(profile.get("roaming"))):
+        return None
+    return price
+
+
 def _internet_service_button(profile: dict, service_id: int, action: str) -> dict | None:
     label = INTERNET_SERVICE_ACTIONS.get((service_id, action))
     entry = _available_service(profile, service_id, action)
     if label is None or entry is None:
         return None
     if action == "activate":
-        price = _nonnegative_decimal(entry.get("price_rub"))
+        price = _activation_price(profile, entry)
         if price is None:
-            return None
-        if service_id == TARIFF_RESTART and price != _monthly_fee(_object(profile.get("roaming"))):
             return None
         name = entry.get("name")
         if service_id == EXTRA_INTERNET and isinstance(name, str) and name.strip():
@@ -222,6 +303,70 @@ def _handoff_button(intent: str, question: str | None, checked: list[str], summa
         "checked": list(checked),
         "intent": intent,
     }
+
+
+def _service_words(text: str) -> str:
+    return " ".join(re.findall(r"\w+", text.casefold().replace("ё", "е")))
+
+
+def service_offer(profile: dict, action: str, service_hint: str | None) -> list[dict]:
+    """Подбирает одну услугу из каталога и предлагает подтверждение в WebView."""
+    catalog = profile.get("available_services")
+    checked = ["доступные услуги"] if isinstance(catalog, list) else []
+    intent = "deactivate_service" if action == "deactivate" else "activate_service"
+
+    def unavailable(text: str) -> list[dict]:
+        button = _handoff_button(intent, service_hint, checked, text)
+        return [{"type": "message", "text": text, "buttons": [button]}]
+
+    if action not in {"activate", "deactivate"}:
+        return unavailable("Это действие с услугами можно обсудить с оператором.")
+    if not isinstance(catalog, list) or not catalog:
+        return unavailable("В профиле нет доступных для самостоятельного управления услуг.")
+
+    text = _service_words(service_hint or "")
+    if BULK_SERVICE_REQUEST.search(text):
+        return unavailable("Массовое изменение услуг нужно согласовать с оператором.")
+    if NEGATED_SERVICE_REQUEST.search(text):
+        return [{"type": "message", "text": "Уточните, что вы хотите сделать с услугой."}]
+
+    hint = SERVICE_REQUEST_PREFIX.sub("", text).removesuffix(" пожалуйста")
+    exact = []
+    mentioned = []
+    for service in catalog:
+        entry = _object(service)
+        code = entry.get("id")
+        name = entry.get("name")
+        if type(code) is not int or code <= 0 or not isinstance(name, str) or not name.strip():
+            continue
+        names = (_service_words(name), *SERVICE_ALIASES.get(code, ()))
+        if hint and hint in names:
+            exact.append(entry)
+        elif any(value and f" {value} " in f" {hint} " for value in names):
+            mentioned.append(entry)
+    matches = exact or mentioned
+    if len(matches) != 1:
+        return [{"type": "message", "text": "Укажите действие и точное название одной услуги."}]
+
+    selected, = matches
+    code = selected["id"]
+    entry = _available_service(profile, code, action)
+    if code in COOLDOWN_SERVICES or entry is not selected:
+        return unavailable("С этой услугой запрошенное действие недоступно для самостоятельного выполнения.")
+
+    verb = "Подключить" if action == "activate" else "Отключить"
+    label = f"{verb} «{selected['name'].strip()}»"
+    if action == "activate":
+        price = _activation_price(profile, entry)
+        if price is None:
+            return unavailable("В профиле нет подтверждённой стоимости подключения этой услуги.")
+        if price > 0:
+            label += f" за {_rubles(price)}"
+    return [{
+        "type": "message",
+        "text": "Откройте условия услуги. Для изменения понадобится код из SMS.",
+        "buttons": [{"kind": "service", "label": label, "service_id": code, "action": action}],
+    }]
 
 
 def _apn_from_articles(articles: tuple[dict, ...]) -> str | None:

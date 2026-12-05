@@ -6,7 +6,29 @@ from unittest.mock import patch
 
 import httpx
 
-from services.nlu.main import app
+from services.nlu.main import app, local_intent
+
+
+class LocalIntentTests(unittest.TestCase):
+    def test_selects_intent_for_common_variants(self):
+        cases = {
+            "Интернет не работает": "internet_down",
+            "Погода какая завтра, и почему нет интернета?": "internet_down",
+            "Когда следующее списание абонплаты?": "charge_date",
+            "Когда списали деньги вчера?": "charge_dispute",
+            "Прошу возместить ошибочное списание": "charge_dispute",
+            "Отключите подписку": "deactivate_service",
+            "Подключите пакет интернета": "activate_service",
+            "Сколько у меня осталось ГБ?": "quota",
+            "Сколько у меня осталось минут?": "quota",
+            "Сколько SMS доступно?": "quota",
+            "Хочу перенести номер": "other_support",
+            "Разблокируйте мой номер": "number_block",
+            "Как включить режим модема?": "settings",
+        }
+        for message, intent in cases.items():
+            with self.subTest(message=message):
+                self.assertEqual(local_intent(message), intent)
 
 
 class ModelContractTests(unittest.IsolatedAsyncioTestCase):

@@ -2,6 +2,7 @@
 import asyncio
 import logging
 import os
+import re
 from contextlib import asynccontextmanager
 from time import perf_counter
 
@@ -19,6 +20,8 @@ PROMPT = (
     "off_topic — явно посторонняя тема, unclear — нужен уточняющий вопрос, "
     "other_support — понятный вопрос по связи вне списка. "
     "В смешанном вопросе выбирай часть про связь. Оспоренное списание или возврат — charge_dispute. "
+    "Вопрос о следующем списании абонплаты — charge_date. Перенос номера — other_support. "
+    "Блокировка или разблокировка номера — number_block. "
     "Просьба позвать специалиста без описания проблемы — unclear."
 )
 
@@ -42,14 +45,36 @@ app = FastAPI(title="Мотив · распознавание намерения
 
 def local_intent(message: str) -> Intent:
     """Детерминированные примеры для разработки без провайдера."""
-    text = message.casefold()
+    text = " ".join(message.casefold().replace("ё", "е").split())
+    if re.search(r"\b(?:когда|какого числа|дата)\b.{0,30}\b(?:спиш\w*|списыва\w*|списание)\b", text):
+        return Intent.CHARGE_DATE
+    if re.search(r"\b(?:подключи(?:те|ть)?|активируй(?:те)?)\b", text):
+        return Intent.ACTIVATE_SERVICE
+    if re.search(r"\b(?:отключи(?:те|ть)?|деактивируй(?:те)?)\b", text):
+        return Intent.DEACTIVATE_SERVICE
     examples = (
-        (Intent.CHARGE_DISPUTE, ("списа", "возврат", "верните")),
-        (Intent.INTERNET_DOWN, ("не работает интернет", "не работает инет")),
+        (Intent.NUMBER_BLOCK, ("заблокир", "разблокир", "сменить статус номера", "номер заблокирован")),
+        (Intent.OTHER_SUPPORT, ("перенести номер", "перенос номера", "корректировка баланса")),
+        (Intent.CHARGE_DISPUTE, ("возврат", "верните", "вернуть деньги", "возмест", "оспор")),
+        (Intent.CHARGE_DATE, ("следующее списание", "дата списания", "когда абонплата")),
+        (Intent.PAYMENT_MISSING, ("платеж не зачисл", "не пришел платеж", "пополнение не пришло")),
+        (Intent.CHARGE_DISPUTE, ("списа", "сняли деньги", "удержали деньги")),
+        (Intent.INTERNET_DOWN, (
+            "не работает интернет", "интернет не работает", "не работает инет", "нет интернета",
+            "пропал интернет", "интернет пропал", "интернет не грузит", "не грузит интернет",
+        )),
+        (Intent.SLOW_INTERNET, ("медленный интернет", "тормозит интернет", "интернет тормозит")),
+        (Intent.NO_SIGNAL, ("нет связи", "нет сигнала", "телефон не ловит сеть")),
+        (Intent.CHANGE_TARIFF, ("сменить тариф", "поменять тариф", "перейти на тариф")),
+        (Intent.SETTINGS, ("настройки модема", "настройки apn", "настроить apn", "как включить режим модема")),
+        (Intent.QUOTA, (
+            "осталось гб", "остаток пакета", "осталось гигабайт", "сколько гигабайт",
+            "осталось минут", "сколько минут", "остаток минут", "осталось sms", "осталось смс",
+            "сколько sms", "сколько смс",
+        )),
         (Intent.BALANCE, ("баланс", "сколько денег")),
         (Intent.TARIFF, ("тариф",)),
         (Intent.ROAMING, ("роуминг",)),
-        (Intent.QUOTA, ("осталось гб",)),
         (Intent.OFF_TOPIC, ("погод", "фильм", "кино")),
     )
     for intent, fragments in examples:

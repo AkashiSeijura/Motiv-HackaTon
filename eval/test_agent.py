@@ -130,3 +130,50 @@ class AgentBoundaryTests(unittest.IsolatedAsyncioTestCase):
             result = [event async for event in events(body, "Bearer local-user", stand_client, nlu_client)]
         parsed = json.loads(sse(result[-1])[6:])
         self.assertEqual(parsed["rows"], [{"label": "SMS", "value": "6,03 ₽"}])
+
+    async def test_apn_follow_up_routes_to_operator_without_another_nlu_or_kb_call(self):
+        requests = []
+
+        def stand(request):
+            requests.append(request.url.path)
+            self.assertEqual(request.headers["authorization"], "Bearer local-user")
+            return httpx.Response(200, json=internet_profile())
+
+        def nlu(request):
+            self.fail("Контекст APN уже определяет маршрут")
+
+        async with (
+            httpx.AsyncClient(base_url="http://stand", transport=httpx.MockTransport(stand)) as stand_client,
+            httpx.AsyncClient(base_url="http://nlu", transport=httpx.MockTransport(nlu)) as nlu_client,
+        ):
+            body = ChatRequest(message="Не помогло", history=[{
+                "role": "assistant", "content": "Проверьте точку доступа (APN). Если это не поможет, позовите оператора.",
+            }])
+            result = [event async for event in events(body, "Bearer local-user", stand_client, nlu_client)]
+        self.assertEqual(requests, ["/profile"])
+        self.assertEqual(result[-1]["type"], "handoff")
+        self.assertIn("APN", result[-1]["summary"])
+
+    async def test_service_request_in_chat_only_proposes_a_confirmation_button(self):
+        requests = []
+
+        def stand(request):
+            requests.append((request.method, request.url.path))
+            self.assertEqual(request.headers["authorization"], "Bearer local-user")
+            return httpx.Response(200, json={"available_services": [
+                {"id": 1740, "name": "Пакет 3 ГБ", "can_activate": True, "price_rub": 230},
+            ]})
+
+        def nlu(request):
+            return httpx.Response(200, json={"intent": "activate_service"})
+
+        async with (
+            httpx.AsyncClient(base_url="http://stand", transport=httpx.MockTransport(stand)) as stand_client,
+            httpx.AsyncClient(base_url="http://nlu", transport=httpx.MockTransport(nlu)) as nlu_client,
+        ):
+            body = ChatRequest(message="Подключите 3 ГБ")
+            result = [event async for event in events(body, "Bearer local-user", stand_client, nlu_client)]
+        parsed = json.loads(sse(result[-1])[6:])
+        self.assertEqual(parsed["buttons"][0]["service_id"], 1740)
+        self.assertEqual(parsed["buttons"][0]["action"], "activate")
+        self.assertEqual(requests, [("GET", "/profile")])

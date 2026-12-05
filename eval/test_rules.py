@@ -2,7 +2,16 @@ from copy import deepcopy
 import unittest
 from decimal import Decimal
 
-from services.agent.rules import balance_card, diagnose_internet, explain_charges, mentioned_numbers
+from services.agent.rules import (
+    balance_card,
+    charge_date_card,
+    diagnose_internet,
+    explain_charges,
+    mentioned_numbers,
+    quota_card,
+    service_offer,
+    tariff_card,
+)
 
 
 def internet_profile():
@@ -40,6 +49,101 @@ class RuleTests(unittest.TestCase):
             {"9000000001", "9000000002"},
         )
         self.assertEqual(mentioned_numbers("Сумма 120,50 ₽"), set())
+
+
+class BillingCardTests(unittest.TestCase):
+    def test_tariff_uses_name_and_confirmed_monthly_fee(self):
+        profile = internet_profile()
+        profile["billing"]["tariff"] = {"tariffPlan": {"name": " Учебный "}}
+        self.assertEqual(tariff_card(profile)["rows"], [
+            {"label": "Тариф", "value": "Учебный"},
+            {"label": "Абонплата", "value": "430,00 ₽"},
+        ])
+        profile["roaming"]["tariff"]["constructor"]["abon"] = 0
+        self.assertEqual(tariff_card(profile)["rows"][-1]["value"], "0,00 ₽")
+        del profile["roaming"]
+        self.assertEqual(tariff_card(profile)["rows"], [{"label": "Тариф", "value": "Учебный"}])
+        self.assertIsNone(tariff_card({"roaming": {"tariff": {"constructor": {"abon": 430}}}}))
+
+    def test_quota_displays_known_buckets_separately_and_preserves_zero(self):
+        profile = {"billing": {"resourcePack": [
+            {"unit_name": "Гб", "volume": "2.50", "nominal": 10},
+            {"unit_name": "Гб", "volume": "0.75", "name": "Дополнительный интернет"},
+            {"unit_name": "Мин", "volume": 0, "nominal": 100},
+            {"unit_name": "SMS", "volume": 10, "nominal": "NaN"},
+            {"unit_name": "Гб", "volume": None},
+            {"unit_name": "Неизвестно", "volume": 99},
+        ]}}
+        self.assertEqual(quota_card(profile)["rows"], [
+            {"label": "Интернет", "value": "2,5 из 10 ГБ"},
+            {"label": "Дополнительный интернет", "value": "0,75 ГБ"},
+            {"label": "Минуты", "value": "0 из 100 мин"},
+            {"label": "SMS", "value": "10 SMS"},
+        ])
+        self.assertIsNone(quota_card({"billing": {"resourcePack": []}}))
+
+    def test_next_charge_date_uses_iso_then_tariff_date_and_never_uses_last_charge(self):
+        plan = {"nextChargeDate": "21.12.2026", "lastChargeDate": "21.11.2026"}
+        profile = {"billing": {"tariff": {"tariffPlan": plan}}, "roaming": {"charge_date": "2026-12-19"}}
+        self.assertEqual(charge_date_card(profile)["rows"][0]["value"], "19.12.2026")
+        profile["roaming"]["charge_date"] = "2026-02-31"
+        self.assertEqual(charge_date_card(profile)["rows"][0]["value"], "21.12.2026")
+        del plan["nextChargeDate"]
+        self.assertIsNone(charge_date_card(profile))
+
+
+class ServiceOfferTests(unittest.TestCase):
+    def setUp(self):
+        self.profile = {"available_services": [
+            {"id": 1740, "name": "Пакет 3 ГБ", "can_activate": True, "price_rub": "230"},
+            {"id": 510, "name": "Музыкальная подписка", "is_active": True, "can_deactivate": True},
+            {"id": 520, "name": "Подписка на кино", "is_active": False, "can_deactivate": False},
+            {"id": 2207, "name": "Период охлаждения", "is_active": True, "can_deactivate": True},
+        ]}
+
+    def test_offers_one_catalog_service_with_verified_activation_price(self):
+        result, = service_offer(self.profile, "activate", "Подключите 3 гигабайта, пожалуйста")
+        self.assertEqual(result["buttons"], [{
+            "kind": "service", "label": "Подключить «Пакет 3 ГБ» за 230,00 ₽",
+            "service_id": 1740, "action": "activate",
+        }])
+        self.assertIn("SMS", result["text"])
+        self.profile["available_services"][0]["price_rub"] = None
+        unavailable, = service_offer(self.profile, "activate", "Пакет 3 ГБ")
+        self.assertEqual([b["kind"] for b in unavailable["buttons"]], ["handoff"])
+
+    def test_deactivation_requires_active_service_and_catalog_permission(self):
+        result, = service_offer(self.profile, "deactivate", "Отключите «Музыкальная подписка»")
+        self.assertEqual(result["buttons"], [{
+            "kind": "service", "label": "Отключить «Музыкальная подписка»",
+            "service_id": 510, "action": "deactivate",
+        }])
+        for name in ("Подписка на кино", "Период охлаждения"):
+            result, = service_offer(self.profile, "deactivate", name)
+            self.assertEqual([b["kind"] for b in result["buttons"]], ["handoff"])
+        self.profile["available_services"][1]["is_active"] = False
+        result, = service_offer(self.profile, "deactivate", "Музыкальная подписка")
+        self.assertEqual([b["kind"] for b in result["buttons"]], ["handoff"])
+
+    def test_numeric_ambiguous_bulk_and_negated_hints_offer_no_action(self):
+        cases = (
+            ("activate", "Подключите 1740"),
+            ("deactivate", None),
+            ("deactivate", "Музыкальная подписка и Подписка на кино"),
+            ("deactivate", "Отключите всё, включая Музыкальная подписка"),
+            ("deactivate", "Не отключите Музыкальная подписка"),
+        )
+        for action, hint in cases:
+            with self.subTest(hint=hint):
+                result, = service_offer(self.profile, action, hint)
+                self.assertNotIn("service", [button["kind"] for button in result.get("buttons", [])])
+
+    def test_duplicate_catalog_code_cannot_point_to_another_service(self):
+        self.profile["available_services"].insert(
+            0, {"id": 510, "name": "Другая услуга", "is_active": True, "can_deactivate": True}
+        )
+        result, = service_offer(self.profile, "deactivate", "Музыкальная подписка")
+        self.assertEqual([b["kind"] for b in result["buttons"]], ["handoff"])
 
 
 class InternetRulesTests(unittest.TestCase):
