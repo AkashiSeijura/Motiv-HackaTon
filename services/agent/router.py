@@ -334,10 +334,13 @@ def _charges(context: _Context) -> list[dict]:
         return [_handoff("Абонент просит оспорить списание или вернуть деньги.")]
     history = context.body.history
     assistant_context = history[-1].content if history and history[-1].role == "assistant" else ""
+    awaiting_clarification = _charge_prompt(assistant_context)
+    previous_messages = _charge_history(context.body)
     selected = select_charges(
         context.profile, message, context.today,
-        previous_messages=_charge_history(context.body), assistant_context=assistant_context,
-        awaiting_clarification=_charge_prompt(assistant_context),
+        previous_messages=previous_messages if awaiting_clarification else (),
+        name_context=(assistant_context, *previous_messages) if not awaiting_clarification else (),
+        awaiting_clarification=awaiting_clarification,
     )
     if selected.ambiguous_filters:
         return [{"type": "message", "text": _PICK_CHARGE}]

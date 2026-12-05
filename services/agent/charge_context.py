@@ -128,17 +128,25 @@ def _charge_key(operation: dict) -> ChargeKey:
 
 def _aliases(profile: dict, operations: list[dict]) -> dict[tuple[str, ...], set[ChargeKey]]:
     names: dict[tuple[str, ...], set[ChargeKey]] = {}
+    charged_keys = set()
     for operation in operations:
+        price = _money(operation.get("price"))
+        if price is None or price <= 0:
+            continue
+        key = _charge_key(operation)
+        charged_keys.add(key)
         for name in _operation_names(operation):
             if words := tuple(_normalized(name).split()):
-                names.setdefault(words, set()).add(_charge_key(operation))
+                names.setdefault(words, set()).add(key)
     catalog = profile.get("available_services")
     if isinstance(catalog, list):
         for service in catalog:
             if not isinstance(service, dict) or type(service.get("id")) is not int:
                 continue
-            if isinstance(name := service.get("name"), str) and (words := tuple(_normalized(name).split())):
-                names.setdefault(words, set()).add(("service", service["id"]))
+            key = ("service", service["id"])
+            if key in charged_keys and isinstance(name := service.get("name"), str):
+                if words := tuple(_normalized(name).split()):
+                    names.setdefault(words, set()).add(key)
     return names
 
 
@@ -185,7 +193,7 @@ def _matching_services(text: str, aliases: dict[tuple[str, ...], set[ChargeKey]]
 
 def select_charges(
     profile: dict, message: str, today: date, *, previous_messages: tuple[str, ...] = (),
-    assistant_context: str = "", awaiting_clarification: bool = False,
+    name_context: tuple[str, ...] = (), awaiting_clarification: bool = False,
 ) -> ChargeSelection:
     detail = profile.get("detalization")
     operations = detail.get("operations") if isinstance(detail, dict) else None
@@ -205,8 +213,9 @@ def select_charges(
                 service_keys = matches
         if index == 0:
             if service_keys is None and is_service_reference(turn):
-                # Из ответа помощника переносим только ссылку на известное имя.
-                service_keys = _matching_services(assistant_context, names) or None
+                # Из соседней темы переносим только ссылку на известное имя.
+                service_keys = next((keys for source in name_context
+                                     if (keys := _matching_services(source, names))), None)
             elif awaiting_clarification and service_keys is None and not days and not amounts:
                 return ChargeSelection(profile, True, 0, ambiguous_filters=True)
 
