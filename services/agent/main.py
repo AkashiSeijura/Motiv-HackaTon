@@ -30,6 +30,20 @@ bearer = HTTPBearer(auto_error=False)
 NLU_TIMEOUT = 3.5
 CHAT_BUDGET = 5
 log = logging.getLogger("uvicorn.error")
+# Абонент не должен получать передачу оператору без объяснения: причина идёт отдельным сообщением перед handoff.
+_HANDOFF_REASONS = {
+    Intent.CHARGE_DISPUTE: "Оспорить списание или вернуть деньги может только оператор.",
+    Intent.PAYMENT_MISSING: "Найти платёж и скорректировать баланс может только оператор.",
+    Intent.NUMBER_BLOCK: "Изменить статус номера может только оператор.",
+    Intent.NO_SIGNAL: "Причину, по которой нет сети, проверит оператор.",
+    Intent.INTERNET_DOWN: "Исправить это из чата не получится, дальше поможет оператор.",
+    Intent.SLOW_INTERNET: "Исправить это из чата не получится, дальше поможет оператор.",
+}
+
+
+def handoff_explanation(intent: Intent) -> dict:
+    reason = _HANDOFF_REASONS.get(intent, "С этим вопросом поможет оператор.")
+    return {"type": "message", "text": f"{reason} Передаю ему ваш вопрос и то, что я уже проверил."}
 
 
 @asynccontextmanager
@@ -173,10 +187,14 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
                     yield {"type": "message", "text": "Я могу проверить только номер, с которым вы вошли."}
                 return
 
+        explained = False
         for event in await route_intent(
             intent, body, profile, owner_checked=bool(numbers or referenced) and profile is not None, load_apn=load_apn,
             search_kb=search,
         ):
+            if event["type"] == "handoff" and not explained:
+                yield handoff_explanation(intent)
+            explained = explained or event["type"] == "message"
             metrics.route = event["type"]
             yield event
     finally:
