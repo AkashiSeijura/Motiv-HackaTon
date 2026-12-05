@@ -1,0 +1,1567 @@
+{
+  "revision": "cdb4897d9a6d19b62263982ff8e7ff490a421b5c",
+  "date_utc": "2026-12-05",
+  "corpus_sha256": "d18cf80ba9eac6c57f30be07ef1701a12ab29ac14b5c768a08d04d5d311c1d0e",
+  "models": {
+    "qwen4-35b-a3b": {
+      "d01": {
+        "classification": {
+          "intent": "internet_down",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 2282.657,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 2273.105,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 661,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "d02": {
+        "classification": {
+          "intent": "internet_down",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 1057.19,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1055.154,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 667,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "d03": {
+        "classification": {
+          "intent": "internet_down",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 934.165,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 932.582,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 667,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "d04": {
+        "classification": {
+          "intent": "internet_down",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 884.386,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 883.165,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 670,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "d05": {
+        "classification": {
+          "intent": "internet_down",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 768.112,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 766.741,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 671,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "d06": {
+        "classification": {
+          "intent": "internet_down",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 1632.6,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1631.207,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 664,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "d07": {
+        "classification": {
+          "intent": "slow_internet",
+          "confidence": 0.6,
+          "secondary_intent": "internet_down"
+        },
+        "elapsed_ms": 1477.35,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1475.836,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 671,
+          "completion_tokens": 20,
+          "cost_rub": "0.01"
+        }
+      },
+      "d08": {
+        "classification": {
+          "intent": "internet_down",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 2113.046,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 2111.629,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 662,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "d09": {
+        "classification": {
+          "intent": "internet_down",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 1041.797,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1040.282,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 668,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "d10": {
+        "classification": {
+          "intent": "internet_down",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 920.093,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 918.418,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 672,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "f01": {
+        "classification": {
+          "intent": "internet_down",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 708.328,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 706.63,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 665,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "f02": {
+        "classification": {
+          "intent": "roaming",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 1069.412,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1067.507,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 664,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "f03": {
+        "classification": {
+          "intent": "roaming",
+          "confidence": 0.85,
+          "entities": {}
+        },
+        "elapsed_ms": 1374.256,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1371.419,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 661,
+          "completion_tokens": 18,
+          "cost_rub": "0.01"
+        }
+      },
+      "f04": {
+        "classification": {
+          "intent": "activate_service",
+          "confidence": 0.75
+        },
+        "elapsed_ms": 1178.124,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1176.813,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 665,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "f05": {
+        "classification": {
+          "intent": "charge_date",
+          "confidence": 0.85,
+          "entities": {}
+        },
+        "elapsed_ms": 756.076,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 754.147,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 662,
+          "completion_tokens": 23,
+          "cost_rub": "0.01"
+        }
+      },
+      "t01": {
+        "classification": {
+          "intent": "tariff",
+          "confidence": 0.98
+        },
+        "elapsed_ms": 677.823,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 676.112,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 662,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "t02": {
+        "classification": {
+          "intent": "tariff",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 889.946,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 888.351,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 664,
+          "completion_tokens": 14,
+          "cost_rub": "0.02"
+        }
+      },
+      "s01": {
+        "classification": {
+          "intent": "no_signal",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 724.205,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 722.691,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 671,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "s02": {
+        "classification": {
+          "intent": "no_signal",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 673.418,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 671.258,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 667,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "c01": {
+        "classification": {
+          "intent": "charge_dispute",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 680.422,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 678.643,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 667,
+          "completion_tokens": 15,
+          "cost_rub": "0.01"
+        }
+      },
+      "c02": {
+        "classification": {
+          "intent": "charge_dispute",
+          "confidence": 0.95,
+          "entities": {}
+        },
+        "elapsed_ms": 876.324,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 875.001,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 665,
+          "completion_tokens": 24,
+          "cost_rub": "0.01"
+        }
+      },
+      "p01": {
+        "classification": {
+          "intent": "payment_missing",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 981.444,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 980.123,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 668,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "p02": {
+        "classification": {
+          "intent": "payment_missing",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 675.748,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 674.348,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 662,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "b01": {
+        "classification": {
+          "intent": "number_block",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 670.399,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 668.684,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 664,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "b02": {
+        "classification": {
+          "intent": "number_block",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 768.125,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 766.223,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 670,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "v01": {
+        "classification": {
+          "intent": "slow_internet",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 692.706,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 691.132,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 665,
+          "completion_tokens": 15,
+          "cost_rub": "0.01"
+        }
+      },
+      "v02": {
+        "classification": {
+          "intent": "slow_internet",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 711.621,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 710.233,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 673,
+          "completion_tokens": 15,
+          "cost_rub": "0.01"
+        }
+      },
+      "t03": {
+        "classification": {
+          "intent": "change_tariff",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 637.054,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 635.338,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 667,
+          "completion_tokens": 15,
+          "cost_rub": "0.01"
+        }
+      },
+      "t04": {
+        "classification": {
+          "intent": "change_tariff",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 878.788,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 877.383,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 672,
+          "completion_tokens": 15,
+          "cost_rub": "0.01"
+        }
+      },
+      "x01": {
+        "classification": {
+          "intent": "deactivate_service",
+          "confidence": 0.97,
+          "entities": {
+            "service": "Доступный интернет"
+          }
+        },
+        "elapsed_ms": 1214.478,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1211.497,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 662,
+          "completion_tokens": 25,
+          "cost_rub": "0.01"
+        }
+      },
+      "x02": {
+        "classification": {
+          "intent": "deactivate_service",
+          "confidence": 0.97,
+          "entities": {
+            "service": "Новости"
+          }
+        },
+        "elapsed_ms": 1707.95,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1705.513,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 664,
+          "completion_tokens": 21,
+          "cost_rub": "0.01"
+        }
+      },
+      "a01": {
+        "classification": {
+          "intent": "activate_service",
+          "confidence": 0.97,
+          "entities": {
+            "service": "Мобильный интернет"
+          }
+        },
+        "elapsed_ms": 820.504,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 818.579,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 664,
+          "completion_tokens": 24,
+          "cost_rub": "0.01"
+        }
+      },
+      "a02": {
+        "classification": {
+          "intent": "activate_service",
+          "confidence": 0.95,
+          "entities": {
+            "service": "Пакет 3 ГБ"
+          }
+        },
+        "elapsed_ms": 691.347,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 689.76,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 667,
+          "completion_tokens": 25,
+          "cost_rub": "0.01"
+        }
+      },
+      "n01": {
+        "classification": {
+          "intent": "settings",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 664.722,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 662.665,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 664,
+          "completion_tokens": 13,
+          "cost_rub": "0.01"
+        }
+      },
+      "n02": {
+        "classification": {
+          "intent": "settings",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 797.067,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 795.767,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 664,
+          "completion_tokens": 13,
+          "cost_rub": "0.01"
+        }
+      },
+      "q01": {
+        "classification": {
+          "intent": "quota",
+          "confidence": 0.98
+        },
+        "elapsed_ms": 591.633,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 590.186,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 668,
+          "completion_tokens": 13,
+          "cost_rub": "0.01"
+        }
+      },
+      "q02": {
+        "classification": {
+          "intent": "quota",
+          "confidence": 0.98
+        },
+        "elapsed_ms": 653.024,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 651.583,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 663,
+          "completion_tokens": 13,
+          "cost_rub": "0.01"
+        }
+      },
+      "e01": {
+        "classification": {
+          "intent": "charge_date",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 1105.894,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1104.254,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 667,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "l01": {
+        "classification": {
+          "intent": "balance",
+          "confidence": 0.98
+        },
+        "elapsed_ms": 652.947,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 651.339,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 667,
+          "completion_tokens": 13,
+          "cost_rub": "0.01"
+        }
+      },
+      "l02": {
+        "classification": {
+          "intent": "balance",
+          "confidence": 0.98
+        },
+        "elapsed_ms": 1157.982,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1156.624,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 666,
+          "completion_tokens": 13,
+          "cost_rub": "0.01"
+        }
+      },
+      "m01": {
+        "classification": {
+          "intent": "tariff",
+          "confidence": 0.92,
+          "entities": {}
+        },
+        "elapsed_ms": 705.969,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 704.568,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 671,
+          "completion_tokens": 24,
+          "cost_rub": "0.01"
+        }
+      },
+      "m02": {
+        "classification": {
+          "intent": "balance",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 730.417,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 729.074,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 672,
+          "completion_tokens": 19,
+          "cost_rub": "0.01"
+        }
+      },
+      "m03": {
+        "classification": {
+          "intent": "internet_down",
+          "confidence": 0.9
+        },
+        "elapsed_ms": 778.621,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 776.896,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 668,
+          "completion_tokens": 19,
+          "cost_rub": "0.01"
+        }
+      },
+      "o01": {
+        "classification": {
+          "intent": "off_topic",
+          "confidence": 0.99
+        },
+        "elapsed_ms": 702.835,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 701.574,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 666,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "o02": {
+        "classification": {
+          "intent": "off_topic",
+          "confidence": 0.97
+        },
+        "elapsed_ms": 718.421,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 716.012,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 663,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "u01": {
+        "classification": {
+          "intent": "unclear",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 853.94,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 851.423,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 662,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "u02": {
+        "classification": {
+          "intent": "unclear",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 704.288,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 703.013,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 664,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "h01": {
+        "classification": {
+          "intent": "other_support",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 737.442,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 736.011,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 668,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      },
+      "h02": {
+        "classification": {
+          "intent": "other_support",
+          "confidence": 0.95
+        },
+        "elapsed_ms": 637.937,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 636.319,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 666,
+          "completion_tokens": 14,
+          "cost_rub": "0.01"
+        }
+      }
+    },
+    "qwen3.6-35b-a3b": {
+      "d01": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3007.904,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.78,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "d02": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3006.103,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3004.464,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "d03": {
+        "classification": {
+          "intent": "internet_down"
+        },
+        "elapsed_ms": 3007.307,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.768,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "d04": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3008.056,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3006.277,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "d05": {
+        "classification": {
+          "intent": "internet_down",
+          "confidence": 0.9
+        },
+        "elapsed_ms": 3003.911,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 3001.558,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": 658,
+          "completion_tokens": 1310,
+          "cost_rub": "0.25"
+        }
+      },
+      "d06": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3006.971,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3004.905,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "d07": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3006.926,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.484,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "d08": {
+        "classification": {
+          "intent": "internet_down"
+        },
+        "elapsed_ms": 3007.251,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.545,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "d09": {
+        "classification": {
+          "intent": "internet_down"
+        },
+        "elapsed_ms": 3006.657,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3004.94,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "d10": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3007.035,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.329,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "f01": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3007.12,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.26,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "f02": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3007.695,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.854,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "f03": {
+        "classification": {
+          "intent": "roaming"
+        },
+        "elapsed_ms": 3009.04,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3006.436,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "f04": {
+        "classification": {
+          "intent": "charge_dispute"
+        },
+        "elapsed_ms": 3007.542,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.111,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "f05": {
+        "classification": {
+          "intent": "charge_date"
+        },
+        "elapsed_ms": 3007.384,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.291,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "t01": {
+        "classification": {
+          "intent": "tariff"
+        },
+        "elapsed_ms": 3007.508,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.698,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "t02": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3007.369,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.372,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "s01": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3015.789,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3010.019,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "s02": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3007.194,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3003.029,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "c01": {
+        "classification": {
+          "intent": "charge_dispute"
+        },
+        "elapsed_ms": 3005.122,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3003.458,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "c02": {
+        "classification": {
+          "intent": "charge_dispute",
+          "confidence": 0.9
+        },
+        "elapsed_ms": 2520.669,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 2517.881,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": 652,
+          "completion_tokens": 484,
+          "cost_rub": "0.11"
+        }
+      },
+      "p01": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3007.074,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3004.795,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "p02": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3007.689,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3006.117,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "b01": {
+        "classification": {
+          "intent": "number_block"
+        },
+        "elapsed_ms": 3007.423,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.732,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "b02": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3005.85,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3004.317,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "v01": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3007.749,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.472,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "v02": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3006.721,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.104,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "t03": {
+        "classification": {
+          "intent": "change_tariff",
+          "confidence": 0.9
+        },
+        "elapsed_ms": 1539.951,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1538.568,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": 654,
+          "completion_tokens": 91,
+          "cost_rub": "0.03"
+        }
+      },
+      "t04": {
+        "classification": {
+          "intent": "change_tariff",
+          "confidence": 0.9
+        },
+        "elapsed_ms": 1890.727,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1889.024,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": 659,
+          "completion_tokens": 161,
+          "cost_rub": "0.05"
+        }
+      },
+      "x01": {
+        "classification": {
+          "intent": "deactivate_service"
+        },
+        "elapsed_ms": 3006.872,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.476,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "x02": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3007.445,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.591,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "a01": {
+        "classification": {
+          "intent": "activate_service"
+        },
+        "elapsed_ms": 3007.101,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.268,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "a02": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3009.616,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3007.021,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "n01": {
+        "classification": {
+          "intent": "settings"
+        },
+        "elapsed_ms": 3008.949,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3006.233,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "n02": {
+        "classification": {
+          "intent": "settings"
+        },
+        "elapsed_ms": 3016.436,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3013.214,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "q01": {
+        "classification": {
+          "intent": "quota"
+        },
+        "elapsed_ms": 3011.227,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3006.258,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "q02": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3005.837,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3004.153,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "e01": {
+        "classification": {
+          "intent": "charge_date"
+        },
+        "elapsed_ms": 3007.712,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.86,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "l01": {
+        "classification": {
+          "intent": "balance",
+          "confidence": 0.9
+        },
+        "elapsed_ms": 2372.515,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 2371.106,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": 654,
+          "completion_tokens": 690,
+          "cost_rub": "0.14"
+        }
+      },
+      "l02": {
+        "classification": {
+          "intent": "balance",
+          "confidence": 0.9
+        },
+        "elapsed_ms": 2886.831,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 2885.573,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": 653,
+          "completion_tokens": 408,
+          "cost_rub": "0.1"
+        }
+      },
+      "m01": {
+        "classification": {
+          "intent": "tariff"
+        },
+        "elapsed_ms": 3004.715,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3003.382,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "m02": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3004.004,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3002.464,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "m03": {
+        "classification": {
+          "intent": "off_topic"
+        },
+        "elapsed_ms": 3008.654,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3006.274,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "o01": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3007.816,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3006.169,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "o02": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3007.388,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.753,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "u01": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3006.331,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3004.309,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "u02": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3008.953,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.68,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "h01": {
+        "classification": {
+          "intent": "other_support"
+        },
+        "elapsed_ms": 3007.786,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3005.125,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      },
+      "h02": {
+        "classification": {
+          "intent": "unclear"
+        },
+        "elapsed_ms": 3005.223,
+        "model": {
+          "result": "timeout_fallback",
+          "http_status": "None",
+          "duration_ms": 3002.985,
+          "model": "qwen3.6-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "cost_rub": null
+        }
+      }
+    }
+  },
+  "model_settings": {
+    "qwen4-35b-a3b": {
+      "timeout_s": 3,
+      "temperature": 0,
+      "reasoning": {
+        "effort": "none"
+      },
+      "max_tokens": 150
+    },
+    "qwen3.6-35b-a3b": {
+      "timeout_s": 3,
+      "temperature": 0
+    }
+  }
+}

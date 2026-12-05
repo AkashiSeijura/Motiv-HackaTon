@@ -1,0 +1,48 @@
+{
+  "revision": "cdb4897d9a6d19b62263982ff8e7ff490a421b5c",
+  "corpus_sha256": "d18cf80ba9eac6c57f30be07ef1701a12ab29ac14b5c768a08d04d5d311c1d0e",
+  "batch": "p1-4697d5798500",
+  "model": "qwen4-35b-a3b",
+  "model_outcomes": {
+    "valid": 48
+  },
+  "valid_model_within_3s": 48,
+  "known_cost_rub": "0.49",
+  "unknown_cost_calls": 0,
+  "agent_routed_without_nlu": [
+    "f01"
+  ],
+  "macro_f1": 0.9643,
+  "route_errors": [
+    "d07",
+    "f04"
+  ],
+  "internet_causes_correct": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8
+  ],
+  "first_status_ms": {
+    "n": 49,
+    "p50": 6.511,
+    "p95": 29.074,
+    "max": 2133.285
+  },
+  "first_content_ms": {
+    "n": 49,
+    "p50": 731.119,
+    "p95": 1279.787,
+    "max": 3133.071
+  },
+  "chat_ms": {
+    "n": 49,
+    "p50": 731.665,
+    "p95": 1280.345,
+    "max": 3133.905,
+    "over_budget": 0
+  }
+}
