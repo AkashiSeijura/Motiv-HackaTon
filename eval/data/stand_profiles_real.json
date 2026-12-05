@@ -1,0 +1,2328 @@
+{
+ "9000000001": {
+  "owner": {
+   "msisdn": "9000000001"
+  },
+  "regional_restriction": true,
+  "billing": {
+   "tariff": {
+    "tariffPlan": {
+     "name": "Свой тариф Свердловская",
+     "lastChargeDate": "20.11.2026",
+     "nextChargeDate": "20.12.2026"
+    }
+   },
+   "balance": [
+    {
+     "type_id": 1,
+     "type_name": "Основной баланс",
+     "sum": 212.4
+    }
+   ],
+   "services": {
+    "service": [
+     {
+      "id": 1244,
+      "is_blocked": false,
+      "fullName": "Мобильный интернет"
+     },
+     {
+      "id": 5,
+      "is_blocked": false,
+      "fullName": "Роуминг"
+     },
+     {
+      "id": 1700,
+      "is_blocked": false,
+      "fullName": "Свой тариф Свердловская"
+     }
+    ],
+    "ownTariffService": [
+     {
+      "id": 2086,
+      "is_blocked": false
+     },
+     {
+      "id": 1910,
+      "is_blocked": false
+     }
+    ]
+   },
+   "payment": [
+    {
+     "type": "Система быстрых платежей",
+     "sum": "300",
+     "date": "(17.11.26)"
+    },
+    {
+     "type": "Банковская карта",
+     "sum": "500",
+     "date": "(19.10.26)"
+    }
+   ],
+   "resourcePack": [
+    {
+     "unit_name": "SMS",
+     "volume": 40,
+     "nominal": 100
+    },
+    {
+     "unit_name": "Мин",
+     "volume": 120,
+     "nominal": 300
+    },
+    {
+     "unit_name": "Гб",
+     "volume": 25.4,
+     "nominal": 40
+    }
+   ]
+  },
+  "roaming": {
+   "charge_date": "2026-12-20",
+   "tariff": {
+    "constructor": {
+     "abon": "313"
+    }
+   }
+  },
+  "detalization": {
+   "operations": [
+    {
+     "date": "2026-11-23T18:12:05",
+     "category_id": 4,
+     "type": "sms",
+     "number": "89000000000",
+     "duration": 1,
+     "price": 0
+    },
+    {
+     "date": "2026-11-20T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-11-12T08:57:48",
+     "category_id": 5,
+     "type": "call",
+     "number": "84952000000",
+     "duration": 34,
+     "price": 13
+    },
+    {
+     "date": "2026-10-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-09-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    }
+   ]
+  },
+  "available_services": [
+   {
+    "id": 1244,
+    "name": "Мобильный интернет",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 1740,
+    "name": "Пакет интернета 3 ГБ",
+    "price_rub": 230,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 1249,
+    "name": "Досрочная перезагрузка тарифа",
+    "price_rub": 313,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2027,
+    "name": "Доступный интернет",
+    "price_rub": 0,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 5,
+    "name": "Роуминг",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 113,
+    "name": "Переадресация",
+    "price_rub": 12,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2101,
+    "name": "Мелодия вместо гудка",
+    "price_rub": 3,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2102,
+    "name": "Контент-подписка «Гороскоп дня»",
+    "price_rub": 15,
+    "is_active": false,
+    "can_activate": false,
+    "can_deactivate": false
+   }
+  ]
+ },
+ "9000000002": {
+  "owner": {
+   "msisdn": "9000000002"
+  },
+  "regional_restriction": false,
+  "billing": {
+   "tariff": {
+    "tariffPlan": {
+     "name": "Свой тариф Курганская",
+     "lastChargeDate": "20.11.2026",
+     "nextChargeDate": "20.12.2026"
+    }
+   },
+   "balance": [
+    {
+     "type_id": 1,
+     "type_name": "Основной баланс",
+     "sum": 156
+    }
+   ],
+   "services": {
+    "service": [
+     {
+      "id": 1244,
+      "is_blocked": false,
+      "fullName": "Мобильный интернет"
+     },
+     {
+      "id": 5,
+      "is_blocked": false,
+      "fullName": "Роуминг"
+     },
+     {
+      "id": 1700,
+      "is_blocked": false,
+      "fullName": "Свой тариф Курганская"
+     },
+     {
+      "id": 2207,
+      "is_blocked": false,
+      "fullName": "Период охлаждения SIM-карты"
+     }
+    ],
+    "ownTariffService": [
+     {
+      "id": 2086,
+      "is_blocked": false
+     },
+     {
+      "id": 1910,
+      "is_blocked": false
+     }
+    ]
+   },
+   "payment": [
+    {
+     "type": "Система быстрых платежей",
+     "sum": "300",
+     "date": "(17.11.26)"
+    },
+    {
+     "type": "Банковская карта",
+     "sum": "500",
+     "date": "(19.10.26)"
+    }
+   ],
+   "resourcePack": [
+    {
+     "unit_name": "SMS",
+     "volume": 40,
+     "nominal": 100
+    },
+    {
+     "unit_name": "Мин",
+     "volume": 120,
+     "nominal": 300
+    },
+    {
+     "unit_name": "Гб",
+     "volume": 31.2,
+     "nominal": 40
+    }
+   ]
+  },
+  "roaming": {
+   "charge_date": "2026-12-20",
+   "tariff": {
+    "constructor": {
+     "abon": "313"
+    }
+   }
+  },
+  "detalization": {
+   "operations": [
+    {
+     "date": "2026-11-23T18:12:05",
+     "category_id": 4,
+     "type": "sms",
+     "number": "89000000000",
+     "duration": 1,
+     "price": 0
+    },
+    {
+     "date": "2026-11-20T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Курганская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-11-12T08:57:48",
+     "category_id": 5,
+     "type": "call",
+     "number": "84952000000",
+     "duration": 34,
+     "price": 13
+    },
+    {
+     "date": "2026-10-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Курганская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-09-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Курганская",
+     "duration": 1,
+     "price": 313
+    }
+   ]
+  },
+  "available_services": [
+   {
+    "id": 1244,
+    "name": "Мобильный интернет",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 1740,
+    "name": "Пакет интернета 3 ГБ",
+    "price_rub": 230,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 1249,
+    "name": "Досрочная перезагрузка тарифа",
+    "price_rub": 313,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2027,
+    "name": "Доступный интернет",
+    "price_rub": 0,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 5,
+    "name": "Роуминг",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 113,
+    "name": "Переадресация",
+    "price_rub": 12,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2101,
+    "name": "Мелодия вместо гудка",
+    "price_rub": 3,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2102,
+    "name": "Контент-подписка «Гороскоп дня»",
+    "price_rub": 15,
+    "is_active": false,
+    "can_activate": false,
+    "can_deactivate": false
+   }
+  ]
+ },
+ "9000000003": {
+  "owner": {
+   "msisdn": "9000000003"
+  },
+  "regional_restriction": false,
+  "billing": {
+   "tariff": {
+    "tariffPlan": {
+     "name": "Свой тариф Ханты-Мансийский",
+     "lastChargeDate": "20.11.2026",
+     "nextChargeDate": "20.12.2026"
+    }
+   },
+   "balance": [
+    {
+     "type_id": 1,
+     "type_name": "Основной баланс",
+     "sum": 120
+    }
+   ],
+   "services": {
+    "service": [
+     {
+      "id": 1244,
+      "is_blocked": false,
+      "fullName": "Мобильный интернет"
+     },
+     {
+      "id": 5,
+      "is_blocked": false,
+      "fullName": "Роуминг"
+     },
+     {
+      "id": 1700,
+      "is_blocked": false,
+      "fullName": "Свой тариф Ханты-Мансийский"
+     }
+    ],
+    "ownTariffService": [
+     {
+      "id": 2086,
+      "is_blocked": false
+     },
+     {
+      "id": 1910,
+      "is_blocked": false
+     }
+    ]
+   },
+   "payment": [
+    {
+     "type": "Система быстрых платежей",
+     "sum": "300",
+     "date": "(17.11.26)"
+    },
+    {
+     "type": "Банковская карта",
+     "sum": "500",
+     "date": "(19.10.26)"
+    }
+   ],
+   "resourcePack": [
+    {
+     "unit_name": "SMS",
+     "volume": 40,
+     "nominal": 100
+    },
+    {
+     "unit_name": "Мин",
+     "volume": 120,
+     "nominal": 300
+    },
+    {
+     "unit_name": "Гб",
+     "volume": 0,
+     "nominal": 40
+    }
+   ]
+  },
+  "roaming": {
+   "charge_date": "2026-12-20",
+   "tariff": {
+    "constructor": {
+     "abon": "313"
+    }
+   },
+   "status_id": 3
+  },
+  "detalization": {
+   "operations": [
+    {
+     "date": "2026-11-23T18:12:05",
+     "category_id": 4,
+     "type": "sms",
+     "number": "89000000000",
+     "duration": 1,
+     "price": 0
+    },
+    {
+     "date": "2026-11-12T08:57:48",
+     "category_id": 5,
+     "type": "call",
+     "number": "84952000000",
+     "duration": 34,
+     "price": 13
+    },
+    {
+     "date": "2026-10-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Ханты-Мансийский",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-09-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Ханты-Мансийский",
+     "duration": 1,
+     "price": 313
+    }
+   ]
+  },
+  "available_services": [
+   {
+    "id": 1244,
+    "name": "Мобильный интернет",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 1740,
+    "name": "Пакет интернета 3 ГБ",
+    "price_rub": 230,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 1249,
+    "name": "Досрочная перезагрузка тарифа",
+    "price_rub": 313,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2027,
+    "name": "Доступный интернет",
+    "price_rub": 0,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 5,
+    "name": "Роуминг",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 113,
+    "name": "Переадресация",
+    "price_rub": 12,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2101,
+    "name": "Мелодия вместо гудка",
+    "price_rub": 3,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2102,
+    "name": "Контент-подписка «Гороскоп дня»",
+    "price_rub": 15,
+    "is_active": false,
+    "can_activate": false,
+    "can_deactivate": false
+   }
+  ]
+ },
+ "9000000004": {
+  "owner": {
+   "msisdn": "9000000004"
+  },
+  "regional_restriction": false,
+  "billing": {
+   "tariff": {
+    "tariffPlan": {
+     "name": "Свой тариф Ямало-Ненецкий",
+     "lastChargeDate": "20.11.2026",
+     "nextChargeDate": "20.12.2026"
+    }
+   },
+   "balance": [
+    {
+     "type_id": 1,
+     "type_name": "Основной баланс",
+     "sum": 540
+    }
+   ],
+   "services": {
+    "service": [
+     {
+      "id": 1244,
+      "is_blocked": false,
+      "fullName": "Мобильный интернет"
+     },
+     {
+      "id": 5,
+      "is_blocked": false,
+      "fullName": "Роуминг"
+     },
+     {
+      "id": 1700,
+      "is_blocked": false,
+      "fullName": "Свой тариф Ямало-Ненецкий"
+     }
+    ],
+    "ownTariffService": [
+     {
+      "id": 2086,
+      "is_blocked": false
+     },
+     {
+      "id": 1910,
+      "is_blocked": false
+     }
+    ]
+   },
+   "payment": [
+    {
+     "type": "Система быстрых платежей",
+     "sum": "300",
+     "date": "(17.11.26)"
+    },
+    {
+     "type": "Банковская карта",
+     "sum": "500",
+     "date": "(19.10.26)"
+    }
+   ],
+   "resourcePack": [
+    {
+     "unit_name": "SMS",
+     "volume": 40,
+     "nominal": 100
+    },
+    {
+     "unit_name": "Мин",
+     "volume": 120,
+     "nominal": 300
+    },
+    {
+     "unit_name": "Гб",
+     "volume": 0,
+     "nominal": 20
+    }
+   ]
+  },
+  "roaming": {
+   "charge_date": "2026-12-20",
+   "tariff": {
+    "constructor": {
+     "abon": "450"
+    }
+   }
+  },
+  "detalization": {
+   "operations": [
+    {
+     "date": "2026-11-23T18:12:05",
+     "category_id": 4,
+     "type": "sms",
+     "number": "89000000000",
+     "duration": 1,
+     "price": 0
+    },
+    {
+     "date": "2026-11-20T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Ямало-Ненецкий",
+     "duration": 1,
+     "price": 450
+    },
+    {
+     "date": "2026-11-12T08:57:48",
+     "category_id": 5,
+     "type": "call",
+     "number": "84952000000",
+     "duration": 34,
+     "price": 13
+    },
+    {
+     "date": "2026-10-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Ямало-Ненецкий",
+     "duration": 1,
+     "price": 450
+    },
+    {
+     "date": "2026-09-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Ямало-Ненецкий",
+     "duration": 1,
+     "price": 450
+    }
+   ]
+  },
+  "available_services": [
+   {
+    "id": 1244,
+    "name": "Мобильный интернет",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 1740,
+    "name": "Пакет интернета 3 ГБ",
+    "price_rub": 230,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 1249,
+    "name": "Досрочная перезагрузка тарифа",
+    "price_rub": 450,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2027,
+    "name": "Доступный интернет",
+    "price_rub": 0,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 5,
+    "name": "Роуминг",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 113,
+    "name": "Переадресация",
+    "price_rub": 12,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2101,
+    "name": "Мелодия вместо гудка",
+    "price_rub": 3,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2102,
+    "name": "Контент-подписка «Гороскоп дня»",
+    "price_rub": 15,
+    "is_active": false,
+    "can_activate": false,
+    "can_deactivate": false
+   }
+  ]
+ },
+ "9000000005": {
+  "owner": {
+   "msisdn": "9000000005"
+  },
+  "regional_restriction": false,
+  "billing": {
+   "tariff": {
+    "tariffPlan": {
+     "name": "Свой тариф Свердловская",
+     "lastChargeDate": "20.11.2026",
+     "nextChargeDate": "20.12.2026"
+    }
+   },
+   "balance": [
+    {
+     "type_id": 1,
+     "type_name": "Основной баланс",
+     "sum": -50
+    }
+   ],
+   "services": {
+    "service": [
+     {
+      "id": 1244,
+      "is_blocked": false,
+      "fullName": "Мобильный интернет"
+     },
+     {
+      "id": 5,
+      "is_blocked": false,
+      "fullName": "Роуминг"
+     },
+     {
+      "id": 1700,
+      "is_blocked": false,
+      "fullName": "Свой тариф Свердловская"
+     }
+    ],
+    "ownTariffService": [
+     {
+      "id": 2086,
+      "is_blocked": false
+     },
+     {
+      "id": 1910,
+      "is_blocked": false
+     }
+    ]
+   },
+   "payment": [
+    {
+     "type": "Система быстрых платежей",
+     "sum": "300",
+     "date": "(17.11.26)"
+    },
+    {
+     "type": "Банковская карта",
+     "sum": "500",
+     "date": "(19.10.26)"
+    }
+   ],
+   "resourcePack": [
+    {
+     "unit_name": "SMS",
+     "volume": 40,
+     "nominal": 100
+    },
+    {
+     "unit_name": "Мин",
+     "volume": 120,
+     "nominal": 300
+    },
+    {
+     "unit_name": "Гб",
+     "volume": 12.5,
+     "nominal": 40
+    }
+   ]
+  },
+  "roaming": {
+   "charge_date": "2026-12-20",
+   "tariff": {
+    "constructor": {
+     "abon": "313"
+    }
+   }
+  },
+  "detalization": {
+   "operations": [
+    {
+     "date": "2026-11-23T18:12:05",
+     "category_id": 4,
+     "type": "sms",
+     "number": "89000000000",
+     "duration": 1,
+     "price": 0
+    },
+    {
+     "date": "2026-11-20T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-11-12T08:57:48",
+     "category_id": 5,
+     "type": "call",
+     "number": "84952000000",
+     "duration": 34,
+     "price": 13
+    },
+    {
+     "date": "2026-10-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-09-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    }
+   ]
+  },
+  "available_services": [
+   {
+    "id": 1244,
+    "name": "Мобильный интернет",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 1740,
+    "name": "Пакет интернета 3 ГБ",
+    "price_rub": 230,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 1249,
+    "name": "Досрочная перезагрузка тарифа",
+    "price_rub": 313,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2027,
+    "name": "Доступный интернет",
+    "price_rub": 0,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 5,
+    "name": "Роуминг",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 113,
+    "name": "Переадресация",
+    "price_rub": 12,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2101,
+    "name": "Мелодия вместо гудка",
+    "price_rub": 3,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2102,
+    "name": "Контент-подписка «Гороскоп дня»",
+    "price_rub": 15,
+    "is_active": false,
+    "can_activate": false,
+    "can_deactivate": false
+   }
+  ]
+ },
+ "9000000006": {
+  "owner": {
+   "msisdn": "9000000006"
+  },
+  "regional_restriction": false,
+  "billing": {
+   "tariff": {
+    "tariffPlan": {
+     "name": "Свой тариф Курганская",
+     "lastChargeDate": "20.11.2026",
+     "nextChargeDate": "20.12.2026"
+    }
+   },
+   "balance": [
+    {
+     "type_id": 1,
+     "type_name": "Основной баланс",
+     "sum": 405.3
+    }
+   ],
+   "services": {
+    "service": [
+     {
+      "id": 5,
+      "is_blocked": false,
+      "fullName": "Роуминг"
+     },
+     {
+      "id": 1700,
+      "is_blocked": false,
+      "fullName": "Свой тариф Курганская"
+     }
+    ],
+    "ownTariffService": [
+     {
+      "id": 2086,
+      "is_blocked": false
+     },
+     {
+      "id": 1910,
+      "is_blocked": false
+     }
+    ]
+   },
+   "payment": [
+    {
+     "type": "Система быстрых платежей",
+     "sum": "300",
+     "date": "(17.11.26)"
+    },
+    {
+     "type": "Банковская карта",
+     "sum": "500",
+     "date": "(19.10.26)"
+    }
+   ],
+   "resourcePack": [
+    {
+     "unit_name": "SMS",
+     "volume": 40,
+     "nominal": 100
+    },
+    {
+     "unit_name": "Мин",
+     "volume": 120,
+     "nominal": 300
+    },
+    {
+     "unit_name": "Гб",
+     "volume": 38,
+     "nominal": 40
+    }
+   ]
+  },
+  "roaming": {
+   "charge_date": "2026-12-20",
+   "tariff": {
+    "constructor": {
+     "abon": "313"
+    }
+   }
+  },
+  "detalization": {
+   "operations": [
+    {
+     "date": "2026-11-23T18:12:05",
+     "category_id": 4,
+     "type": "sms",
+     "number": "89000000000",
+     "duration": 1,
+     "price": 0
+    },
+    {
+     "date": "2026-11-20T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Курганская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-11-12T08:57:48",
+     "category_id": 5,
+     "type": "call",
+     "number": "84952000000",
+     "duration": 34,
+     "price": 13
+    },
+    {
+     "date": "2026-10-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Курганская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-09-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Курганская",
+     "duration": 1,
+     "price": 313
+    }
+   ]
+  },
+  "available_services": [
+   {
+    "id": 1244,
+    "name": "Мобильный интернет",
+    "price_rub": 0,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 1740,
+    "name": "Пакет интернета 3 ГБ",
+    "price_rub": 230,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 1249,
+    "name": "Досрочная перезагрузка тарифа",
+    "price_rub": 313,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2027,
+    "name": "Доступный интернет",
+    "price_rub": 0,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 5,
+    "name": "Роуминг",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 113,
+    "name": "Переадресация",
+    "price_rub": 12,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2101,
+    "name": "Мелодия вместо гудка",
+    "price_rub": 3,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2102,
+    "name": "Контент-подписка «Гороскоп дня»",
+    "price_rub": 15,
+    "is_active": false,
+    "can_activate": false,
+    "can_deactivate": false
+   }
+  ]
+ },
+ "9000000007": {
+  "owner": {
+   "msisdn": "9000000007"
+  },
+  "regional_restriction": false,
+  "billing": {
+   "tariff": {
+    "tariffPlan": {
+     "name": "Свой тариф Свердловская",
+     "lastChargeDate": "20.11.2026",
+     "nextChargeDate": "20.12.2026"
+    }
+   },
+   "balance": [
+    {
+     "type_id": 1,
+     "type_name": "Основной баланс",
+     "sum": 88.9
+    }
+   ],
+   "services": {
+    "service": [
+     {
+      "id": 1244,
+      "is_blocked": false,
+      "fullName": "Мобильный интернет"
+     },
+     {
+      "id": 5,
+      "is_blocked": false,
+      "fullName": "Роуминг"
+     },
+     {
+      "id": 1700,
+      "is_blocked": false,
+      "fullName": "Свой тариф Свердловская"
+     },
+     {
+      "id": 2027,
+      "is_blocked": false,
+      "fullName": "Доступный интернет"
+     }
+    ],
+    "ownTariffService": [
+     {
+      "id": 2086,
+      "is_blocked": false
+     },
+     {
+      "id": 1910,
+      "is_blocked": false
+     }
+    ]
+   },
+   "payment": [
+    {
+     "type": "Система быстрых платежей",
+     "sum": "300",
+     "date": "(17.11.26)"
+    },
+    {
+     "type": "Банковская карта",
+     "sum": "500",
+     "date": "(19.10.26)"
+    }
+   ],
+   "resourcePack": [
+    {
+     "unit_name": "SMS",
+     "volume": 40,
+     "nominal": 100
+    },
+    {
+     "unit_name": "Мин",
+     "volume": 120,
+     "nominal": 300
+    },
+    {
+     "unit_name": "Гб",
+     "volume": 17.6,
+     "nominal": 40
+    }
+   ]
+  },
+  "roaming": {
+   "charge_date": "2026-12-20",
+   "tariff": {
+    "constructor": {
+     "abon": "313"
+    }
+   }
+  },
+  "detalization": {
+   "operations": [
+    {
+     "date": "2026-11-23T18:12:05",
+     "category_id": 4,
+     "type": "sms",
+     "number": "89000000000",
+     "duration": 1,
+     "price": 0
+    },
+    {
+     "date": "2026-11-20T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-11-12T08:57:48",
+     "category_id": 5,
+     "type": "call",
+     "number": "84952000000",
+     "duration": 34,
+     "price": 13
+    },
+    {
+     "date": "2026-10-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-09-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    }
+   ]
+  },
+  "available_services": [
+   {
+    "id": 1244,
+    "name": "Мобильный интернет",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 1740,
+    "name": "Пакет интернета 3 ГБ",
+    "price_rub": 230,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 1249,
+    "name": "Досрочная перезагрузка тарифа",
+    "price_rub": 313,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2027,
+    "name": "Доступный интернет",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 5,
+    "name": "Роуминг",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 113,
+    "name": "Переадресация",
+    "price_rub": 12,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2101,
+    "name": "Мелодия вместо гудка",
+    "price_rub": 3,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2102,
+    "name": "Контент-подписка «Гороскоп дня»",
+    "price_rub": 15,
+    "is_active": false,
+    "can_activate": false,
+    "can_deactivate": false
+   }
+  ]
+ },
+ "9000000008": {
+  "owner": {
+   "msisdn": "9000000008"
+  },
+  "regional_restriction": false,
+  "billing": {
+   "tariff": {
+    "tariffPlan": {
+     "name": "Свой тариф Свердловская",
+     "lastChargeDate": "20.11.2026",
+     "nextChargeDate": "20.12.2026"
+    }
+   },
+   "balance": [
+    {
+     "type_id": 1,
+     "type_name": "Основной баланс",
+     "sum": 640
+    }
+   ],
+   "services": {
+    "service": [
+     {
+      "id": 1244,
+      "is_blocked": false,
+      "fullName": "Мобильный интернет"
+     },
+     {
+      "id": 5,
+      "is_blocked": false,
+      "fullName": "Роуминг"
+     },
+     {
+      "id": 1700,
+      "is_blocked": false,
+      "fullName": "Свой тариф Свердловская"
+     }
+    ],
+    "ownTariffService": [
+     {
+      "id": 2086,
+      "is_blocked": false
+     },
+     {
+      "id": 1910,
+      "is_blocked": false
+     }
+    ]
+   },
+   "payment": [
+    {
+     "type": "Система быстрых платежей",
+     "sum": "300",
+     "date": "(17.11.26)"
+    },
+    {
+     "type": "Банковская карта",
+     "sum": "500",
+     "date": "(19.10.26)"
+    }
+   ],
+   "resourcePack": [
+    {
+     "unit_name": "SMS",
+     "volume": 40,
+     "nominal": 100
+    },
+    {
+     "unit_name": "Мин",
+     "volume": 120,
+     "nominal": 300
+    },
+    {
+     "unit_name": "Гб",
+     "volume": 22.8,
+     "nominal": 40
+    }
+   ]
+  },
+  "roaming": {
+   "charge_date": "2026-12-20",
+   "tariff": {
+    "constructor": {
+     "abon": "313"
+    }
+   }
+  },
+  "detalization": {
+   "operations": [
+    {
+     "date": "2026-11-23T18:12:05",
+     "category_id": 4,
+     "type": "sms",
+     "number": "89000000000",
+     "duration": 1,
+     "price": 0
+    },
+    {
+     "date": "2026-11-20T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-11-12T08:57:48",
+     "category_id": 5,
+     "type": "call",
+     "number": "84952000000",
+     "duration": 34,
+     "price": 13
+    },
+    {
+     "date": "2026-10-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-09-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    }
+   ]
+  },
+  "available_services": [
+   {
+    "id": 1244,
+    "name": "Мобильный интернет",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 1740,
+    "name": "Пакет интернета 3 ГБ",
+    "price_rub": 230,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 1249,
+    "name": "Досрочная перезагрузка тарифа",
+    "price_rub": 313,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2027,
+    "name": "Доступный интернет",
+    "price_rub": 0,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 5,
+    "name": "Роуминг",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 113,
+    "name": "Переадресация",
+    "price_rub": 12,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2101,
+    "name": "Мелодия вместо гудка",
+    "price_rub": 3,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2102,
+    "name": "Контент-подписка «Гороскоп дня»",
+    "price_rub": 15,
+    "is_active": false,
+    "can_activate": false,
+    "can_deactivate": false
+   }
+  ]
+ },
+ "9000000009": {
+  "owner": {
+   "msisdn": "9000000009"
+  },
+  "regional_restriction": false,
+  "billing": {
+   "tariff": {
+    "tariffPlan": {
+     "name": "Свой тариф Свердловская",
+     "lastChargeDate": "20.11.2026",
+     "nextChargeDate": "20.12.2026"
+    }
+   },
+   "balance": [
+    {
+     "type_id": 1,
+     "type_name": "Основной баланс",
+     "sum": -87.5
+    }
+   ],
+   "services": {
+    "service": [
+     {
+      "id": 5,
+      "is_blocked": false,
+      "fullName": "Роуминг"
+     },
+     {
+      "id": 1700,
+      "is_blocked": false,
+      "fullName": "Свой тариф Свердловская"
+     }
+    ],
+    "ownTariffService": [
+     {
+      "id": 2086,
+      "is_blocked": false
+     },
+     {
+      "id": 1910,
+      "is_blocked": false
+     }
+    ]
+   },
+   "payment": [
+    {
+     "type": "Система быстрых платежей",
+     "sum": "300",
+     "date": "(17.11.26)"
+    },
+    {
+     "type": "Банковская карта",
+     "sum": "500",
+     "date": "(19.10.26)"
+    }
+   ],
+   "resourcePack": [
+    {
+     "unit_name": "SMS",
+     "volume": 40,
+     "nominal": 100
+    },
+    {
+     "unit_name": "Мин",
+     "volume": 120,
+     "nominal": 300
+    },
+    {
+     "unit_name": "Гб",
+     "volume": 9.1,
+     "nominal": 40
+    }
+   ]
+  },
+  "roaming": {
+   "charge_date": "2026-12-20",
+   "tariff": {
+    "constructor": {
+     "abon": "313"
+    }
+   }
+  },
+  "detalization": {
+   "operations": [
+    {
+     "date": "2026-11-23T18:12:05",
+     "category_id": 4,
+     "type": "sms",
+     "number": "89000000000",
+     "duration": 1,
+     "price": 0
+    },
+    {
+     "date": "2026-11-20T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-11-12T08:57:48",
+     "category_id": 5,
+     "type": "call",
+     "number": "84952000000",
+     "duration": 34,
+     "price": 13
+    },
+    {
+     "date": "2026-10-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-09-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    }
+   ]
+  },
+  "available_services": [
+   {
+    "id": 1244,
+    "name": "Мобильный интернет",
+    "price_rub": 0,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 1740,
+    "name": "Пакет интернета 3 ГБ",
+    "price_rub": 230,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 1249,
+    "name": "Досрочная перезагрузка тарифа",
+    "price_rub": 313,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2027,
+    "name": "Доступный интернет",
+    "price_rub": 0,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 5,
+    "name": "Роуминг",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 113,
+    "name": "Переадресация",
+    "price_rub": 12,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2101,
+    "name": "Мелодия вместо гудка",
+    "price_rub": 3,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2102,
+    "name": "Контент-подписка «Гороскоп дня»",
+    "price_rub": 15,
+    "is_active": false,
+    "can_activate": false,
+    "can_deactivate": false
+   }
+  ]
+ },
+ "9000000010": {
+  "owner": {
+   "msisdn": "9000000010"
+  },
+  "regional_restriction": false,
+  "billing": {
+   "tariff": {
+    "tariffPlan": {
+     "name": "Свой тариф Свердловская",
+     "lastChargeDate": "20.11.2026",
+     "nextChargeDate": "20.12.2026"
+    }
+   },
+   "balance": [
+    {
+     "type_id": 1,
+     "type_name": "Основной баланс",
+     "sum": 75
+    }
+   ],
+   "services": {
+    "service": [
+     {
+      "id": 1244,
+      "is_blocked": false,
+      "fullName": "Мобильный интернет"
+     },
+     {
+      "id": 5,
+      "is_blocked": false,
+      "fullName": "Роуминг"
+     },
+     {
+      "id": 1700,
+      "is_blocked": false,
+      "fullName": "Свой тариф Свердловская"
+     },
+     {
+      "id": 2208,
+      "is_blocked": false,
+      "fullName": "Период охлаждения SIM-карты"
+     }
+    ],
+    "ownTariffService": [
+     {
+      "id": 2086,
+      "is_blocked": false
+     },
+     {
+      "id": 1910,
+      "is_blocked": false
+     }
+    ]
+   },
+   "payment": [
+    {
+     "type": "Система быстрых платежей",
+     "sum": "300",
+     "date": "(17.11.26)"
+    },
+    {
+     "type": "Банковская карта",
+     "sum": "500",
+     "date": "(19.10.26)"
+    }
+   ],
+   "resourcePack": [
+    {
+     "unit_name": "SMS",
+     "volume": 40,
+     "nominal": 100
+    },
+    {
+     "unit_name": "Мин",
+     "volume": 120,
+     "nominal": 300
+    },
+    {
+     "unit_name": "Гб",
+     "volume": 0,
+     "nominal": 40
+    }
+   ]
+  },
+  "roaming": {
+   "charge_date": "2026-12-20",
+   "tariff": {
+    "constructor": {
+     "abon": "313"
+    }
+   }
+  },
+  "detalization": {
+   "operations": [
+    {
+     "date": "2026-11-23T18:12:05",
+     "category_id": 4,
+     "type": "sms",
+     "number": "89000000000",
+     "duration": 1,
+     "price": 0
+    },
+    {
+     "date": "2026-11-20T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-11-12T08:57:48",
+     "category_id": 5,
+     "type": "call",
+     "number": "84952000000",
+     "duration": 34,
+     "price": 13
+    },
+    {
+     "date": "2026-10-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-09-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    }
+   ]
+  },
+  "available_services": [
+   {
+    "id": 1244,
+    "name": "Мобильный интернет",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 1740,
+    "name": "Пакет интернета 3 ГБ",
+    "price_rub": 230,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 1249,
+    "name": "Досрочная перезагрузка тарифа",
+    "price_rub": 313,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2027,
+    "name": "Доступный интернет",
+    "price_rub": 0,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 5,
+    "name": "Роуминг",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 113,
+    "name": "Переадресация",
+    "price_rub": 12,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2101,
+    "name": "Мелодия вместо гудка",
+    "price_rub": 3,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2102,
+    "name": "Контент-подписка «Гороскоп дня»",
+    "price_rub": 15,
+    "is_active": false,
+    "can_activate": false,
+    "can_deactivate": false
+   }
+  ]
+ },
+ "9000000011": {
+  "owner": {
+   "msisdn": "9000000011"
+  },
+  "regional_restriction": false,
+  "billing": {
+   "tariff": {
+    "tariffPlan": {
+     "name": "Свой тариф Свердловская",
+     "lastChargeDate": "20.11.2026",
+     "nextChargeDate": "20.12.2026"
+    }
+   },
+   "balance": [
+    {
+     "type_id": 1,
+     "type_name": "Основной баланс",
+     "sum": 34
+    }
+   ],
+   "services": {
+    "service": [
+     {
+      "id": 1244,
+      "is_blocked": false,
+      "fullName": "Мобильный интернет"
+     },
+     {
+      "id": 5,
+      "is_blocked": false,
+      "fullName": "Роуминг"
+     },
+     {
+      "id": 1700,
+      "is_blocked": false,
+      "fullName": "Свой тариф Свердловская"
+     },
+     {
+      "id": 2101,
+      "is_blocked": false,
+      "fullName": "Мелодия вместо гудка"
+     },
+     {
+      "id": 2102,
+      "is_blocked": false,
+      "fullName": "Контент-подписка «Гороскоп дня»"
+     },
+     {
+      "id": 113,
+      "is_blocked": false,
+      "fullName": "Переадресация"
+     }
+    ],
+    "ownTariffService": [
+     {
+      "id": 2086,
+      "is_blocked": false
+     },
+     {
+      "id": 1910,
+      "is_blocked": false
+     }
+    ]
+   },
+   "payment": [
+    {
+     "type": "Система быстрых платежей",
+     "sum": "300",
+     "date": "(17.11.26)"
+    },
+    {
+     "type": "Банковская карта",
+     "sum": "500",
+     "date": "(19.10.26)"
+    }
+   ],
+   "resourcePack": [
+    {
+     "unit_name": "SMS",
+     "volume": 40,
+     "nominal": 100
+    },
+    {
+     "unit_name": "Мин",
+     "volume": 120,
+     "nominal": 300
+    },
+    {
+     "unit_name": "Гб",
+     "volume": 14.2,
+     "nominal": 40
+    }
+   ]
+  },
+  "roaming": {
+   "charge_date": "2026-12-20",
+   "tariff": {
+    "constructor": {
+     "abon": "313"
+    }
+   }
+  },
+  "detalization": {
+   "operations": [
+    {
+     "date": "2026-12-01T03:00:05",
+     "category_id": 6,
+     "type": "fee",
+     "name": "Мелодия вместо гудка",
+     "service_id": 2101,
+     "duration": 1,
+     "price": 3
+    },
+    {
+     "date": "2026-12-01T03:00:00",
+     "category_id": 6,
+     "type": "fee",
+     "name": "Контент-подписка «Гороскоп дня»",
+     "service_id": 2102,
+     "duration": 1,
+     "price": 15
+    },
+    {
+     "date": "2026-11-30T03:00:05",
+     "category_id": 6,
+     "type": "fee",
+     "name": "Мелодия вместо гудка",
+     "service_id": 2101,
+     "duration": 1,
+     "price": 3
+    },
+    {
+     "date": "2026-11-30T03:00:00",
+     "category_id": 6,
+     "type": "fee",
+     "name": "Контент-подписка «Гороскоп дня»",
+     "service_id": 2102,
+     "duration": 1,
+     "price": 15
+    },
+    {
+     "date": "2026-11-29T03:00:05",
+     "category_id": 6,
+     "type": "fee",
+     "name": "Мелодия вместо гудка",
+     "service_id": 2101,
+     "duration": 1,
+     "price": 3
+    },
+    {
+     "date": "2026-11-29T03:00:00",
+     "category_id": 6,
+     "type": "fee",
+     "name": "Контент-подписка «Гороскоп дня»",
+     "service_id": 2102,
+     "duration": 1,
+     "price": 15
+    },
+    {
+     "date": "2026-11-28T03:00:05",
+     "category_id": 6,
+     "type": "fee",
+     "name": "Мелодия вместо гудка",
+     "service_id": 2101,
+     "duration": 1,
+     "price": 3
+    },
+    {
+     "date": "2026-11-28T03:00:00",
+     "category_id": 6,
+     "type": "fee",
+     "name": "Контент-подписка «Гороскоп дня»",
+     "service_id": 2102,
+     "duration": 1,
+     "price": 15
+    },
+    {
+     "date": "2026-11-27T03:00:05",
+     "category_id": 6,
+     "type": "fee",
+     "name": "Мелодия вместо гудка",
+     "service_id": 2101,
+     "duration": 1,
+     "price": 3
+    },
+    {
+     "date": "2026-11-27T03:00:00",
+     "category_id": 6,
+     "type": "fee",
+     "name": "Контент-подписка «Гороскоп дня»",
+     "service_id": 2102,
+     "duration": 1,
+     "price": 15
+    },
+    {
+     "date": "2026-11-27T00:00:00",
+     "category_id": 6,
+     "type": "fee",
+     "name": "Переадресация",
+     "service_id": 113,
+     "duration": 1,
+     "price": 12
+    },
+    {
+     "date": "2026-11-26T03:00:05",
+     "category_id": 6,
+     "type": "fee",
+     "name": "Мелодия вместо гудка",
+     "service_id": 2101,
+     "duration": 1,
+     "price": 3
+    },
+    {
+     "date": "2026-11-26T03:00:00",
+     "category_id": 6,
+     "type": "fee",
+     "name": "Контент-подписка «Гороскоп дня»",
+     "service_id": 2102,
+     "duration": 1,
+     "price": 15
+    },
+    {
+     "date": "2026-11-25T03:00:05",
+     "category_id": 6,
+     "type": "fee",
+     "name": "Мелодия вместо гудка",
+     "service_id": 2101,
+     "duration": 1,
+     "price": 3
+    },
+    {
+     "date": "2026-11-25T03:00:00",
+     "category_id": 6,
+     "type": "fee",
+     "name": "Контент-подписка «Гороскоп дня»",
+     "service_id": 2102,
+     "duration": 1,
+     "price": 15
+    },
+    {
+     "date": "2026-11-23T18:12:05",
+     "category_id": 4,
+     "type": "sms",
+     "number": "89000000000",
+     "duration": 1,
+     "price": 0
+    },
+    {
+     "date": "2026-11-20T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-11-12T08:57:48",
+     "category_id": 5,
+     "type": "call",
+     "number": "84952000000",
+     "duration": 34,
+     "price": 13
+    },
+    {
+     "date": "2026-10-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    },
+    {
+     "date": "2026-09-21T00:00:00",
+     "category_id": 3,
+     "type": "fee",
+     "name": "Свой тариф Свердловская",
+     "duration": 1,
+     "price": 313
+    }
+   ]
+  },
+  "available_services": [
+   {
+    "id": 1244,
+    "name": "Мобильный интернет",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 1740,
+    "name": "Пакет интернета 3 ГБ",
+    "price_rub": 230,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 1249,
+    "name": "Досрочная перезагрузка тарифа",
+    "price_rub": 313,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 2027,
+    "name": "Доступный интернет",
+    "price_rub": 0,
+    "is_active": false,
+    "can_activate": true,
+    "can_deactivate": false
+   },
+   {
+    "id": 5,
+    "name": "Роуминг",
+    "price_rub": 0,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 113,
+    "name": "Переадресация",
+    "price_rub": 12,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 2101,
+    "name": "Мелодия вместо гудка",
+    "price_rub": 3,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   },
+   {
+    "id": 2102,
+    "name": "Контент-подписка «Гороскоп дня»",
+    "price_rub": 15,
+    "is_active": true,
+    "can_activate": false,
+    "can_deactivate": true
+   }
+  ]
+ }
+}
