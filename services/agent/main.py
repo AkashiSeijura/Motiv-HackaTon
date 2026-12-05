@@ -2,8 +2,10 @@ import asyncio
 import logging
 import os
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from time import perf_counter
 from urllib.parse import parse_qs
+from uuid import uuid4
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
@@ -85,13 +87,28 @@ async def _classify(body: ChatRequest, nlu: httpx.AsyncClient, deadline: float) 
         return Intent.UNCLEAR
 
 
-async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient, nlu: httpx.AsyncClient):
+@dataclass
+class ChatMetrics:
+    profile_ms: float | None = None
+    nlu_ms: float | None = None
+    intent: str | None = None
+    route: str = "interrupted"
+
+
+async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient, nlu: httpx.AsyncClient,
+                 metrics: ChatMetrics | None = None):
+    if metrics is None:
+        metrics = ChatMetrics()
     deadline = asyncio.get_running_loop().time() + CHAT_BUDGET
     yield {"type": "status", "label": "Разбираю вопрос…"}
 
     async def load_profile() -> dict:
-        async with asyncio.timeout_at(deadline):
-            return await get_profile(stand, authorization)
+        start = perf_counter()
+        try:
+            async with asyncio.timeout_at(deadline):
+                return await get_profile(stand, authorization)
+        finally:
+            metrics.profile_ms = round((perf_counter() - start) * 1000, 3)
 
     async def load_apn() -> tuple[dict, ...]:
         try:
@@ -105,11 +122,13 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
     if numbers:
         profile = await load_profile()
         if not matches_owner(numbers, profile):
+            metrics.route = "owner_refusal"
             yield {"type": "message", "text": "Я могу проверить только номер, с которым вы вошли."}
             return
 
     referenced, confirmation = balance_context(body.message, body.history)
     if confirmation is False:
+        metrics.route = "balance_declined"
         yield {"type": "message", "text": "Хорошо. Чем ещё помочь по услугам Мотива?"}
         return
 
@@ -123,7 +142,12 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
         elif is_charge_follow_up(body):
             intent = Intent.CHARGE_DISPUTE
         else:
-            intent = await _classify(body, nlu, deadline)
+            start = perf_counter()
+            try:
+                intent = await _classify(body, nlu, deadline)
+            finally:
+                metrics.nlu_ms = round((perf_counter() - start) * 1000, 3)
+        metrics.intent = intent.value
 
         if intent not in PROFILELESS_INTENTS:
             yield {"type": "status", "label": profile_status(intent)}
@@ -137,6 +161,7 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
                     if referenced or intent == Intent.BALANCE:
                         raise
             if referenced and not matches_owner(referenced, profile):
+                metrics.route = "owner_clarification" if intent == Intent.BALANCE else "owner_refusal"
                 if intent == Intent.BALANCE:
                     yield {"type": "message", "text": BALANCE_QUESTION,
                            "buttons": [{"kind": "reply", "label": "Проверить мой баланс", "text": "Проверь мой баланс"}]}
@@ -147,6 +172,7 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
         for event in await route_intent(
             intent, body, profile, owner_checked=bool(numbers or referenced) and profile is not None, load_apn=load_apn,
         ):
+            metrics.route = event["type"]
             yield event
     finally:
         if profile_task is not None:
@@ -156,31 +182,36 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
 
 @app.post("/chat", response_class=StreamingResponse, responses={200: {"content": {"text/event-stream": {}}}})
 async def chat(body: ChatRequest, request: Request, authorization: str = Depends(subscriber)):
+    start = perf_counter()
+    request_id = uuid4().hex
+
     async def stream():
-        start = perf_counter()
-        first_event_ms = None
+        metrics = ChatMetrics()
+        first_status_ms = None
         answer_ms = None
-        outcome = "interrupted"
         try:
-            async for event in events(body, authorization, request.app.state.stand, request.app.state.nlu):
+            async for event in events(body, authorization, request.app.state.stand, request.app.state.nlu, metrics):
                 payload = sse(event)
-                elapsed_ms = round((perf_counter() - start) * 1000)
-                if first_event_ms is None:
-                    first_event_ms = elapsed_ms
+                elapsed_ms = round((perf_counter() - start) * 1000, 3)
+                if event["type"] == "status" and first_status_ms is None:
+                    first_status_ms = elapsed_ms
                 if event["type"] != "status" and answer_ms is None:
                     answer_ms = elapsed_ms
-                    outcome = event["type"]
                 yield payload
         except httpx.HTTPStatusError as exc:
-            outcome = "error"
+            metrics.route = "error"
+            answer_ms = round((perf_counter() - start) * 1000, 3)
             status = exc.response.status_code
             text = "Войдите в приложение заново." if status in (401, 403) else "Не удалось получить данные со стенда."
             yield sse({"type": "error", "text": text})
         except (httpx.RequestError, TimeoutError, ValueError):
-            outcome = "error"
+            metrics.route = "error"
+            answer_ms = round((perf_counter() - start) * 1000, 3)
             yield sse({"type": "error", "text": "Не удалось получить данные профиля. Попробуйте ещё раз."})
         finally:
-            log.info("chat first_event_ms=%s answer_ms=%s outcome=%s", first_event_ms, answer_ms, outcome)
+            log.info("chat first_status_ms=%s answer_ms=%s profile_ms=%s nlu_ms=%s intent=%s route=%s request_id=%s",
+                     first_status_ms, answer_ms, metrics.profile_ms, metrics.nlu_ms, metrics.intent,
+                     metrics.route, request_id)
 
     return StreamingResponse(stream(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
