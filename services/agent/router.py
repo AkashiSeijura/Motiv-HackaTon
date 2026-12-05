@@ -33,7 +33,24 @@ _MONEY_REVIEW = re.compile(
     re.IGNORECASE,
 )
 
+# Явная просьба позвать человека. Короткое сообщение без другого вопроса: «позовите оператора», «живого человека».
+_OPERATOR_REQUEST = re.compile(
+    r"\b(?:оператор\w*|специалист\w*|сотрудник\w*|консультант\w*|жив\w+\s+(?:человек\w*|люд\w*)|"
+    r"(?:с\s+)?человек(?:ом|у)?)\b",
+    re.IGNORECASE,
+)
+_OPERATOR_VERB = re.compile(
+    r"\b(?:позов\w*|позвать|позвоните|соедин\w*|переключ\w*|свяж\w*|нуж(?:ен|на|но)|хочу|дай(?:те)?|"
+    r"можно|верните|поговорить|пообщаться)\b",
+    re.IGNORECASE,
+)
+_OPERATOR_SUMMARY = "Абонент просит соединить его с оператором."
+
 _KB_FRAGMENT_CHARS = 600
+# Справка стенда ищет по словам и часто поднимает статьи о роуминге или межгороде на вопрос «нет связи».
+# Статью с такой темой в заголовке показываем, только если абонент сам о ней спросил.
+_KB_SIDE_TOPICS = ("роуминг", "междугород", "международ", "тариф", "охлажден", "марафон", "безлимит")
+_KB_BOILERPLATE = re.compile(r"\s*ENIGMA HACK\s*[—-]\s*публичные статьи\s*", re.IGNORECASE)
 _KB_STATUS = "Ищу ответ в справке…"
 # Намерения, которые отвечают по базе знаний, и тема запроса к ней.
 _KB_TOPICS = {
@@ -85,12 +102,24 @@ def _charge_prompt(content: str) -> bool:
     )
 
 
+_CHARGES_CARD = "Списания из детализации"
+
+
+def _after_charges_card(body: ChatRequest) -> bool:
+    # Приложение кладёт карточку в историю как заголовок и строки. «За гороскоп» после неё уточняет списание,
+    # а без контекста модель видит в этом постороннюю тему.
+    return any(turn.role == "assistant" and turn.content.startswith(_CHARGES_CARD) for turn in body.history[-3:])
+
+
 def is_charge_follow_up(body: ChatRequest) -> bool:
+    if not body.history or not is_charge_clarification(body.message):
+        return False
+    if _after_charges_card(body):
+        return True
     return (
         len(body.history) >= 2
         and body.history[-1].role == "assistant"
         and _own_charge_prompt(body.history[-1].content)
-        and is_charge_clarification(body.message)
         and any(_CHARGE_QUESTION.search(turn) for turn in _charge_history(body))
     )
 
@@ -142,6 +171,26 @@ def _with_handoff_context(event: dict, context: _Context) -> dict:
     return event
 
 
+def is_operator_request(body: ChatRequest) -> bool:
+    """Короткая явная просьба позвать человека. Модель для неё не нужна: маршрут всегда передача оператору."""
+    text = body.message.strip(" .!?…")
+    words = text.split()
+    if not text or len(words) > 8 or not _OPERATOR_REQUEST.search(text):
+        return False
+    return len(words) <= 2 or _OPERATOR_VERB.search(text) is not None
+
+
+def _other_support(context: _Context) -> list[dict]:
+    if not is_operator_request(context.body):
+        return [_handoff("Для решения вопроса по услугам Мотива нужна помощь оператора.")]
+    # Если абонент уже задавал вопрос, оператору важнее он, а не сама просьба позвать человека.
+    question = next((turn.content for turn in reversed(context.body.history) if turn.role == "user"), None)
+    event = _handoff(_OPERATOR_SUMMARY)
+    if question:
+        event["question"] = question[:CHAT_MESSAGE_MAX_CHARS]
+    return [event]
+
+
 def _off_topic(context: _Context) -> list[dict]:
     return [{"type": "message", "text": "Я помогаю с услугами Мотива. Что проверить по вашему номеру?"}]
 
@@ -154,6 +203,7 @@ def _unclear(context: _Context) -> list[dict]:
             {"kind": "reply", "label": "Баланс", "text": "Проверь баланс"},
             {"kind": "reply", "label": "Интернет", "text": "Не работает интернет"},
             {"kind": "reply", "label": "Списания", "text": "Почему списали деньги?"},
+            {"kind": "handoff", "label": "Позвать оператора", "summary": _OPERATOR_SUMMARY},
         ],
     }]
 
@@ -212,8 +262,8 @@ def _shorten(text: str, limit: int = _KB_FRAGMENT_CHARS) -> str:
 
 
 def _fragment(article: dict) -> str:
-    title = str(article.get("title") or "").strip()
-    section = str(article.get("section") or "").strip()
+    title = _KB_BOILERPLATE.sub("", str(article.get("title") or "")).strip()
+    section = _KB_BOILERPLATE.sub("", str(article.get("section") or "")).strip()
     head = " — ".join(part for part in (title, section if section != title else "") if part)
     text = _shorten(article["text"])
     return f"**{head}**\n{text}" if head else text
@@ -231,8 +281,16 @@ async def _kb_answer(context: _Context) -> str | None:
     if context.search_kb is None or query is None:
         return None
     found = await context.search_kb(query)
+    asked = f"{_KB_TOPICS[context.intent]} {context.body.message}".casefold()
+
+    def on_topic(article: dict) -> bool:
+        title = f"{article.get('title') or ''} {article.get('section') or ''}".casefold()
+        topics = [topic for topic in _KB_SIDE_TOPICS if topic in title]
+        return not topics or any(topic in asked for topic in topics)
+
     fragments = sorted(
-        (article for article in found if isinstance(article.get("text"), str) and article["text"].strip()),
+        (article for article in found
+         if isinstance(article.get("text"), str) and article["text"].strip() and on_topic(article)),
         key=_score, reverse=True,
     )
     if not fragments:
@@ -256,6 +314,16 @@ async def _reference(subject: str, context: _Context) -> list[dict]:
         "text": text,
         "buttons": [{"kind": "handoff", "label": "Позвать оператора", "summary": summary, "checked": checked}],
     }]
+
+
+_INTERNET_SETTINGS = re.compile(r"интернет|\bapn\b|точк\w*\s+доступа|мобильн\w*\s+данн", re.IGNORECASE)
+
+
+async def _settings(context: _Context) -> list[dict]:
+    # «Как настроить интернет»: сначала причины из профиля, затем APN из справки, как в маршруте интернета.
+    if _INTERNET_SETTINGS.search(context.body.message):
+        return await _internet(context)
+    return await _reference("Абонент просит помочь с настройками телефона или модема.", context)
 
 
 async def _change_tariff(context: _Context) -> list[dict]:
@@ -365,10 +433,55 @@ def _charges(context: _Context) -> list[dict]:
     if selected.read_only and isinstance(result, dict) and result["type"] == "card":
         result = {**result, "buttons": [button for button in result.get("buttons", ()) if button["kind"] != "service"]}
     if selected.dates and isinstance(result, dict) and result["type"] == "card":
-        dates = ", ".join(day.strftime("%d.%m.%Y") for day in selected.dates)
+        days = sorted(selected.dates)
+        dates = (", ".join(day.strftime("%d.%m.%Y") for day in days) if len(days) <= 2
+                 else f"{days[0]:%d.%m.%Y}–{days[-1]:%d.%m.%Y}")
         result = {**result, "title": f"{result['title']} за {dates}"}
     return result if isinstance(result, list) else [result]
 
+
+_PRICE_QUESTION = re.compile(r"\b(?:сколько\s+стоит|стоимость|цена|почем)\w*", re.IGNORECASE)
+_TOPUP_QUESTION = re.compile(r"\bпополн\w*", re.IGNORECASE)
+_PAYMENT_PROBLEM = re.compile(r"\bне\s+(?:приш\w*|поступ\w*|зачисл\w*|дош\w*|отобража\w*)|\bпропал\w*", re.IGNORECASE)
+_TOPUP_PLACE = re.compile(r"\b(?:где|как|куда|хочу|можно|чем|через)\b", re.IGNORECASE)
+
+
+def _price_answer(context: _Context) -> list[dict] | None:
+    """«Сколько стоит перезагрузка?»: цена и кнопка той единственной услуги, о которой спросили."""
+    if not _PRICE_QUESTION.search(context.body.message):
+        return None
+    events = rules.service_offer(context.profile, "activate", context.body.message)
+    buttons = [button for event in events for button in event.get("buttons", ()) if button["kind"] == "service"]
+    if len(events) != 1 or len(buttons) != 1 or " за " not in buttons[0]["label"]:
+        return None
+    price = buttons[0]["label"].rsplit(" за ", 1)[1]
+    text = f"Стоимость: {price}. Подключить можно кнопкой ниже, понадобится код из SMS."
+    return [{**events[0], "text": text}]
+
+
+def _topup_answer(context: _Context) -> list[dict] | None:
+    """«Где пополнить?»: кнопка пополнения, при минусе с минимальной суммой. Платит сам абонент."""
+    message = context.body.message
+    if not _TOPUP_QUESTION.search(message) or _PAYMENT_PROBLEM.search(message) or not _TOPUP_PLACE.search(message):
+        return None
+    amount = rules.negative_balance_topup(context.profile)
+    if amount is None:
+        return [{"type": "message", "text": "Пополнить баланс можно прямо здесь: нажмите кнопку и выберите сумму.",
+                 "buttons": [{"kind": "topup", "label": "Пополнить баланс"}]}]
+    rubles = rules._rubles(amount)
+    return [{"type": "message",
+             "text": f"Пополнить можно прямо здесь. Чтобы связь заработала, нужно минимум {rubles}.",
+             "buttons": [{"kind": "topup", "label": f"Пополнить на {rubles}", "amount": amount}]}]
+
+
+# Вопросы о цене и пополнении модель часто относит к общим темам. Для них есть точный ответ из профиля.
+_DIRECT_ANSWERS = {
+    Intent.OTHER_SUPPORT: (_topup_answer, _price_answer),
+    Intent.ACTIVATE_SERVICE: (_price_answer,),
+    Intent.TARIFF: (_price_answer,),
+    Intent.PAYMENT_MISSING: (_topup_answer,),
+    Intent.BALANCE: (_topup_answer,),
+}
 
 _Route = Callable[[_Context], list[dict] | Awaitable[list[dict]]]
 _ROUTES: dict[Intent, _Route] = {
@@ -383,14 +496,14 @@ _ROUTES: dict[Intent, _Route] = {
     Intent.CHANGE_TARIFF: _change_tariff,
     Intent.DEACTIVATE_SERVICE: partial(_service, "deactivate"),
     Intent.ROAMING: partial(_reference, "Вопрос абонента о роуминге."),
-    Intent.SETTINGS: partial(_reference, "Абонент просит помочь с настройками телефона или модема."),
+    Intent.SETTINGS: _settings,
     Intent.CHARGE_DATE: partial(_card, "charge_date_card"),
     Intent.QUOTA: partial(_card, "quota_card"),
     Intent.ACTIVATE_SERVICE: partial(_service, "activate"),
     Intent.BALANCE: partial(_card, "balance_card"),
     Intent.OFF_TOPIC: _off_topic,
     Intent.UNCLEAR: _unclear,
-    Intent.OTHER_SUPPORT: partial(_operator, "Для решения вопроса по услугам Мотива нужна помощь оператора."),
+    Intent.OTHER_SUPPORT: _other_support,
 }
 
 PROFILELESS_INTENTS = {Intent.OFF_TOPIC, Intent.UNCLEAR}
@@ -469,8 +582,12 @@ async def route_intent(
         intent, body, profile or {}, profile is not None, today or datetime.now(_BILLING_TZ).date(),
         owner_checked, load_apn, search_kb, entities,
     )
-    result = _ROUTES[intent](context)
-    events = await result if isawaitable(result) else result
+    events = None
+    if context.has_profile and not is_operator_request(body):
+        events = next(filter(None, (answer(context) for answer in _DIRECT_ANSWERS.get(intent, ()))), None)
+    if events is None:
+        result = _ROUTES[intent](context)
+        events = await result if isawaitable(result) else result
     return [_with_handoff_context(event, context) for event in events]
 
 

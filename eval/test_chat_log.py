@@ -33,7 +33,7 @@ class ChatLogTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 200)
         events = [json.loads(line[5:]) for line in response.text.splitlines() if line.startswith("data:")]
         self.assertEqual([event["type"] for event in events], ["status", "message"])
-        self.assertEqual([b["kind"] for b in events[-1]["buttons"]], ["reply"] * 3)
+        self.assertEqual([b["kind"] for b in events[-1]["buttons"]], ["reply"] * 3 + ["handoff"])
         messages = [record.getMessage() for record in logs.records if record.getMessage().startswith("chat ")]
         self.assertEqual(len(messages), 1)
         self.assertEqual(len(first_status_times(messages)), 1)

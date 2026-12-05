@@ -23,6 +23,7 @@ from services.agent.router import (
     answer_facts,
     is_apn_follow_up,
     is_charge_follow_up,
+    is_operator_request,
     kb_query,
     proactive_hint,
     profile_status,
@@ -251,6 +252,8 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
             intent = Intent.INTERNET_DOWN
         elif is_charge_follow_up(body):
             intent = Intent.CHARGE_DISPUTE
+        elif is_operator_request(body):
+            intent = Intent.OTHER_SUPPORT
         else:
             start = perf_counter()
             try:

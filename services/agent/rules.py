@@ -318,6 +318,50 @@ def _service_words(text: str) -> str:
     return " ".join(re.findall(r"\w+", text.casefold().replace("ё", "е")))
 
 
+_GENERIC_SERVICE_STEMS = {"услуг", "опци", "тариф", "номер", "пожал"}
+
+
+def _stems(text: str) -> set[str]:
+    return {word[:5] for word in text.split() if len(word) >= 4 and not word.isdigit()} - _GENERIC_SERVICE_STEMS
+
+
+def _action_services(profile: dict, catalog: list, action: str) -> list[dict]:
+    services = []
+    for service in catalog:
+        entry = _object(service)
+        code = entry.get("id")
+        if (type(code) is int and code not in COOLDOWN_SERVICES and isinstance(entry.get("name"), str)
+                and entry["name"].strip() and _available_service(profile, code, action) is entry):
+            services.append(entry)
+    return services
+
+
+def _services_by_stems(profile: dict, catalog: list, action: str, hint: str) -> list[dict]:
+    wanted = _stems(hint)
+    if not wanted:
+        return []
+    return [entry for entry in _action_services(profile, catalog, action) if wanted & _stems(_service_words(entry["name"]))]
+
+
+def _pick_service(profile: dict, catalog: list, action: str, candidates: list[dict]) -> dict:
+    """Уточнение с вариантами: кнопка отправляет полное название, следующее сообщение находит одну услугу."""
+    verb = "Подключить" if action == "activate" else "Отключить"
+    # Базовые услуги (интернет, роуминг) в конце: в списке «что отключить» абонент обычно ищет подписку.
+    options = candidates or sorted(_action_services(profile, catalog, action),
+                                   key=lambda entry: entry["id"] in {MOBILE_INTERNET, 5})
+    if not options:
+        return {"type": "message", "text": "Укажите действие и точное название одной услуги."}
+    question = "Какую услугу подключить?" if action == "activate" else "Какую услугу отключить?"
+    return {
+        "type": "message",
+        "text": question,
+        "buttons": [
+            {"kind": "reply", "label": entry["name"].strip()[:60], "text": f"{verb} {entry['name'].strip()}"}
+            for entry in options[:4]
+        ],
+    }
+
+
 def service_offer(profile: dict, action: str, service_hint: str | None) -> list[dict]:
     """Подбирает одну услугу из каталога и предлагает подтверждение в WebView."""
     catalog = profile.get("available_services")
@@ -354,8 +398,12 @@ def service_offer(profile: dict, action: str, service_hint: str | None) -> list[
         elif any(value and f" {value} " in f" {hint} " for value in names):
             mentioned.append(entry)
     matches = exact or mentioned
+    if not matches:
+        # Абонент часто называет услугу одним словом («отключите гороскоп»). Ищем по основам слов
+        # только среди услуг, с которыми это действие доступно; выбор всё равно подтверждается кнопкой и SMS.
+        matches = _services_by_stems(profile, catalog, action, hint)
     if len(matches) != 1:
-        return [{"type": "message", "text": "Укажите действие и точное название одной услуги."}]
+        return [_pick_service(profile, catalog, action, matches)]
 
     selected, = matches
     code = selected["id"]
