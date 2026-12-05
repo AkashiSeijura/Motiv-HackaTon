@@ -1,16 +1,18 @@
 """Классификация намерения. Выход модели всегда проверяется по общему перечислению."""
+import asyncio
 import logging
 import os
 from contextlib import asynccontextmanager
 from time import perf_counter
 
 import httpx
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 
 from contracts.chat import ChatRequest, Classification, Intent
 
 
 log = logging.getLogger("uvicorn.error")
+MODEL_TIMEOUT = 3
 PROMPT = (
     "Определи намерение абонента Мотива по последнему сообщению с учётом истории. "
     "Верни ровно одну метку из списка: " + ", ".join(Intent) + ". "
@@ -30,7 +32,7 @@ async def lifespan(app: FastAPI):
     key = os.getenv("LLM_API_KEY")
     headers = {"Authorization": f"Bearer {key}"} if key else {}
     app.state.model = model
-    async with httpx.AsyncClient(base_url=base, headers=headers, timeout=10) as client:
+    async with httpx.AsyncClient(base_url=base, headers=headers, timeout=MODEL_TIMEOUT) as client:
         app.state.client = client
         yield
 
@@ -68,10 +70,11 @@ async def classify(body: ChatRequest, request: Request) -> Classification:
     status = None
     usage = {}
     try:
-        response = await request.app.state.client.post(
-            "chat/completions",
-            json={"model": request.app.state.model, "messages": messages, "temperature": 0},
-        )
+        async with asyncio.timeout(MODEL_TIMEOUT):
+            response = await request.app.state.client.post(
+                "chat/completions",
+                json={"model": request.app.state.model, "messages": messages, "temperature": 0},
+            )
         status = response.status_code
         response.raise_for_status()
         result = response.json()
@@ -79,8 +82,8 @@ async def classify(body: ChatRequest, request: Request) -> Classification:
             usage = result["usage"]
         content = result["choices"][0]["message"]["content"]
         intent = Intent(content.strip())
-    except httpx.HTTPError as exc:
-        raise HTTPException(503, "Модель временно недоступна") from exc
+    except (httpx.HTTPError, TimeoutError):
+        intent = local_intent(body.message)
     except (AttributeError, IndexError, KeyError, TypeError, ValueError):
         intent = Intent.UNCLEAR
     finally:

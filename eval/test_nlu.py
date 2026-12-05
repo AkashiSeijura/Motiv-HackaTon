@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import unittest
@@ -33,3 +34,19 @@ class ModelContractTests(unittest.IsolatedAsyncioTestCase):
                     invalid = await nlu.post("/v1/classify", json=query)
                 self.assertEqual(valid.json(), {"intent": "roaming"})
                 self.assertEqual(invalid.json(), {"intent": "unclear"})
+
+    async def test_slow_provider_falls_back_to_local_intent(self):
+        async def provider(request):
+            await asyncio.Event().wait()
+
+        config = {"LLM_BASE_URL": "http://model/v1", "LLM_MODEL": "test-model"}
+        with patch.dict(os.environ, config), patch("services.nlu.main.MODEL_TIMEOUT", 0.02):
+            async with (
+                app.router.lifespan_context(app),
+                httpx.AsyncClient(base_url=app.state.client.base_url, transport=httpx.MockTransport(provider)) as model,
+                httpx.AsyncClient(base_url="http://nlu", transport=httpx.ASGITransport(app)) as nlu,
+            ):
+                with patch.object(app.state, "client", model):
+                    result = await nlu.post("/v1/classify", json={"message": "Не работает интернет"})
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json(), {"intent": "internet_down"})

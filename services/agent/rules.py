@@ -31,6 +31,17 @@ INTERNET_SERVICE_ACTIONS = {
 ALLOWED_RESOURCES_URL = "https://whitelist.motivtelecom.ru/"
 KOPECK = Decimal("0.01")
 MIN_ONLINE_PAYMENT = Decimal("1.00")
+APN_QUERY = "настройка мобильного интернета точка доступа APN"
+APN_SETTING = re.compile(
+    r"\bAPN\b\)?(?:\s*[:=—–-]\s*|\s+(?:(?:укажите|введите)\s+)?)"
+    r"[\"«`]?(?P<value>(?:[a-z0-9-]+\.)+[a-z0-9-]+)\b",
+    re.IGNORECASE,
+)
+CHARGE_REVIEW = re.compile(
+    r"\b(?:верни(?:те)?|вернуть|возврат\w*|оспор\w*|не\s+соглас(?:ен|на|ны))\b",
+    re.IGNORECASE,
+)
+CHARGE_LABELS = {"fee": "Абонплата", "call": "Звонок", "sms": "SMS"}
 
 
 @dataclass(frozen=True)
@@ -134,7 +145,7 @@ def _remaining_gb(billing: dict) -> Decimal | None:
     packages = billing.get("resourcePack")
     if not isinstance(packages, list):
         return None
-    total = Decimal("0")
+    total = None
     for package in packages:
         unit = _object(package).get("unit_name")
         if not isinstance(unit, str):
@@ -144,7 +155,7 @@ def _remaining_gb(billing: dict) -> Decimal | None:
         volume = _nonnegative_decimal(package.get("volume"))
         if volume is None:
             return None
-        total += volume
+        total = volume if total is None else total + volume
     return total
 
 
@@ -162,32 +173,137 @@ def _next_charge_date(billing: dict, roaming: dict) -> str | None:
     return None
 
 
-def _service_button(profile: dict, service_id: int, action: str) -> dict | None:
-    label = INTERNET_SERVICE_ACTIONS.get((service_id, action))
+def _available_service(profile: dict, service_id: int, action: str) -> dict | None:
     catalog = profile.get("available_services")
-    if label is None or not isinstance(catalog, list):
+    if not isinstance(catalog, list):
         return None
     for service in catalog:
         entry = _object(service)
-        if entry.get("id") != service_id:
+        if type(entry.get("id")) is not int or entry["id"] != service_id:
             continue
         if entry.get("can_" + action) is not True:
             return None
-        if action == "activate":
-            price = _nonnegative_decimal(entry.get("price_rub"))
-            if price is None:
-                return None
-            name = entry.get("name")
-            if service_id == EXTRA_INTERNET and isinstance(name, str) and name.strip():
-                label = f"Подключить «{name.strip()}»"
-            if price > 0:
-                label += f" за {_rubles(price)}"
-        return {"kind": "service", "label": label, "service_id": service_id, "action": action}
+        if action == "deactivate" and entry.get("is_active") is not True:
+            return None
+        return entry
     return None
 
 
+def _monthly_fee(roaming: dict) -> Decimal | None:
+    constructor = _object(_object(roaming.get("tariff")).get("constructor"))
+    return _nonnegative_decimal(constructor.get("abon"))
+
+
+def _internet_service_button(profile: dict, service_id: int, action: str) -> dict | None:
+    label = INTERNET_SERVICE_ACTIONS.get((service_id, action))
+    entry = _available_service(profile, service_id, action)
+    if label is None or entry is None:
+        return None
+    if action == "activate":
+        price = _nonnegative_decimal(entry.get("price_rub"))
+        if price is None:
+            return None
+        if service_id == TARIFF_RESTART and price != _monthly_fee(_object(profile.get("roaming"))):
+            return None
+        name = entry.get("name")
+        if service_id == EXTRA_INTERNET and isinstance(name, str) and name.strip():
+            label = f"Подключить «{name.strip()}»"
+        if price > 0:
+            label += f" за {_rubles(price)}"
+    return {"kind": "service", "label": label, "service_id": service_id, "action": action}
+
+
+def _handoff_button(intent: str, question: str | None, checked: list[str], summary: str) -> dict:
+    return {
+        "kind": "handoff",
+        "label": "Позвать оператора",
+        "summary": summary,
+        "question": question,
+        "checked": list(checked),
+        "intent": intent,
+    }
+
+
+def _apn_from_articles(articles: tuple[dict, ...]) -> str | None:
+    values = set()
+    for article in articles:
+        text = _object(article).get("text")
+        if isinstance(text, str):
+            values.update(match.group("value").casefold() for match in APN_SETTING.finditer(text))
+    return next(iter(values)) if len(values) == 1 else None
+
+
+def explain_charges(profile: dict, question: str) -> dict:
+    """Объясняет подтверждённые операции и предлагает отключение платных услуг."""
+    operations = _object(profile.get("detalization")).get("operations")
+    rows = []
+    charged_services: dict[int, str] = {}
+    checked = []
+    incomplete = False
+    if isinstance(operations, list):
+        checked.append("операции в детализации")
+        for operation in operations:
+            entry = _object(operation)
+            price = _nonnegative_decimal(entry.get("price"))
+            if price is None:
+                incomplete = True
+                continue
+            if price == 0:
+                continue
+            service_id = entry.get("service_id")
+            service = type(service_id) is int and service_id > 0
+            description = entry.get("description") or entry.get("name") or entry.get("title")
+            if not isinstance(description, str) or not description.strip():
+                operation_type = entry.get("type")
+                description = "Платная услуга" if service else "Списание"
+                if isinstance(operation_type, str) and not service:
+                    description = CHARGE_LABELS.get(operation_type, description)
+            rows.append({"label": description.strip(), "value": _rubles(price)})
+            if service and service_id not in COOLDOWN_SERVICES:
+                charged_services.setdefault(service_id, description.strip())
+
+    if CHARGE_REVIEW.search(question):
+        summary = "Абонент просит оспорить списание или вернуть деньги."
+        if rows:
+            summary += " В детализации есть списания."
+        return {
+            "type": "handoff", "question": question, "checked": checked,
+            "intent": "charge_dispute", "summary": summary,
+        }
+
+    if not rows:
+        text = "В доступной детализации не нашёл списаний."
+        if not isinstance(operations, list) or incomplete:
+            text = "В профиле недостаточно данных, чтобы объяснить списание."
+        return {
+            "type": "message",
+            "text": text,
+            "buttons": [_handoff_button("charge_dispute", question, checked, text)],
+        }
+
+    buttons = []
+    for service_id, description in charged_services.items():
+        entry = _available_service(profile, service_id, "deactivate")
+        if entry is not None:
+            name = entry.get("name")
+            if not isinstance(name, str) or not name.strip():
+                name = description
+            buttons.append({
+                "kind": "service", "label": f"Отключить «{name.strip()}»",
+                "service_id": service_id, "action": "deactivate",
+            })
+    summary = "Абонент спрашивает о списаниях. Проверены доступные операции в детализации."
+    title = "Списания из детализации"
+    if incomplete:
+        title = "Списания, которые удалось проверить"
+        summary += " Часть операций без подтверждённой стоимости."
+    buttons.append(_handoff_button("charge_dispute", question, checked, summary))
+    return {"type": "card", "title": title, "rows": rows, "buttons": buttons}
+
+
 def diagnose_internet(
-    profile: dict, question: str | None = None, *, captcha_url: str | None = None
+    profile: dict, question: str | None = None, *, captcha_url: str | None = None,
+    apn_articles: tuple[dict, ...] = (),
 ) -> InternetDiagnosis:
     """Проверяет профиль из GET /profile и возвращает событие для WebView.
 
@@ -209,14 +325,7 @@ def diagnose_internet(
         return InternetDiagnosis(reason_id, tuple(checked), event, minimum)
 
     def handoff(summary: str) -> dict:
-        return {
-            "kind": "handoff",
-            "label": "Позвать оператора",
-            "summary": summary,
-            "question": question,
-            "checked": list(checked),
-            "intent": "internet_down",
-        }
+        return _handoff_button("internet_down", question, checked, summary)
 
     def missing_data(detail: str) -> InternetDiagnosis:
         return message(
@@ -267,8 +376,7 @@ def diagnose_internet(
             handoff("На SIM действует период охлаждения. Абоненту предложено пройти проверку по ссылке из SMS."),
         )
     if reason_id == 3:
-        constructor = _object(_object(_object(roaming).get("tariff")).get("constructor"))
-        fee = _nonnegative_decimal(constructor.get("abon"))
+        fee = _monthly_fee(_object(roaming))
         if fee is None or balance is None:
             return missing_data("Абонплата не списана, сумму пополнения рассчитать не удалось.")
         checked.extend(("баланс", "размер абонплаты"))
@@ -288,7 +396,7 @@ def diagnose_internet(
         buttons = [
             button
             for service_id in (TARIFF_RESTART, EXTRA_INTERNET)
-            if (button := _service_button(profile, service_id, "activate")) is not None
+            if (button := _internet_service_button(profile, service_id, "activate")) is not None
         ]
         if not buttons:
             text += " По данным профиля не могу предложить самостоятельное обновление пакета."
@@ -299,21 +407,26 @@ def diagnose_internet(
         return topup(f"Баланс отрицательный. Пополните его минимум на {_rubles(minimum)}.", minimum)
     if reason_id == 6:
         text = "Услуга «Мобильный интернет» не подключена."
-        button = _service_button(profile, MOBILE_INTERNET, "activate")
+        button = _internet_service_button(profile, MOBILE_INTERNET, "activate")
         if button:
             return message(f"{text} Подключите её, чтобы пользоваться интернетом.", button)
         return message(text, handoff("Услуга «Мобильный интернет» отсутствует и недоступна для подключения."))
     if reason_id == 7:
         text = "Активен «Доступный интернет». С ним работают только Госуслуги и ВКонтакте."
-        button = _service_button(profile, ACCESSIBLE_INTERNET, "deactivate")
+        button = _internet_service_button(profile, ACCESSIBLE_INTERNET, "deactivate")
         if button:
             return message(f"{text} Чтобы открыть остальные сайты, отключите услугу.", button)
         return message(text, handoff("Услуга «Доступный интернет» активна и недоступна для отключения."))
-    return message(
-        "По профилю мобильный интернет доступен. Проверьте в настройках телефона точку доступа (APN) "
-        "inet.ycc.ru. Если это не поможет, позовите оператора.",
-        handoff(
-            f"Ограничений по профилю не обнаружено. Баланс {_rubles(balance)}, "
-            f"в пакете {format(remaining, 'f')} ГБ. Абоненту предложено проверить APN."
-        ),
+    apn = _apn_from_articles(apn_articles)
+    text = "По профилю мобильный интернет доступен. Проверьте в настройках телефона точку доступа (APN)."
+    summary = (
+        f"Ограничений по профилю не обнаружено. Баланс {_rubles(balance)}, "
+        f"в пакете {format(remaining, 'f')} ГБ. Абоненту предложено проверить APN."
     )
+    if apn:
+        checked.append("настройки APN в базе знаний")
+        text += f" Для мобильного интернета в базе знаний указан APN {apn}."
+        summary += f" Из базы знаний предложена точка доступа {apn}."
+    button = handoff(summary)
+    button["label"] = "Не помогло — позвать оператора"
+    return message(f"{text} Если это не поможет, позовите оператора.", button)
