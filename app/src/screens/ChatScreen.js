@@ -55,11 +55,11 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
   const doHandoff = async (ev) => {
     if (handoffPending.current) return;
     handoffPending.current = true;
-    const question = ev.question || messagesRef.current.find((m) => m.role === 'user')?.text || '';
+    const question = ev.question || [...messagesRef.current].reverse().find((m) => m.role === 'user')?.text || '';
     try {
-      const r = await handoff({ summary: ev.summary || '', question, checked: ev.checked || null, intent: ev.intent || null });
+      const r = await handoff({ summary: ev.summary || '', question, checked: ev.checked || [], intent: ev.intent || null });
       setPersona('operator');
-      push({ role: 'assistant', system: true, text: `${r.message || 'Обращение передано оператору.'} Номер обращения: **${r.ticket_id}**.` });
+      push({ role: 'assistant', system: true, text: `Оператор уже видит ваш вопрос.${r.ticket_id ? ` Номер обращения: **${r.ticket_id}**.` : ''}` });
     } catch (e) {
       handoffPending.current = false;
       push({ role: 'assistant', error: true, text: `Не удалось передать оператору: ${e.message}` });
@@ -68,18 +68,13 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
 
   const send = useCallback(async (raw) => {
     const text = (raw !== undefined ? raw : input).trim();
-    if (!text || busy) return;
+    if (!text || busy || persona === 'operator') return;
     setInput('');
     const history = messagesRef.current
       .filter((m) => !m.steps && !m.system && (m.role === 'user' || m.role === 'assistant'))
       .map((m) => ({ role: m.role, content: asHistoryText(m) }))
       .filter((m) => m.content);
     push({ role: 'user', text });
-
-    if (persona === 'operator') {
-      push({ role: 'assistant', system: true, text: 'Чат в тестовом режиме: здесь вам ответил бы оператор.' });
-      return;
-    }
 
     setBusy(true);
     setWaiting(true);
@@ -160,7 +155,7 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
           <div className="conv-name">{persona === 'operator' ? 'Оператор поддержки' : 'Виртуальный ассистент'}</div>
           <div className="conv-status online">● {persona === 'operator' ? 'Оператор в курсе вашего вопроса' : 'Онлайн'}</div>
         </div>
-        {messages.length > 0 && <button className="conv-clear" onClick={clear}>Очистить</button>}
+        {messages.length > 0 && <button className="conv-clear" disabled={busy} onClick={clear}>Очистить</button>}
       </div>
 
       <div className="screen-body chat-body">
@@ -208,7 +203,7 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
                   <div className="msg-actions-row">
                     {m.buttons.map((b, i) => (
                       <button key={i} className={'msg-action-btn' + (i > 0 ? ' secondary' : '')}
-                        disabled={busy && b.kind !== 'link'} onClick={() => onButton(b)}>
+                        disabled={(busy || persona === 'operator') && b.kind !== 'link'} onClick={() => onButton(b)}>
                         {b.label}
                       </button>
                     ))}
@@ -233,15 +228,15 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
       </div>
 
       <div className="inputbar">
-        <input type="text" value={input} onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Задайте свой вопрос" />
-        <button className="send-btn" disabled={!input.trim() || busy} onClick={() => send()} aria-label="Отправить">
+        <input type="text" value={input} disabled={persona === 'operator'} onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && send()} placeholder={persona === 'operator' ? 'Обращение передано оператору' : 'Задайте свой вопрос'} />
+        <button className="send-btn" disabled={!input.trim() || busy || persona === 'operator'} onClick={() => send()} aria-label="Отправить">
           <IconSend />
         </button>
       </div>
 
       {topUp && <TopUpSheet amount={topUp.amount} onClose={() => setTopUp(null)}
-        onDone={() => { setTopUp(null); push({ role: 'assistant', system: true, text: 'Если вы оплатили на странице оплаты, баланс уже обновился.' }); onProfileChanged?.(); }} />}
+        onDone={() => { setTopUp(null); push({ role: 'assistant', system: true, text: 'Если вы завершили оплату, обновим данные баланса.' }); onProfileChanged?.(); }} />}
       {sheet && <ServiceSheet button={sheet} onDone={onServiceDone} onClose={() => setSheet(null)} />}
     </>
   );
