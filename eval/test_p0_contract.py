@@ -252,3 +252,10 @@ class ModelHintTests(unittest.IsolatedAsyncioTestCase):
         missing, = await route_intent(Intent.CHARGE_DISPUTE, ChatRequest(message="Что списали в прошлую пятницу?"),
             profile, entities=Entities(date="2026-11-27"))
         self.assertIn("не нашёл", missing["text"])
+        unknown, = await route_intent(Intent.CHARGE_DISPUTE, ChatRequest(message="Что списали?"),
+            profile, entities=Entities(service="Неизвестная"))
+        self.assertIn("не нашёл", unknown["text"])
+        self.assertNotIn("buttons", unknown)
+        all_charges, = await route_intent(Intent.CHARGE_DISPUTE, ChatRequest(message="Покажи все списания"),
+            profile, entities=Entities(date="2026-12-04"))
+        self.assertEqual(all_charges["rows"][-1], {"label": "Итого", "value": "30,00 ₽"})

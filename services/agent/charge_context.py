@@ -245,7 +245,9 @@ def select_charges(
     # Явные критерии вопроса имеют приоритет. Если их нет, подсказка модели может
     # сузить только поиск операций; действия по такому выбору запрещены.
     model_hint_used = False
-    if entities is not None and not days and not amounts and service_keys is None:
+    all_charges = re.fullmatch(r"(?:покажи(?:те)?\s+)?все\s+(?:списания|операции)",
+                               message.casefold().strip(" .!?…"))
+    if entities is not None and not all_charges and not days and not amounts and service_keys is None:
         if entities.date is not None:
             days.add(entities.date)
             model_hint_used = True
@@ -254,6 +256,8 @@ def select_charges(
             model_hint_used = True
         if entities.service is not None:
             service_keys = (_matching_services(f"«{entities.service}»", names) or set()) & paid_keys
+            if not service_keys:
+                return ChargeSelection(profile, True, 0, model_hint_used=True)
             model_hint_used = True
     if len(days) > 1 or len(amounts) > 1 or (service_keys and len(service_keys) > 1):
         return ChargeSelection(profile, True, 0, ambiguous_filters=True)
