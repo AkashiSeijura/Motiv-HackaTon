@@ -131,14 +131,14 @@ class EntityBillingTests(unittest.IsolatedAsyncioTestCase):
             {"date": "2026-12-05", "price": 10, "description": "Гороскоп", "service_id": 1},
             {"date": "2026-12-04", "price": 20, "description": "Музыка", "service_id": 2},
         ]}}
-        body = ChatRequest(message="Почему списали деньги?")
+        body = ChatRequest(message="Почему 05.12.2026 списали 10 рублей за «Гороскоп»?")
         found = await route_intent(Intent.CHARGE_DISPUTE, body, profile,
             entities=Entities(amount=10, date="2026-12-05", service="Гороскоп"))
         missing = await route_intent(Intent.CHARGE_DISPUTE, body, profile,
             entities=Entities(amount=999, date="2026-12-05", service="Гороскоп"))
         self.assertIn("Гороскоп", str(found))
         self.assertNotIn("Музыка", str(found))
-        self.assertIn("не нашёл", str(missing))
+        self.assertEqual(found, missing)
         self.assertNotIn("999", str(missing))
 
     async def test_secondary_button_text_uses_local_classification(self):
@@ -182,3 +182,56 @@ class AdditionalSafetyTests(unittest.IsolatedAsyncioTestCase):
                 with patch.object(app.state, "client", model):
                     result = await nlu.post("/v1/classify", json={"message": "Баланс"})
         self.assertEqual(result.json(), {"intent": "unclear"})
+
+
+class ModelProtocolTests(unittest.IsolatedAsyncioTestCase):
+    async def test_valid_primary_survives_invalid_optional_and_markdown(self):
+        replies = iter([
+            '```json\n{"intent":"balance","secondary_intent":"balance","confidence":1.2}\n```',
+            '{"intent":"roaming","entities":{"amount":"oops"},"unexpected":1}',
+            '{"intent":"not_a_label","confidence":0.5}',
+            '{"intent":"balance"',
+        ])
+        def provider(request):
+            return httpx.Response(200, json={"choices": [{"finish_reason": "stop",
+                "message": {"content": next(replies)}}]})
+        with patch.dict(os.environ, {"LLM_BASE_URL": "http://model/v1", "LLM_MODEL": "test"}):
+            async with app.router.lifespan_context(app), \
+                    httpx.AsyncClient(base_url="http://model/v1", transport=httpx.MockTransport(provider)) as model, \
+                    httpx.AsyncClient(base_url="http://nlu", transport=httpx.ASGITransport(app)) as nlu:
+                with patch.object(app.state, "client", model):
+                    results = [(await nlu.post("/v1/classify", json={"message": "Тест"})).json()
+                               for _ in range(4)]
+        self.assertEqual(results, [{"intent": "balance"}, {"intent": "roaming"},
+                                   {"intent": "unclear"}, {"intent": "unclear"}])
+
+
+class SecondaryLoopTests(unittest.IsolatedAsyncioTestCase):
+    async def test_click_does_not_offer_another_secondary(self):
+        from contracts.chat import ChatRequest
+        from services.agent.main import events
+        async def route(intent, body, profile, **kwargs):
+            self.assertEqual(intent, "quota")
+            return [{"type": "card", "title": "Остатки", "rows": []}]
+        classification = {"intent": "quota", "secondary_intent": "balance"}
+        async with httpx.AsyncClient(base_url="http://stand", transport=httpx.MockTransport(
+                lambda request: httpx.Response(200, json={}))) as stand, \
+                httpx.AsyncClient(base_url="http://nlu", transport=httpx.MockTransport(
+                lambda request: httpx.Response(200, json=classification))) as nlu:
+            with patch("services.agent.main.route_intent", route):
+                result = [item async for item in events(ChatRequest(message="Остаток пакета"),
+                                                       "Bearer test", stand, nlu)]
+        self.assertEqual([item["type"] for item in result], ["status", "status", "card"])
+
+    async def test_fenced_answer_still_validates(self):
+        def provider(request):
+            return httpx.Response(200, json={"choices": [{"finish_reason": "stop",
+                "message": {"content": '```json\n{"text":"На счёте 10 ₽."}\n```'}}]})
+        with patch.dict(os.environ, {"LLM_BASE_URL": "http://model/v1", "LLM_MODEL": "test"}):
+            async with app.router.lifespan_context(app), \
+                    httpx.AsyncClient(base_url="http://model/v1", transport=httpx.MockTransport(provider)) as model, \
+                    httpx.AsyncClient(base_url="http://nlu", transport=httpx.ASGITransport(app)) as nlu:
+                with patch.object(app.state, "client", model):
+                    result = await nlu.post("/v1/answer", json={"question": "Баланс?", "intent": "balance",
+                        "draft": "На счёте 10 ₽.", "facts": {"balance": "10 ₽"}})
+        self.assertEqual(result.json(), {"text": "На счёте 10 ₽."})

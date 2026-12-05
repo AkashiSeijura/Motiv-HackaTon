@@ -76,7 +76,7 @@ def local_intent(message: str) -> Intent:
         return Intent.DEACTIVATE_SERVICE
     examples = (
         (Intent.NUMBER_BLOCK, ("заблокир", "разблокир", "сменить статус номера", "номер заблокирован")),
-        (Intent.OTHER_SUPPORT, ("перенести номер", "перенос номера", "корректировка баланса")),
+        (Intent.OTHER_SUPPORT, ("перенести номер", "перенос номера", "корректировка баланса", "другой вопрос по услугам связи")),
         (Intent.CHARGE_DISPUTE, ("возврат", "верните", "вернуть деньги", "возмест", "оспор")),
         (Intent.CHARGE_DATE, ("следующее списание", "дата списания", "когда абонплата")),
         (Intent.PAYMENT_MISSING, ("платеж не зачисл", "не пришел платеж", "пополнение не пришло")),
@@ -104,6 +104,10 @@ def local_intent(message: str) -> Intent:
             return intent
     return Intent.UNCLEAR
 
+
+def _unwrap_json(content: str) -> str:
+    match = re.fullmatch(r"```(?:json)?[ \t]*\r?\n(\{.*\})\s*\r?\n```", content, re.DOTALL | re.IGNORECASE)
+    return match.group(1) if match else content
 
 @app.post("/v1/classify", response_model_exclude_none=True)
 async def classify(body: ChatRequest, request: Request) -> Classification:
@@ -136,9 +140,19 @@ async def classify(body: ChatRequest, request: Request) -> Classification:
         if choice.get("finish_reason") not in (None, "stop"):
             raise ValueError("incomplete")
         content = choice["message"]["content"]
-        content = content.strip()
-        classification = (Classification.model_validate_json(content) if content.startswith("{")
-                          else Classification(intent=Intent(content)))
+        content = _unwrap_json(content.strip())
+        if content.startswith("{"):
+            raw = json.loads(content)
+            classification = Classification(intent=Intent(raw["intent"]))
+            for field in ("confidence", "secondary_intent", "entities"):
+                if field in raw:
+                    candidate = {**classification.model_dump(exclude_none=True), field: raw[field]}
+                    try:
+                        classification = Classification.model_validate(candidate)
+                    except ValueError:
+                        pass
+        else:
+            classification = Classification(intent=Intent(content))
         intent = classification.intent
         outcome = "valid"
     except (httpx.TimeoutException, TimeoutError):
@@ -172,7 +186,7 @@ async def classify(body: ChatRequest, request: Request) -> Classification:
 ANSWER_PROMPT = """Перепиши только draft простым русским языком в 1–3 предложениях, не более 600 символов.
 Верни JSON ровно с одним полем text. В конце поставь точку, вопросительный или восклицательный знак.
 Вопрос используй только для тона. Ничего не добавляй. Числа пиши цифрами и только в точном
-формате из facts. Ссылки и домены допускаются только из draft. Не используй эмодзи, обещания,
+формате из facts. Facts только подтверждают числа draft: не добавляй из них факты, знак и разделители копируй буквально. Ссылки и домены допускаются только из draft. Не используй эмодзи, обещания,
 действия от первого лица и не называй себя оператором или администратором."""
 
 
@@ -189,13 +203,13 @@ def _exact_numbers(text: str) -> list[str]:
 @app.post("/v1/answer", response_model=AnswerResponse)
 async def answer(body: AnswerRequest, request: Request) -> AnswerResponse:
     model = request.app.state.model
-    if not model:
-        raise HTTPException(503, "Модель недоступна")
     start = perf_counter()
     status = None
     usage = {}
     request_id = request.headers.get("X-Request-ID", "")
     try:
+        if not model:
+            raise HTTPException(503, "Модель недоступна")
         payload = {
             "model": model, "temperature": 0, "max_tokens": 250,
             "messages": [{"role": "system", "content": ANSWER_PROMPT},
@@ -212,7 +226,7 @@ async def answer(body: AnswerRequest, request: Request) -> AnswerResponse:
         choice = result["choices"][0]
         if choice.get("finish_reason") != "stop":
             raise ValueError("incomplete")
-        answer = AnswerResponse.model_validate_json(choice["message"]["content"])
+        answer = AnswerResponse.model_validate_json(_unwrap_json(choice["message"]["content"].strip()))
         text = answer.text.strip()
         sentences = re.split(r"(?<=[.!?])\s+", text)
         allowed = {token for value in body.facts.values() for token in _exact_numbers(value)}

@@ -194,7 +194,7 @@ _SECONDARY_TOPICS = {
     Intent.QUOTA: "Остаток пакета",
     Intent.ACTIVATE_SERVICE: "Подключить услугу",
     Intent.BALANCE: "Проверить баланс",
-    Intent.OTHER_SUPPORT: "Перенос номера",
+    Intent.OTHER_SUPPORT: "Другой вопрос по услугам связи",
 }
 
 async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient, nlu: httpx.AsyncClient,
@@ -256,7 +256,8 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
             try:
                 classification = await _classify(body, nlu, deadline, metrics.request_id)
                 intent = classification.intent
-                secondary_intent = classification.secondary_intent
+                secondary_intent = (None if body.message.strip() in _SECONDARY_TOPICS.values()
+                                    else classification.secondary_intent)
                 entities = classification.entities
             finally:
                 metrics.nlu_ms = round((perf_counter() - start) * 1000, 3)

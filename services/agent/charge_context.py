@@ -242,14 +242,15 @@ def select_charges(
 
     # Сущности — только указатели для поиска в актуальном профиле; они не становятся фактами ответа.
     if entities is not None:
-        if entities.date is not None:
+        # Извлечённое моделью учитываем только при подтверждении самим текстом вопроса.
+        if entities.date is not None and entities.date in days:
             days.add(entities.date)
-        if entities.amount is not None:
+        if entities.amount is not None and entities.amount in amounts:
             amounts.add(entities.amount)
-        if entities.service is not None:
-            entity_keys = _matching_services(f"«{entities.service}»", names) or set()
-            entity_keys &= paid_keys
-            service_keys = entity_keys if service_keys is None else service_keys & entity_keys
+        if entities.service is not None and service_keys:
+            entity_keys = (_matching_services(f"«{entities.service}»", names) or set()) & paid_keys
+            if entity_keys == service_keys:
+                service_keys = entity_keys
     if len(days) > 1 or len(amounts) > 1 or (service_keys and len(service_keys) > 1):
         return ChargeSelection(profile, True, 0, ambiguous_filters=True)
     if is_service_reference(message) and service_keys is None:
