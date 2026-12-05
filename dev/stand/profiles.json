@@ -131,5 +131,18 @@
     "roaming": {"tariff":{"constructor":{"abon":"300"}}},
     "available_services": [{"id":3301,"name":"Новости","price_rub":5,"period":"сутки","conditions":"Учебная услуга","is_active":true,"can_activate":false,"can_deactivate":true},{"id":3302,"name":"Афиша","price_rub":7,"period":"сутки","conditions":"Учебная услуга","is_active":true,"can_activate":false,"can_deactivate":true}],
     "detalization": {"categories":[{"name":"Подписки","price":"12.00"}],"operations":[{"type":"fee","description":"Новости","service_id":3301,"price":"5.00"},{"type":"fee","description":"Афиша","service_id":3302,"price":"7.00"}]}
+  },
+  "9000000012": {
+    "owner": {"msisdn":"9000000012"},
+    "available_services": [
+      {"id":3412,"name":"Лунная азбука","is_active":true,"can_deactivate":true},
+      {"id":3413,"name":"Лунная азбука Плюс","is_active":true,"can_deactivate":true}
+    ],
+    "detalization": {"operations":[
+      {"type":"fee","description":"Лунная азбука","service_id":3412,"price":"12.40","date":"2026-11-28"},
+      {"type":"fee","description":"Лунная азбука Плюс","service_id":3413,"price":"12.40","at":"2026-12-02T10:04:00+05:00"},
+      {"type":"fee","description":"Лунная азбука","service_id":3412,"price":"16.35","date":"2026-12-02"},
+      {"type":"fee","name":"Пёстрый дворик","service_id":3414,"price":"6.65","date":"2026-12-01"}
+    ]}
   }
 }

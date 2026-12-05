@@ -75,7 +75,23 @@ def route(events, case):
         if row["label"] != "Итого"
     ]
     expected_labels = [label for label in case.get("row_labels", []) if label != "Итого"]
+    exact = {}
+    if "exact_rows" in case:
+        cards = [event for event in content if event["type"] == "card"]
+        card_rows = [row for card in cards for row in card["rows"]]
+        card_text = " ".join(
+            value for card in cards
+            for value in (card["title"], *(row["value"] for row in card["rows"]))
+        )
+        card_dates = sorted(set(re.findall(r"\b\d{2}\.\d{2}\.\d{4}\b", card_text)),
+                            key=lambda value: value.split(".")[::-1])
+        service_ids = [b["service_id"] for card in cards for b in card.get("buttons", [])
+                       if b["kind"] == "service"]
+        exact = {"card_rows": card_rows, "card_dates": card_dates, "service_ids": service_ids,
+                 "matched_card": (card_rows == case["exact_rows"] and card_dates == case["dates"]
+                                  and service_ids == case["service_ids"])}
     return {
+        **exact,
         "events": [event["type"] for event in events],
         "route": [event["type"] for event in content],
         "buttons": [button["kind"] for event in content for button in event.get("buttons", [])],
@@ -216,11 +232,16 @@ def main():
     parser.add_argument("--project", default="motiv-rinat-p0")
     parser.add_argument("--nlu", default="http://127.0.0.1:19301")
     parser.add_argument("--web", default="http://127.0.0.1:19300")
+    parser.add_argument("--corpus", type=Path, default=CORPUS)
+    parser.add_argument("--repeats", type=int, choices=range(1, 11), default=1)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    corpus = CORPUS.read_text("utf-8-sig")
+    corpus = args.corpus.read_text("utf-8-sig")
     cases = [json.loads(line) for line in corpus.splitlines()]
+    if args.repeats > 1:
+        cases = [{**case, "id": f"{case['id']}-r{repeat}", "case_id": case["id"]}
+                 for repeat in range(1, args.repeats + 1) for case in cases]
     batch = f"p0-{uuid4().hex[:12]}"
     started_at = datetime.now(timezone.utc).isoformat()
     with ThreadPoolExecutor(2) as pool:
@@ -239,19 +260,19 @@ def main():
         chatted["route_match"] = (
             chatted["events"][0] == "status" and chatted["route"] == case["route"]
             and chatted["buttons"] == case["buttons"] and chatted["matched_text"]
-            and chatted["matched_rows"] and chatted["russian_text"]
+            and chatted["matched_rows"] and chatted["russian_text"] and chatted.get("matched_card", True)
         )
         for part in (classified, chatted):
             part["model"] = model_result(nlu_logs.get(part["request_id"]), part["intent"])
         rows.append({
-            "id": case_id, "conversation": case.get("conversation", case_id), "expected_intent": case["intent"],
+            "id": case_id, "case_id": case.get("case_id", case_id), "conversation": case.get("conversation", case_id), "expected_intent": case["intent"],
             "expected_route": case["route"], "expected_buttons": case["buttons"], "cause": case.get("cause"),
             "classify": classified, "chat": chatted,
         })
     labels = sorted({case["intent"] for case in cases})
-    causes = {row["cause"] for row in rows if row["id"] in {f"d{i:02}" for i in range(1, 9)}
+    causes = {row["cause"] for row in rows if row.get("case_id", row["id"]) in {f"d{i:02}" for i in range(1, 9)}
               and row["chat"]["route_match"]}
-    combined = [row["id"] for row in rows if row["id"] in {"d09", "d10"} and row["chat"]["route_match"]]
+    combined = [row["id"] for row in rows if row.get("case_id", row["id"]) in {"d09", "d10"} and row["chat"]["route_match"]]
     result = {
         "revision": args.revision, "started_at": started_at, "corpus_sha256": hashlib.sha256(corpus.encode()).hexdigest(),
         "batch": batch, "labels": labels, "rows": rows, "summary": {

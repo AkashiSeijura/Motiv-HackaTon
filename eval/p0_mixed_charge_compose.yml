@@ -1,0 +1,5 @@
+services:
+  app:
+    ports: !override ["127.0.0.1:19310:80"]
+  nlu:
+    ports: !override ["127.0.0.1:19311:8000"]
