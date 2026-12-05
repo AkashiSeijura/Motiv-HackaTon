@@ -128,13 +128,8 @@ def _charge_key(operation: dict) -> ChargeKey:
 
 def _aliases(profile: dict, operations: list[dict]) -> dict[tuple[str, ...], set[ChargeKey]]:
     names: dict[tuple[str, ...], set[ChargeKey]] = {}
-    charged_keys = set()
     for operation in operations:
-        price = _money(operation.get("price"))
-        if price is None or price <= 0:
-            continue
         key = _charge_key(operation)
-        charged_keys.add(key)
         for name in _operation_names(operation):
             if words := tuple(_normalized(name).split()):
                 names.setdefault(words, set()).add(key)
@@ -144,7 +139,7 @@ def _aliases(profile: dict, operations: list[dict]) -> dict[tuple[str, ...], set
             if not isinstance(service, dict) or type(service.get("id")) is not int:
                 continue
             key = ("service", service["id"])
-            if key in charged_keys and isinstance(name := service.get("name"), str):
+            if isinstance(name := service.get("name"), str):
                 if words := tuple(_normalized(name).split()):
                     names.setdefault(words, set()).add(key)
     return names
@@ -202,6 +197,8 @@ def select_charges(
 
     operations = [operation for operation in operations if isinstance(operation, dict)]
     names = _aliases(profile, operations)
+    paid_keys = {_charge_key(operation) for operation in operations
+                 if (price := _money(operation.get("price"))) is not None and price > 0}
     days, amounts, service_keys = set(), set(), None
     for index, turn in enumerate((message, *previous_messages)):
         text = turn.casefold()
@@ -210,12 +207,14 @@ def select_charges(
         if service_keys is None:
             matches = _matching_services(turn, names)
             if matches or _QUOTED.search(turn) or (_SERVICE_FILTER.search(turn) and not is_service_reference(turn)):
-                service_keys = matches
+                service_keys = matches & paid_keys
         if index == 0:
             if service_keys is None and is_service_reference(turn):
                 # Из соседней темы переносим только ссылку на известное имя.
-                service_keys = next((keys for source in name_context
-                                     if (keys := _matching_services(source, names))), None)
+                for source in name_context:
+                    if keys := _matching_services(source, names):
+                        service_keys = keys & paid_keys
+                        break
             elif awaiting_clarification and service_keys is None and not days and not amounts:
                 return ChargeSelection(profile, True, 0, ambiguous_filters=True)
 
