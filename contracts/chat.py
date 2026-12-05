@@ -1,8 +1,10 @@
 """HTTP-контракты WebView → агент и агент → NLU."""
+from datetime import date as Date
+from decimal import Decimal
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Turn(BaseModel):
@@ -37,9 +39,29 @@ class Intent(StrEnum):
     OTHER_SUPPORT = "other_support"
 
 
+class Entities(BaseModel):
+    """Заявления абонента, а не подтверждённые данные биллинга."""
+    model_config = ConfigDict(extra="forbid")
+    amount: Decimal | None = Field(default=None, allow_inf_nan=False)
+    date: Date | None = None
+    service: str | None = Field(default=None, min_length=1, max_length=200)
+
+
 class Classification(BaseModel):
     model_config = ConfigDict(extra="forbid")
     intent: Intent
+    confidence: float | None = Field(default=None, ge=0, le=1, allow_inf_nan=False)
+    secondary_intent: Intent | None = None
+    entities: Entities | None = None
+
+    @model_validator(mode="after")
+    def validate_secondary(self):
+        if self.secondary_intent is not None and (
+            self.intent in {Intent.OFF_TOPIC, Intent.UNCLEAR} or self.secondary_intent == self.intent
+            or self.secondary_intent in {Intent.OFF_TOPIC, Intent.UNCLEAR}
+        ):
+            raise ValueError("Дополнительное намерение должно быть другой темой связи")
+        return self
 
 
 class AnswerRequest(BaseModel):

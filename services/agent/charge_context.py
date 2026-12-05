@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
+from contracts.chat import Entities
+
 
 _DATE = re.compile(r"\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4})\b")
 _RELATIVE_DATE = re.compile(r"\b(?:сегодня|позавчера|вчера)\b")
@@ -207,7 +209,7 @@ def _matching_services(text: str, aliases: dict[tuple[str, ...], set[ChargeKey]]
 
 def select_charges(
     profile: dict, message: str, today: date, *, previous_messages: tuple[str, ...] = (),
-    name_context: tuple[str, ...] = (), awaiting_clarification: bool = False,
+    name_context: tuple[str, ...] = (), awaiting_clarification: bool = False, entities: Entities | None = None,
 ) -> ChargeSelection:
     detail = profile.get("detalization")
     operations = detail.get("operations") if isinstance(detail, dict) else None
@@ -238,6 +240,16 @@ def select_charges(
             elif awaiting_clarification and service_keys is None and not days and not amounts:
                 return ChargeSelection(profile, True, 0, ambiguous_filters=True)
 
+    # Сущности — только указатели для поиска в актуальном профиле; они не становятся фактами ответа.
+    if entities is not None:
+        if entities.date is not None:
+            days.add(entities.date)
+        if entities.amount is not None:
+            amounts.add(entities.amount)
+        if entities.service is not None:
+            entity_keys = _matching_services(f"«{entities.service}»", names) or set()
+            entity_keys &= paid_keys
+            service_keys = entity_keys if service_keys is None else service_keys & entity_keys
     if len(days) > 1 or len(amounts) > 1 or (service_keys and len(service_keys) > 1):
         return ChargeSelection(profile, True, 0, ambiguous_filters=True)
     if is_service_reference(message) and service_keys is None:

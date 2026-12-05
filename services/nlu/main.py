@@ -1,5 +1,6 @@
 """Классификация намерения. Выход модели всегда проверяется по общему перечислению."""
 import asyncio
+import json
 import logging
 import os
 import re
@@ -8,9 +9,10 @@ from math import isfinite
 from time import perf_counter
 
 import httpx
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 
-from contracts.chat import ChatRequest, Classification, Intent
+from contracts.chat import AnswerRequest, AnswerResponse, ChatRequest, Classification, Intent
+from services.agent.answer_check import check_answer, number_tokens
 
 
 log = logging.getLogger("uvicorn.error")
@@ -43,14 +45,14 @@ deactivate_service — отключить услугу или отказатьс
 other_support — понятный вопрос по связи вне списка, например перенос номера или переоформление;
 off_topic — явно посторонняя тема без вопроса по связи;
 unclear — неясно, что случилось или что проверить, включая просьбу позвать специалиста без причины.
-Не выводи пояснения, кавычки, разметку или JSON."""
+Верни только JSON: {"intent":"метка","confidence":0.9,"secondary_intent":"метка","entities":{"amount":"10.50","date":"2026-12-05","service":"название"}}. Необязательные поля пропускай, вторую тему связи указывай только если она отличается от первой. Извлекай только явно заявленные сумму, дату и услугу, не придумывай их."""
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     base = os.getenv("LLM_BASE_URL", "").rstrip("/")
     model = os.getenv("LLM_MODEL", "")
-    if bool(base) != bool(model):
+    if model and not base:
         raise RuntimeError("Укажите одновременно LLM_BASE_URL и LLM_MODEL")
     key = os.getenv("LLM_API_KEY")
     headers = {"Authorization": f"Bearer {key}"} if key else {}
@@ -103,7 +105,7 @@ def local_intent(message: str) -> Intent:
     return Intent.UNCLEAR
 
 
-@app.post("/v1/classify")
+@app.post("/v1/classify", response_model_exclude_none=True)
 async def classify(body: ChatRequest, request: Request) -> Classification:
     if not request.app.state.model:
         return Classification(intent=local_intent(body.message))
@@ -116,7 +118,7 @@ async def classify(body: ChatRequest, request: Request) -> Classification:
     payload = {"model": model, "messages": messages, "temperature": 0}
     if client.base_url.host == "api.aitunnel.ru" and model == "qwen4-35b-a3b":
         payload["reasoning"] = {"effort": "none"}
-        payload["max_tokens"] = 32
+        payload["max_tokens"] = 150
 
     start = perf_counter()
     status = None
@@ -130,8 +132,14 @@ async def classify(body: ChatRequest, request: Request) -> Classification:
         result = response.json()
         if isinstance(result, dict) and isinstance(result.get("usage"), dict):
             usage = result["usage"]
-        content = result["choices"][0]["message"]["content"]
-        intent = Intent(content.strip())
+        choice = result["choices"][0]
+        if choice.get("finish_reason") not in (None, "stop"):
+            raise ValueError("incomplete")
+        content = choice["message"]["content"]
+        content = content.strip()
+        classification = (Classification.model_validate_json(content) if content.startswith("{")
+                          else Classification(intent=Intent(content)))
+        intent = classification.intent
         outcome = "valid"
     except (httpx.TimeoutException, TimeoutError):
         outcome = "timeout_fallback"
@@ -158,8 +166,71 @@ async def classify(body: ChatRequest, request: Request) -> Classification:
                  prompt_tokens if type(prompt_tokens) is int and prompt_tokens >= 0 else None,
                  completion_tokens if type(completion_tokens) is int and completion_tokens >= 0 else None,
                  cost, request_id if re.fullmatch(r"[A-Za-z0-9._-]{1,64}", request_id) else "-")
-    return Classification(intent=intent)
+    return classification if outcome == "valid" else Classification(intent=intent)
 
+
+ANSWER_PROMPT = """Перепиши только draft простым русским языком в 1–3 предложениях, не более 600 символов.
+Верни JSON ровно с одним полем text. В конце поставь точку, вопросительный или восклицательный знак.
+Вопрос используй только для тона. Ничего не добавляй. Числа пиши цифрами и только в точном
+формате из facts. Ссылки и домены допускаются только из draft. Не используй эмодзи, обещания,
+действия от первого лица и не называй себя оператором или администратором."""
+
+
+_EXACT_NUMBER = re.compile(
+    r"(?<![\w\d])(?:[-−–]\s*|минус\s+)?(?:\d{4}-\d{1,2}-\d{1,2}|"
+    r"\d{1,2}\.\d{1,2}\.\d{2,4}|\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[,.]\d+)?|\d+(?:[,.]\d+)?)",
+    re.IGNORECASE,
+)
+
+
+def _exact_numbers(text: str) -> list[str]:
+    return _EXACT_NUMBER.findall(text)
+
+@app.post("/v1/answer", response_model=AnswerResponse)
+async def answer(body: AnswerRequest, request: Request) -> AnswerResponse:
+    model = request.app.state.model
+    if not model:
+        raise HTTPException(503, "Модель недоступна")
+    start = perf_counter()
+    status = None
+    usage = {}
+    request_id = request.headers.get("X-Request-ID", "")
+    try:
+        payload = {
+            "model": model, "temperature": 0, "max_tokens": 250,
+            "messages": [{"role": "system", "content": ANSWER_PROMPT},
+                         {"role": "user", "content": body.model_dump_json()}],
+        }
+        if request.app.state.client.base_url.host == "api.aitunnel.ru" and model == "qwen4-35b-a3b":
+            payload["reasoning"] = {"effort": "none"}
+        async with asyncio.timeout(1.8):
+            response = await request.app.state.client.post("chat/completions", json=payload)
+        status = response.status_code
+        response.raise_for_status()
+        result = response.json()
+        usage = result.get("usage") if isinstance(result.get("usage"), dict) else {}
+        choice = result["choices"][0]
+        if choice.get("finish_reason") != "stop":
+            raise ValueError("incomplete")
+        answer = AnswerResponse.model_validate_json(choice["message"]["content"])
+        text = answer.text.strip()
+        sentences = re.split(r"(?<=[.!?])\s+", text)
+        allowed = {token for value in body.facts.values() for token in _exact_numbers(value)}
+        if (check_answer(text, body.draft, body.facts) is not None
+                or not text.endswith((".", "!", "?"))
+                or not 1 <= len(sentences) <= 3
+                or any(token not in allowed for token in _exact_numbers(text))
+                or re.search(r"\b(?:я|мы)\s+\w+", text, re.IGNORECASE)):
+            raise ValueError("unsafe")
+        return AnswerResponse(text=text)
+    except (httpx.HTTPError, TimeoutError, AttributeError, IndexError, KeyError, TypeError, ValueError):
+        raise HTTPException(503, "Модель недоступна") from None
+    finally:
+        log.info("model=%s http_status=%s duration_ms=%.3f prompt_tokens=%s completion_tokens=%s request_id=%s",
+                 model, status, (perf_counter() - start) * 1000,
+                 usage.get("prompt_tokens") if type(usage.get("prompt_tokens")) is int else None,
+                 usage.get("completion_tokens") if type(usage.get("completion_tokens")) is int else None,
+                 request_id if re.fullmatch(r"[A-Za-z0-9._-]{1,64}", request_id) else "-")
 
 @app.get("/health")
 async def health(request: Request):

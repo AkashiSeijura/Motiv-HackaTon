@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 from functools import partial
 from inspect import isawaitable
 
-from contracts.chat import ChatRequest, Intent
+from contracts.chat import ChatRequest, Entities, Intent
 from services.agent import rules
 from services.agent.answer_check import number_tokens
 from services.agent.charge_context import is_charge_clarification, is_service_reference, select_charges
@@ -58,6 +58,7 @@ class _Context:
     owner_checked: bool
     load_apn: APNLoader | None
     search_kb: KBSearch | None = None
+    entities: Entities | None = None
 
 
 def _is_apn_prompt(text: str) -> bool:
@@ -341,7 +342,7 @@ def _charges(context: _Context) -> list[dict]:
         context.profile, message, context.today,
         previous_messages=previous_messages if awaiting_clarification else (),
         name_context=(assistant_context, *previous_messages) if not awaiting_clarification else (),
-        awaiting_clarification=awaiting_clarification,
+        awaiting_clarification=awaiting_clarification, entities=context.entities,
     )
     if selected.ambiguous_filters:
         return [{"type": "message", "text": _PICK_CHARGE}]
@@ -447,10 +448,11 @@ async def route_intent(
     load_apn: APNLoader | None = None,
     search_kb: KBSearch | None = None,
     today: date | None = None,
+    entities: Entities | None = None,
 ) -> list[dict]:
     context = _Context(
         intent, body, profile or {}, profile is not None, today or datetime.now(_BILLING_TZ).date(),
-        owner_checked, load_apn, search_kb,
+        owner_checked, load_apn, search_kb, entities,
     )
     result = _ROUTES[intent](context)
     events = await result if isawaitable(result) else result
