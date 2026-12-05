@@ -28,7 +28,7 @@ _NAME_HEAD = re.compile(
 _NAME_TAIL = re.compile(
     r"\s*(?:$|[,.;!?\n:]|\d|(?:от|за)\s+\d|и\s+(?:почему|как|когда|сколько|что)\b|"
     r"(?:[—–]\s*)?\b(?:в|на|с|до|после|сегодня|вчера|позавчера|"
-    r"если|хотя|когда|потому|ведь|котор\w*|пожалуйста|сняли|списали|удержали|ушли)\b)", re.I,
+    r"если|хотя|когда|потому|ведь|котор\w*|кажд\w*|пожалуйста|сняли|списали|удержали|ушли)\b)", re.I,
 )
 _QUOTED = re.compile(r'[«“"]([^»”"]+)[»”"]')
 _SERVICE_REFERENCE = re.compile(
@@ -86,10 +86,14 @@ def _normalized(text: str) -> str:
     return " ".join(_NAME_WORD.findall(text.casefold().replace("ё", "е")))
 
 
+def is_all_charges(message: str) -> bool:
+    return re.fullmatch(r"(?:покажи(?:те)?\s+)?все\s+(?:списания|операции)", message.casefold().strip(" .!?…")) is not None
+
+
 def is_charge_clarification(message: str) -> bool:
     text = message.casefold().strip(" .!?…")
     return (
-        _RELATIVE_DATE.fullmatch(text) is not None
+        is_all_charges(text) or _RELATIVE_DATE.fullmatch(text) is not None
         or _DATE.fullmatch(text) is not None
         or _TEXT_DATE.fullmatch(text) is not None
         or _CURRENCY_AMOUNT.fullmatch(text) is not None
@@ -152,6 +156,10 @@ def _aliases(profile: dict, operations: list[dict]) -> dict[tuple[str, ...], set
             if isinstance(name := service.get("name"), str):
                 if words := tuple(_normalized(name).split()):
                     names.setdefault(words, set()).add(key)
+    # Для названия вида «Гороскоп дня» запрос «Гороскоп каждый день» содержит его краткую форму.
+    for words, keys in tuple(names.items()):
+        if len(words) >= 2 and words[-1] == "дня":
+            names.setdefault((words[-2],), set()).update(keys)
     return names
 
 
@@ -215,6 +223,9 @@ def select_charges(
         return ChargeSelection(profile, False, 0)
 
     operations = [operation for operation in operations if isinstance(operation, dict)]
+    if is_all_charges(message):
+        previous_messages = ()
+        awaiting_clarification = False
     names = _aliases(profile, operations)
     paid_keys = {_charge_key(operation) for operation in operations
                  if (price := _money(operation.get("price"))) is not None and price > 0}
@@ -242,6 +253,10 @@ def select_charges(
         return ChargeSelection(profile, True, 0, ambiguous_filters=True)
     if is_service_reference(message) and service_keys is None:
         return ChargeSelection(profile, True, 0, ambiguous_filters=True)
+
+    # Неизвестное имя не подтверждается; сохраняем независимые фильтры даты и суммы.
+    if service_keys == set():
+        service_keys = None
 
     day = next(iter(days), None)
     amount = next(iter(amounts), None)
