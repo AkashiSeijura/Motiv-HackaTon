@@ -40,3 +40,21 @@ class Intent(StrEnum):
 class Classification(BaseModel):
     model_config = ConfigDict(extra="forbid")
     intent: Intent
+
+
+class AnswerRequest(BaseModel):
+    """Агент → NLU, POST /v1/answer: переформулировать текст правил для абонента.
+
+    draft — текст правил, facts — все числа и даты, которые разрешено упоминать.
+    """
+    model_config = ConfigDict(extra="forbid")
+    question: str
+    intent: Intent
+    draft: str
+    facts: dict[str, str]
+
+
+class AnswerResponse(BaseModel):
+    """Ответ модели. Агент показывает его только после проверки, иначе остаётся draft."""
+    model_config = ConfigDict(extra="forbid")
+    text: str
