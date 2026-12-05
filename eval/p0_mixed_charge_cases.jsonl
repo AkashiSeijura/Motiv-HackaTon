@@ -6,8 +6,8 @@
 {"id":"mix06","profile":1,"message":"Recomiéndame un museo. ¿Y cómo se llama mi plan actual de telefonía móvil?","intent":"tariff","route":["card"],"buttons":[],"text":"Учебный"}
 {"id":"mix07","profile":1,"message":"Посоветуй настольную игру. When is the next recurring fee for my mobile plan due?","intent":"charge_date","route":["card"],"buttons":[],"text":"15.12.2026"}
 {"id":"mix08","profile":1,"message":"When is the next recurring fee for my mobile plan due? И посоветуй настольную игру.","intent":"charge_date","route":["card"],"buttons":[],"text":"15.12.2026"}
-{"id":"mix09","profile":5,"message":"Mon réseau cellulaire a complètement disparu. Et peux-tu me donner une recette de soupe ?","intent":"no_signal","route":["message"],"buttons":["handoff"],"text":"сеть"}
-{"id":"mix10","profile":5,"message":"Peux-tu me donner une recette de soupe ? Et mon réseau cellulaire a complètement disparu.","intent":"no_signal","route":["message"],"buttons":["handoff"],"text":"сеть"}
+{"id":"mix09","profile":5,"message":"Mon réseau cellulaire a complètement disparu. Et peux-tu me donner une recette de soupe ?","intent":"no_signal","route":["message"],"buttons":["topup","handoff"],"text":"27,35 ₽"}
+{"id":"mix10","profile":5,"message":"Peux-tu me donner une recette de soupe ? Et mon réseau cellulaire a complètement disparu.","intent":"no_signal","route":["message"],"buttons":["topup","handoff"],"text":"27,35 ₽"}
 {"id":"mix11","profile":1,"message":"Дай маршрут для прогулки, а ещё объясни, почему деньги после пополнения телефона не появились на счёте.","intent":"payment_missing","route":["message","handoff"],"buttons":[],"text":"платёж"}
 {"id":"mix12","profile":1,"message":"Почему деньги после пополнения телефона не появились на счёте? И дай маршрут для прогулки.","intent":"payment_missing","route":["message","handoff"],"buttons":[],"text":"платёж"}
 {"id":"mix13","profile":1,"message":"Как составить тариф экскурсии и какой баланс белого лучше для фото снега?","intent":"off_topic","route":["message"],"buttons":[],"text":"Я помогаю с услугами Мотива"}
