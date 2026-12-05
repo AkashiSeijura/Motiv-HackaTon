@@ -144,5 +144,16 @@
       {"type":"fee","description":"Лунная азбука","service_id":3412,"price":"16.35","date":"2026-12-02"},
       {"type":"fee","name":"Пёстрый дворик","service_id":3414,"price":"6.65","date":"2026-12-01"}
     ]}
+  },
+  "9000000013": {
+    "owner": {"msisdn":"9000000013"},
+    "available_services": [
+      {"id":3431,"name":"Мельничная тетрадь","is_active":true,"can_deactivate":true},
+      {"id":3432,"name":"Искристый мост","is_active":true,"can_deactivate":true}
+    ],
+    "detalization": {"operations":[
+      {"type":"fee","description":"Мельничная тетрадь","price":"3.75","date":"2026-12-04"},
+      {"type":"fee","description":"Искристый мост","service_id":3432,"price":"19.10","date":"2026-11-29"}
+    ]}
   }
 }
