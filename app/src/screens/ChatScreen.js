@@ -227,9 +227,10 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
         <div ref={endRef} />
       </div>
 
+      {persona === 'operator' && <div className="handoff-hint" role="status">Нажмите «Очистить», чтобы вернуться к ассистенту.</div>}
       <div className="inputbar">
         <input type="text" value={input} disabled={persona === 'operator'} onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && send()} placeholder={persona === 'operator' ? 'Обращение передано оператору' : 'Задайте свой вопрос'} />
+          onKeyDown={(e) => e.key === 'Enter' && send()} placeholder={persona === 'operator' ? 'Чат передан оператору' : 'Задайте свой вопрос'} />
         <button className="send-btn" disabled={!input.trim() || busy || persona === 'operator'} onClick={() => send()} aria-label="Отправить">
           <IconSend />
         </button>

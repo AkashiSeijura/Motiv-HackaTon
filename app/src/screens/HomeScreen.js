@@ -1,6 +1,7 @@
 import React from 'react';
 import { IconChevronDown, IconUser } from '../icons';
 import { fmtPhone } from '../testUsers';
+import { nextChargeDate } from '../profile';
 
 const AlertIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D92D07" strokeWidth="2" strokeLinecap="round">
@@ -56,7 +57,7 @@ export default function HomeScreen({ profile, error, hint, onHint, onOpenMenu, o
           <button className="btn-fill" type="button" onClick={onTopUp}>Пополнить</button>
         </div>
         <div className="bal-sub">
-          Списание по тарифу {plan.nextChargeDate || '—'}{abon ? ` · ${money(abon)} ₽` : ''}
+          Списание по тарифу {nextChargeDate(profile) || '—'}{abon ? ` · ${money(abon)} ₽` : ''}
         </div>
       </div>
 

@@ -409,3 +409,4 @@ body { background: #f2f2f2; }
 .screen[data-theme="dark"] .row-ic { background: #493126; }
 .screen[data-theme="dark"] .form-err { color: #ff9a86; }
 .screen[data-theme="dark"] .msg code { background: rgba(255,255,255,.1); }
+.handoff-hint { padding: 10px 14px 0; background: var(--card); color: var(--muted); font-size: 13px; line-height: 1.4; }
