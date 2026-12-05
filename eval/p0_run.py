@@ -9,6 +9,7 @@ import subprocess
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 from time import perf_counter
 from urllib.parse import urlencode
@@ -145,6 +146,8 @@ def model_result(log, intent):
     values = {"result": outcome, "http_status": status, "duration_ms": duration, "model": log["model"]}
     for name in ("prompt_tokens", "completion_tokens"):
         values[name] = None if log[name] == "None" else int(log[name])
+    cost = log.get("cost_rub", "None")
+    values["cost_rub"] = None if cost == "None" else cost
     return values
 
 
@@ -167,16 +170,18 @@ def latency(values, budget=None):
 
 
 def aggregate(rows, key):
-    from decimal import Decimal
-
     data = [row[key] for row in rows]
     models = [part["model"] for part in data if part["model"] is not None]
     missing_logs = sum(part["model"] is None and (key == "classify" or part["nlu_ms"] is not None)
                        for part in data)
-    usage = [model for model in models if model["prompt_tokens"] is not None and model["completion_tokens"] is not None]
-    costs = [
-        sum(Decimal(model["prompt_tokens"] * input_rate + model["completion_tokens"] * output_rate)
-            for model in usage) / 1_000_000
+    billed = [Decimal(model["cost_rub"]) for model in models if model["cost_rub"] is not None]
+    estimated = [
+        model for model in models
+        if model["cost_rub"] is None and model["prompt_tokens"] is not None and model["completion_tokens"] is not None
+    ]
+    estimates = [
+        Decimal(sum(model["prompt_tokens"] * input_rate + model["completion_tokens"] * output_rate
+                    for model in estimated)) / 1_000_000
         for input_rate, output_rate in ((8, 60), (12, 72))
     ]
     outcomes = Counter(model["result"] for model in models)
@@ -191,10 +196,14 @@ def aggregate(rows, key):
         "model_ms": latency((row["duration_ms"] for row in models), 3000),
         "prompt_tokens_known": sum(row["prompt_tokens"] or 0 for row in models),
         "completion_tokens_known": sum(row["completion_tokens"] or 0 for row in models),
-        "estimated_rub_known_usage_min": str(costs[0]),
-        "estimated_rub_known_usage_max": str(costs[1]),
-        "token_usage_and_cost_unknown": len(models) - len(usage) + missing_logs,
-        "actual_cost_unavailable": len(models) + missing_logs,
+        "billed_calls": len(billed),
+        "reported_cost_rub": str(sum(billed, Decimal(0))),
+        "estimated_calls": len(estimated),
+        "estimated_cost_rub_min": str(estimates[0]),
+        "estimated_cost_rub_max": str(estimates[1]),
+        "cost_unknown": len(models) - len(billed) - len(estimated) + missing_logs,
+        "token_usage_unknown": sum(model["prompt_tokens"] is None or model["completion_tokens"] is None
+                                   for model in models) + missing_logs,
     }
 
 
@@ -206,8 +215,8 @@ def main():
     parser.add_argument("--revision", required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    corpus = CORPUS.read_bytes()
-    cases = [json.loads(line) for line in corpus.decode("utf-8-sig").splitlines()]
+    corpus = CORPUS.read_text("utf-8-sig")
+    cases = [json.loads(line) for line in corpus.splitlines()]
     batch = f"p0-{uuid4().hex[:12]}"
     started_at = datetime.now(timezone.utc).isoformat()
     with ThreadPoolExecutor(2) as pool:
@@ -240,7 +249,7 @@ def main():
               and row["chat"]["route_match"]}
     combined = [row["id"] for row in rows if row["id"] in {"d09", "d10"} and row["chat"]["route_match"]]
     result = {
-        "revision": args.revision, "started_at": started_at, "corpus_sha256": hashlib.sha256(corpus).hexdigest(),
+        "revision": args.revision, "started_at": started_at, "corpus_sha256": hashlib.sha256(corpus.encode()).hexdigest(),
         "batch": batch, "labels": labels, "rows": rows, "summary": {
             "classify": aggregate(rows, "classify"),
             "chat": aggregate(rows, "chat"),
@@ -264,4 +273,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

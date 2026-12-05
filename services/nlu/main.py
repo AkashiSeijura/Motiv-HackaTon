@@ -4,6 +4,7 @@ import logging
 import os
 import re
 from contextlib import asynccontextmanager
+from math import isfinite
 from time import perf_counter
 
 import httpx
@@ -141,11 +142,15 @@ async def classify(body: ChatRequest, request: Request) -> Classification:
         request_id = request.headers.get("X-Request-ID", "")
         prompt_tokens = usage.get("prompt_tokens")
         completion_tokens = usage.get("completion_tokens")
-        log.info("model=%s http_status=%s result=%s duration_ms=%.3f prompt_tokens=%s completion_tokens=%s request_id=%s",
+        cost = usage.get("cost_rub")
+        if type(cost) not in (int, float) or cost < 0 or (type(cost) is float and not isfinite(cost)):
+            cost = None
+        log.info("model=%s http_status=%s result=%s duration_ms=%.3f "
+                 "prompt_tokens=%s completion_tokens=%s cost_rub=%s request_id=%s",
                  model, status, outcome, (perf_counter() - start) * 1000,
                  prompt_tokens if type(prompt_tokens) is int and prompt_tokens >= 0 else None,
                  completion_tokens if type(completion_tokens) is int and completion_tokens >= 0 else None,
-                 request_id if re.fullmatch(r"[A-Za-z0-9._-]{1,64}", request_id) else "-")
+                 cost, request_id if re.fullmatch(r"[A-Za-z0-9._-]{1,64}", request_id) else "-")
     return Classification(intent=intent)
 
 
