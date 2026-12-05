@@ -21,6 +21,7 @@ from services.agent.router import (
     is_apn_follow_up,
     is_charge_follow_up,
     kb_query,
+    proactive_hint,
     profile_status,
     route_intent,
 )
@@ -260,9 +261,25 @@ async def chat(body: ChatRequest, request: Request, authorization: str = Depends
                                       "X-Request-ID": request_id})
 
 
+PROACTIVE_TIMEOUT = 4
+
+
 @app.post("/chat/proactive")
-async def proactive(authorization: str = Depends(subscriber)):
-    return None
+async def proactive(request: Request, authorization: str = Depends(subscriber)):
+    """Плашка на главной: та же диагностика интернета, что в чате. Любая ошибка — просто без плашки."""
+    start = perf_counter()
+    reason = "none"
+    try:
+        async with asyncio.timeout(PROACTIVE_TIMEOUT):
+            profile = await get_profile(request.app.state.stand, authorization)
+        hint = proactive_hint(profile)
+        reason = "hint" if hint else "ok"
+        return hint
+    except (httpx.HTTPError, TimeoutError, ValueError):
+        reason = "error"
+        return None
+    finally:
+        log.info("proactive result=%s total_ms=%d", reason, (perf_counter() - start) * 1000)
 
 
 @app.get("/health")

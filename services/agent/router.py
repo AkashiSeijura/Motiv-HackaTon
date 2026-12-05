@@ -397,3 +397,34 @@ async def route_intent(
     result = _ROUTES[intent](context)
     events = await result if isawaitable(result) else result
     return [_with_handoff_context(event, context) for event in events]
+
+
+# Бонус кейса: агент сам замечает проблему при открытии приложения. Причина и сумма — из той же
+# диагностики, что и в чате; плашка ведёт в чат с сообщением «Не работает интернет».
+_PROACTIVE_TEXTS = {
+    1: "В вашем регионе действуют ограничения: работают сервисы из белого списка.",
+    2: "На SIM действует период охлаждения, мобильный интернет ограничен.",
+    3: "Абонплата не списалась. Пополните баланс минимум на {amount}.",
+    4: "Пакет интернета закончился, скорость снижена до следующего списания абонплаты.",
+    5: "Баланс отрицательный. Пополните его минимум на {amount}.",
+    6: "Услуга «Мобильный интернет» не подключена.",
+    7: "Активен «Доступный интернет»: работают только Госуслуги и ВКонтакте.",
+}
+
+
+def proactive_hint(profile: dict) -> dict | None:
+    """Плашка для главного экрана или None, если по профилю с интернетом всё в порядке."""
+    diagnosis = rules.diagnose_internet(profile)
+    text = _PROACTIVE_TEXTS.get(diagnosis.reason_id)
+    if text is None:
+        return None
+    if "{amount}" in text:
+        if diagnosis.top_up_min_rub is None:
+            return None
+        text = text.format(amount=rules._rubles(diagnosis.top_up_min_rub))
+    return {
+        "title": "Похоже, не работает интернет",
+        "text": text,
+        "message": "Не работает интернет",
+        "button": "Проверить",
+    }
