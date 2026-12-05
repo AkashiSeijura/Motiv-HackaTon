@@ -11,7 +11,8 @@ from services.agent.router import is_charge_follow_up, route_intent
 
 class ChargeContextCorpusTests(unittest.IsolatedAsyncioTestCase):
     async def test_charge_cards_use_only_the_matching_billing_operations(self):
-        paths = [Path(__file__).with_name(name) for name in ("p0_mixed_charge_cases.jsonl", "p0_charge_edge_cases.jsonl")]
+        names = ("p0_mixed_charge_cases.jsonl", "p0_charge_edge_cases.jsonl", "p0_charge_tail_cases.jsonl")
+        paths = [Path(__file__).with_name(name) for name in names]
         cases = (json.loads(line) for path in paths for line in path.read_text(encoding="utf-8").splitlines())
         for case in cases:
             if case["intent"] != "charge_dispute":
