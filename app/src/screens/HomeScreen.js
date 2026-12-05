@@ -13,8 +13,8 @@ const AlertIcon = () => (
 const money = (x) => Number(x).toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 // Главный экран: данные — из GET /profile стенда. hint — проактивная подсказка агента (бонус).
-export default function HomeScreen({ profile, error, hint, onHint, onOpenMenu, onTopUp }) {
-  if (error) return <div className="screen-body"><div className="card form-err">{error}</div></div>;
+export default function HomeScreen({ profile, error, hint, onHint, onOpenMenu, onTopUp, onRetry }) {
+  if (error) return <div className="screen-body"><div className="card"><div className="form-err">{error}</div><button className="btn-ghost" onClick={onRetry}>Повторить</button></div></div>;
   if (!profile) return <div className="screen-body"><div className="typing" style={{ margin: 24 }}><span /><span /><span /></div></div>;
 
   const b = profile.billing || {};
@@ -28,10 +28,10 @@ export default function HomeScreen({ profile, error, hint, onHint, onOpenMenu, o
   return (
     <div className="screen-body">
       <div className="acct">
-        <div className="acct-num" onClick={onOpenMenu} style={{ cursor: 'pointer' }}>
+        <button type="button" className="acct-num acct-number-button" onClick={onOpenMenu}>
           {fmtPhone(profile.owner?.msisdn)}
           <IconChevronDown className="chev" />
-        </div>
+        </button>
         <button className="acct-user" onClick={onOpenMenu} aria-label="Меню абонента"><IconUser /></button>
       </div>
 
@@ -85,14 +85,14 @@ function Usage({ value, unit, nominal }) {
     <div className="usage">
       <div className="ring">
         <svg viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="42" fill="none" stroke="#3a3a3a" strokeWidth="7" />
+          <circle cx="50" cy="50" r="42" fill="none" stroke="var(--track)" strokeWidth="7" />
           <circle cx="50" cy="50" r="42" fill="none" stroke="#f37021" strokeWidth="7"
             strokeLinecap="round" strokeDasharray="263.9" strokeDashoffset={263.9 * (1 - ratio)}
             transform="rotate(-90 50 50)" />
         </svg>
         <div className="ring-val"><b>{value}</b><span>{unit}</span></div>
       </div>
-      <div className="usage-cap">{nominal ? `из ${nominal} ${unit}` : 'безлимит'}</div>
+      <div className="usage-cap">{nominal ? `из ${nominal} ${unit}` : 'нет данных'}</div>
     </div>
   );
 }

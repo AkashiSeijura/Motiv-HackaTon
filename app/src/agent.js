@@ -83,16 +83,25 @@ async function* remoteAgent({ message, history, token }) {
   const reader = r.body.getReader();
   const decoder = new TextDecoder();
   let buf = '';
+  const parseEvent = (chunk) => {
+    const data = chunk.split(/\r?\n/).filter((line) => line.startsWith('data:'))
+      .map((line) => line.slice(5).replace(/^ /, '')).join('\n');
+    if (!data || data === '[DONE]') return null;
+    try { return JSON.parse(data); } catch (e) { return null; }
+  };
   for (;;) {
     const { value, done } = await reader.read();
-    if (done) break;
-    buf += decoder.decode(value, { stream: true });
-    const parts = buf.split('\n\n');
+    buf += decoder.decode(value || new Uint8Array(), { stream: !done });
+    const parts = buf.split(/\r?\n\r?\n/);
     buf = parts.pop();
     for (const chunk of parts) {
-      const data = chunk.split('\n').filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim()).join('\n');
-      if (!data || data === '[DONE]') continue;
-      try { yield JSON.parse(data); } catch (e) { /* пропускаем битую строку */ }
+      const event = parseEvent(chunk);
+      if (event) yield event;
+    }
+    if (done) {
+      const event = parseEvent(buf);
+      if (event) yield event;
+      break;
     }
   }
 }
