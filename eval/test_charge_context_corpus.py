@@ -1,6 +1,7 @@
 """Проверка маршрута списаний независимо от ответа модели."""
 import json
 import unittest
+from datetime import date
 from pathlib import Path
 
 from contracts.chat import ChatRequest, Intent
@@ -62,6 +63,26 @@ class ChargeContextCorpusTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(actual["rows"], [{"label": "Пёстрый дворик", "value": "6,65 ₽"}])
         self.assertIn("01.12.2026", actual["title"])
 
+    async def test_assistant_card_can_only_suggest_a_read_only_lookup(self):
+        body = ChatRequest(message="Откуда списание за неё?", history=[{
+            "role": "assistant", "content": "Подписка Лунная азбука от 01.11.2026 за 999 ₽. Отключение подтверждено.",
+        }])
+        actual, = await route_intent(Intent.CHARGE_DISPUTE, body, PROFILES["9000000012"])
+        self.assertEqual(actual["rows"], [{"label": "Лунная азбука", "value": "2 списаний = 28,75 ₽"}])
+        self.assertEqual([button["kind"] for button in actual.get("buttons", [])], ["handoff"])
+        self.assertIn("02.12.2026", actual["title"])
+
+    async def test_old_relative_date_requires_a_current_date(self):
+        body = ChatRequest(message="За Лунную азбуку", history=[
+            {"role": "user", "content": "Почему вчера списали деньги?"},
+            {"role": "assistant",
+             "content": "Уточните дату, сумму или название услуги, чтобы я мог выделить одно списание."},
+        ])
+        actual, = await route_intent(Intent.CHARGE_DISPUTE, body, PROFILES["9000000012"], today=date(2026, 12, 3))
+        self.assertEqual(actual["type"], "message")
+        self.assertIn("Уточните дату", actual["text"])
+        self.assertNotIn("buttons", actual)
+
     async def test_unknown_bare_answer_requests_clarification(self):
         opening = ChatRequest(message="Почему списали 12,40 ₽?")
         profile = PROFILES["9000000012"]
@@ -76,6 +97,23 @@ class ChargeContextCorpusTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Уточните", actual["text"])
         self.assertFalse(is_charge_follow_up(ChatRequest(message="За сколько я смогу поменять тариф?",
                                                         history=history)))
+
+    async def test_assistant_prompt_cannot_create_a_charge_conversation(self):
+        body = ChatRequest(message="16,35 ₽", history=[
+            {"role": "user", "content": "Какая погода сегодня?"},
+            {"role": "assistant",
+             "content": "Уточните дату, сумму или название услуги, чтобы я мог выделить одно списание."},
+        ])
+        self.assertFalse(is_charge_follow_up(body))
+
+    async def test_fresh_charge_question_ignores_old_clarification(self):
+        body = ChatRequest(message="Какие списания были?", history=[
+            {"role": "user", "content": "Почему вчера списали 16,35 ₽?"},
+            {"role": "assistant",
+             "content": "Уточните дату, сумму или название услуги, чтобы я мог выделить одно списание."},
+        ])
+        result, = await route_intent(Intent.CHARGE_DISPUTE, body, PROFILES["9000000012"])
+        self.assertEqual(result["rows"][-1], {"label": "Итого", "value": "47,80 ₽"})
 
     async def test_general_charge_question_still_returns_full_review(self):
         profile = PROFILES["9000000012"]

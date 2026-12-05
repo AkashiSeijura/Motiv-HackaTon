@@ -6,6 +6,20 @@ import Hourglass from '../components/Hourglass';
 import ServiceSheet from '../components/ServiceSheet';
 import TopUpSheet from '../components/TopUpSheet';
 
+// Лимиты по кодовым точкам Unicode, как в contracts/chat.py.
+const CHAT_MESSAGE_MAX_CHARS = 2000;
+const CHAT_TURN_MAX_CHARS = 1200;
+const CHAT_HISTORY_MAX_TURNS = 12;
+
+function clipText(text, limit) {
+  let end = 0;
+  for (const char of text) {
+    if (limit-- === 0) return text.slice(0, end);
+    end += char.length;
+  }
+  return text;
+}
+
 const SUGGESTED = ['Не работает интернет', 'Почему списались деньги?', 'Сколько у меня осталось ГБ?'];
 const now = () => new Date().toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
 let seq = 0;
@@ -69,10 +83,13 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
   const send = useCallback(async (raw) => {
     const text = (raw !== undefined ? raw : input).trim();
     if (!text || busy || persona === 'operator') return;
+    if (clipText(text, CHAT_MESSAGE_MAX_CHARS) !== text) return;
     setInput('');
     const history = messagesRef.current
-      .filter((m) => !m.steps && !m.system && (m.role === 'user' || m.role === 'assistant'))
-      .map((m) => ({ role: m.role, content: asHistoryText(m) }))
+      .filter((m) => !m.steps && !m.system && !m.error
+        && (m.role === 'user' || m.role === 'assistant'))
+      .slice(-CHAT_HISTORY_MAX_TURNS)
+      .map((m) => ({ role: m.role, content: clipText(asHistoryText(m).trim(), CHAT_TURN_MAX_CHARS) }))
       .filter((m) => m.content);
     push({ role: 'user', text });
 
@@ -141,6 +158,8 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
     setCopiedId(m.id);
     setTimeout(() => setCopiedId(null), 1500);
   };
+
+  const inputTooLong = clipText(input.trim(), CHAT_MESSAGE_MAX_CHARS) !== input.trim();
 
   const clear = () => { setMessages([]); setPersona('assistant'); setInput(''); handoffPending.current = false; };
 
@@ -228,10 +247,11 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
       </div>
 
       {persona === 'operator' && <div className="handoff-hint" role="status">Нажмите «Очистить», чтобы вернуться к ассистенту.</div>}
+      {inputTooLong && <div className="handoff-hint" role="status">Сократите сообщение до {CHAT_MESSAGE_MAX_CHARS} символов.</div>}
       <div className="inputbar">
         <input type="text" value={input} disabled={persona === 'operator'} onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && send()} placeholder={persona === 'operator' ? 'Чат передан оператору' : 'Задайте свой вопрос'} />
-        <button className="send-btn" disabled={!input.trim() || busy || persona === 'operator'} onClick={() => send()} aria-label="Отправить">
+        <button className="send-btn" disabled={!input.trim() || inputTooLong || busy || persona === 'operator'} onClick={() => send()} aria-label="Отправить">
           <IconSend />
         </button>
       </div>

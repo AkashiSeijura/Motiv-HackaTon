@@ -9,7 +9,7 @@ from unittest.mock import patch
 import httpx
 from pydantic import ValidationError
 
-from contracts.chat import Classification
+from contracts.chat import ChatRequest, Classification
 from services.nlu.main import app
 
 
@@ -30,11 +30,25 @@ class ClassificationTests(unittest.TestCase):
                 Classification.model_validate(body)
 
 
+class ChatRequestTests(unittest.TestCase):
+    def test_unicode_message_and_history_limits(self):
+        turn = {"role": "assistant", "content": "🛰" * 1200}
+        request = ChatRequest(message="🛰" * 2000, history=[turn] * 12)
+        self.assertEqual(request.message, "🛰" * 2000)
+        self.assertEqual(request.history[-1].content, "🛰" * 1200)
+        for body in ({"message": "🛰" * 2001}, {"message": "😃", "history": [turn] * 13},
+                     {"message": "😃", "history": [{**turn, "content": "🛰" * 1201}]}):
+            with self.subTest(fields=list(body)), self.assertRaises(ValidationError):
+                ChatRequest.model_validate(body)
+
+
 class ProviderTests(unittest.IsolatedAsyncioTestCase):
     async def test_model_classification_and_answer(self):
         def provider(request):
             payload = json.loads(request.content)
             if payload.get("max_tokens") == 250:
+                answer_data = json.loads(payload["messages"][1]["content"])
+                self.assertEqual(answer_data["question"], "Баланс?")
                 return httpx.Response(200, json={"choices": [{"finish_reason": "stop",
                     "message": {"content": '{"text":"На счёте 10 ₽."}'}}]})
             return httpx.Response(200, json={"choices": [{"message": {"content":
@@ -46,7 +60,8 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
                     httpx.AsyncClient(base_url="http://nlu", transport=httpx.ASGITransport(app)) as nlu:
                 with patch.object(app.state, "client", model):
                     classified = await nlu.post("/v1/classify", json={"message": "Баланс и роуминг"})
-                    answer = await nlu.post("/v1/answer", json={"question": "Баланс?", "intent": "balance",
+                    answer = await nlu.post("/v1/answer", json={
+                        "question": "Баланс? Authorization: Bearer synthetic-secret", "intent": "balance",
                         "draft": "На счёте 10 ₽.", "facts": {"balance": "10 ₽"}})
         self.assertEqual(classified.json()["secondary_intent"], "roaming")
         self.assertEqual(answer.status_code, 200)

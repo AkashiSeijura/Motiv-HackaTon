@@ -7,18 +7,20 @@ from datetime import date, datetime, timedelta, timezone
 from functools import partial
 from inspect import isawaitable
 
-from contracts.chat import ChatRequest, Entities, Intent
+from contracts.chat import CHAT_MESSAGE_MAX_CHARS, ChatRequest, Entities, Intent
 from services.agent import rules
 from services.agent.answer_check import number_tokens
 from services.agent.charge_context import is_charge_clarification, is_service_reference, select_charges
 
 
-_QUESTION_LIMIT = 2000
 _SUMMARY_LIMIT = 4000
 _BILLING_TZ = timezone(timedelta(hours=5))
 _PICK_CHARGE = "Уточните дату, сумму или название услуги, чтобы я мог выделить одно списание."
 _NO_CHARGE_PREFIX = "По указанным данным не нашёл списания в доступной детализации."
 _NO_CHARGE = f"{_NO_CHARGE_PREFIX} Уточните название услуги, дату или сумму."
+_CHARGE_QUESTION = re.compile(
+    r"\b(?:спис(?:ал\w*|ан\w*|ыва\w*)|детализац\w*|(?:сняли|ушли|удержали)\s+деньги)\b", re.I,
+)
 _APN_FAILED = re.compile(
     r"(?:(?:проверил[аи]?|настроил[аи]?)\s+apn\s*[,—-]?\s*)?"
     r"(?:(?:это\s+)?не\s+помогло|(?:интернет\s+)?вс[её]\s+равно\s+не\s+работает)",
@@ -89,6 +91,7 @@ def is_charge_follow_up(body: ChatRequest) -> bool:
         and body.history[-1].role == "assistant"
         and _own_charge_prompt(body.history[-1].content)
         and is_charge_clarification(body.message)
+        and any(_CHARGE_QUESTION.search(turn) for turn in _charge_history(body))
     )
 
 
@@ -118,7 +121,7 @@ def _complete_handoff(event: dict, context: _Context) -> dict:
         summary += " В профиле указаны " + ", ".join(facts) + "."
     return {
         **event,
-        "question": (event.get("question") or context.body.message)[:_QUESTION_LIMIT],
+        "question": (event.get("question") or context.body.message)[:CHAT_MESSAGE_MAX_CHARS],
         "summary": summary[:_SUMMARY_LIMIT],
         "checked": list(dict.fromkeys(checked)),
         "intent": context.intent.value,
@@ -246,8 +249,8 @@ async def _reference(subject: str, context: _Context) -> list[dict]:
         text = f"Вот что есть в справке Мотива:\n\n{articles}\n\nЕсли это не ответ на ваш вопрос, позовите оператора."
         summary, checked = f"{subject} Ответа из справки абоненту не хватило.", ["база знаний"]
     else:
-        text = "В справке не нашёл ответа на этот вопрос. Могу передать его оператору."
-        summary, checked = f"{subject} В справке ответа не нашлось.", []
+        text = "В справке не удалось подтвердить ответ на этот вопрос. Могу передать его оператору."
+        summary, checked = f"{subject} Подтверждённого ответа из справки нет.", []
     return [{
         "type": "message",
         "text": text,
@@ -278,7 +281,10 @@ async def _no_signal(context: _Context) -> list[dict]:
     reference = f"Вот что есть в справке Мотива:\n\n{articles}" if articles else None
     kb_checked = ("база знаний",) if articles else ()
     if amount is None:
-        explained = [{"type": "message", "text": f"{reference}\n\n{_NO_SIGNAL_TRANSFER}"}] if reference else []
+        parts = [reference] if reference else []
+        if rules.balance_card(context.profile) is None:
+            parts.append("По данным профиля не удалось проверить баланс.")
+        explained = [{"type": "message", "text": "\n\n".join([*parts, _NO_SIGNAL_TRANSFER])}] if parts else []
         # Без справки событие handoff идёт одно: объяснение перед ним добавляет main.py.
         return [*explained, _handoff(_NO_SIGNAL, kb_checked)]
     rubles = rules._rubles(amount)
@@ -303,11 +309,13 @@ async def _no_signal(context: _Context) -> list[dict]:
 
 async def _internet(context: _Context) -> list[dict]:
     diagnosis = rules.diagnose_internet(context.profile)
-    if is_apn_follow_up(context.body):
-        checked = tuple(getattr(diagnosis, "checked", ()))
-        return [_handoff("Абонент сообщил, что проверка точки доступа (APN) не восстановила интернет.", checked)]
     if isinstance(diagnosis, list):
         return diagnosis
+    if diagnosis.reason_id == 8 and is_apn_follow_up(context.body):
+        summary = "Абонент сообщил, что проверка точки доступа (APN) не восстановила интернет."
+        if "apn" not in context.body.message.casefold():
+            summary = "Абонент сообщил, что интернет не заработал. По профилю остаётся проверить настройки APN."
+        return [_handoff(summary, diagnosis.checked)]
     if diagnosis.reason_id == 8 and context.load_apn is not None:
         articles = _apn_articles(await context.load_apn())
         diagnosis = rules.diagnose_internet(context.profile, apn_articles=articles)
@@ -336,12 +344,17 @@ def _charges(context: _Context) -> list[dict]:
         return [_handoff("Абонент просит оспорить списание или вернуть деньги.")]
     history = context.body.history
     assistant_context = history[-1].content if history and history[-1].role == "assistant" else ""
-    awaiting_clarification = _charge_prompt(assistant_context)
     previous_messages = _charge_history(context.body)
+    clarification = is_charge_clarification(message)
+    awaiting_clarification = (
+        (clarification or not _CHARGE_QUESTION.search(message)) and _charge_prompt(assistant_context)
+        and any(_CHARGE_QUESTION.search(turn) for turn in previous_messages)
+    )
     selected = select_charges(
         context.profile, message, context.today,
-        previous_messages=previous_messages if awaiting_clarification else (),
-        name_context=(assistant_context, *previous_messages) if not awaiting_clarification else (),
+        previous_messages=previous_messages if awaiting_clarification and clarification else (),
+        name_context=previous_messages,
+        assistant_name_hint=assistant_context,
         awaiting_clarification=awaiting_clarification, entities=context.entities,
     )
     if selected.ambiguous_filters:
@@ -349,8 +362,8 @@ def _charges(context: _Context) -> list[dict]:
     if selected.has_filter and selected.positive_operations == 0:
         return [{"type": "message", "text": _NO_CHARGE}]
     result = rules.explain_charges(selected.profile, message)
-    if selected.model_hint_used and isinstance(result, dict) and result["type"] == "card":
-        result = {**result, "buttons": []}
+    if selected.read_only and isinstance(result, dict) and result["type"] == "card":
+        result = {**result, "buttons": [button for button in result.get("buttons", ()) if button["kind"] != "service"]}
     if selected.dates and isinstance(result, dict) and result["type"] == "card":
         dates = ", ".join(day.strftime("%d.%m.%Y") for day in selected.dates)
         result = {**result, "title": f"{result['title']} за {dates}"}

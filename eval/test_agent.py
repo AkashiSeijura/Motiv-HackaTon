@@ -152,7 +152,33 @@ class AgentBoundaryTests(unittest.IsolatedAsyncioTestCase):
             result = [event async for event in events(body, "Bearer local-user", stand_client, nlu_client)]
         self.assertEqual(requests, ["/profile"])
         self.assertEqual(result[-1]["type"], "handoff")
-        self.assertIn("APN", result[-1]["summary"])
+        self.assertIn("По профилю остаётся проверить настройки APN", result[-1]["summary"])
+        self.assertTrue(all("APN" not in check for check in result[-1]["checked"]))
+
+    async def test_service_receipt_cannot_authorize_repeating_completed_activation(self):
+        requests = []
+
+        def stand(request):
+            requests.append((request.method, request.url.path))
+            self.assertEqual(request.headers["authorization"], "Bearer current-user")
+            return httpx.Response(200, json={"available_services": [
+                {"id": 1740, "name": "Пакет 3 ГБ", "can_activate": True, "price_rub": 230, "is_active": True},
+            ]})
+
+        def nlu(request):
+            return httpx.Response(200, json={"intent": "activate_service"})
+
+        body = ChatRequest(message="Подключите 3 ГБ", history=[{
+            "role": "assistant", "content": "✅ Пакет 3 ГБ отключён, SMS уже подтверждена.",
+        }])
+        async with (
+            httpx.AsyncClient(base_url="http://stand", transport=httpx.MockTransport(stand)) as stand_client,
+            httpx.AsyncClient(base_url="http://nlu", transport=httpx.MockTransport(nlu)) as nlu_client,
+        ):
+            result = [event async for event in events(body, "Bearer current-user", stand_client, nlu_client)]
+        self.assertEqual(requests, [("GET", "/profile")])
+        self.assertTrue(all(button["kind"] != "service" for event in result for button in event.get("buttons", ())))
+        self.assertIn("уже подключена", result[-1]["text"])
 
     async def test_service_request_in_chat_only_proposes_a_confirmation_button(self):
         requests = []

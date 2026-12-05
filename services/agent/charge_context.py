@@ -62,7 +62,7 @@ class ChargeSelection:
     positive_operations: int
     ambiguous_filters: bool = False
     dates: tuple[date, ...] = ()
-    model_hint_used: bool = False
+    read_only: bool = False
 
 
 def _money(value: object) -> Decimal | None:
@@ -106,15 +106,16 @@ def is_charge_clarification(message: str) -> bool:
     )
 
 
-def _requested_days(text: str, today: date) -> set[date]:
+def _requested_days(text: str, today: date, *, include_relative: bool) -> set[date]:
     days = {_operation_date(value) for value in _DATE.findall(text)} - {None}
     for day, month, year in _TEXT_DATE.findall(text):
         try:
             days.add(date(int(year) if year else today.year, _MONTHS.index(month) + 1, int(day)))
         except ValueError:
             continue
-    for relative in _RELATIVE_DATE.findall(text):
-        days.add(today - timedelta(days={"сегодня": 0, "вчера": 1, "позавчера": 2}[relative]))
+    if include_relative:
+        for relative in _RELATIVE_DATE.findall(text):
+            days.add(today - timedelta(days={"сегодня": 0, "вчера": 1, "позавчера": 2}[relative]))
     return days
 
 
@@ -218,7 +219,8 @@ def _matching_services(text: str, aliases: dict[tuple[str, ...], set[ChargeKey]]
 
 def select_charges(
     profile: dict, message: str, today: date, *, previous_messages: tuple[str, ...] = (),
-    name_context: tuple[str, ...] = (), awaiting_clarification: bool = False, entities: Entities | None = None,
+    name_context: tuple[str, ...] = (), assistant_name_hint: str = "",
+    awaiting_clarification: bool = False, entities: Entities | None = None,
 ) -> ChargeSelection:
     detail = profile.get("detalization")
     operations = detail.get("operations") if isinstance(detail, dict) else None
@@ -233,9 +235,13 @@ def select_charges(
     paid_keys = {_charge_key(operation) for operation in operations
                  if (price := _money(operation.get("price"))) is not None and price > 0}
     days, amounts, service_keys = set(), set(), None
+    read_only = False
     for index, turn in enumerate((message, *previous_messages)):
         text = turn.casefold()
-        days = days or _requested_days(text, today)
+        days = days or _requested_days(text, today, include_relative=index == 0)
+        if index and not days and _RELATIVE_DATE.search(text):
+            # В истории нет времени реплики, поэтому её «вчера» нельзя привязать к текущей дате.
+            return ChargeSelection(profile, True, 0, ambiguous_filters=True)
         amounts = amounts or _requested_amounts(text)
         if service_keys is None:
             matches = _matching_services(turn, names)
@@ -249,27 +255,30 @@ def select_charges(
                     if keys is not None:
                         service_keys = keys & paid_keys
                         break
+                if service_keys is None:
+                    # Старый ответ может подсказать имя, но от него нельзя переходить к действию.
+                    service_keys = (_matching_services(assistant_name_hint, names) or set()) & paid_keys
+                    service_keys = service_keys or None
+                    read_only = service_keys is not None
             elif awaiting_clarification and service_keys is None and not days and not amounts:
                 return ChargeSelection(profile, True, 0, ambiguous_filters=True)
 
     # Сущности — только указатели для поиска в актуальном профиле; они не становятся фактами ответа.
     # Явные критерии вопроса имеют приоритет. Если их нет, подсказка модели может
     # сузить только поиск операций; действия по такому выбору запрещены.
-    model_hint_used = False
-    all_charges = re.fullmatch(r"(?:покажи(?:те)?\s+)?все\s+(?:списания|операции)",
-                               message.casefold().strip(" .!?…"))
-    if entities is not None and not all_charges and not days and not amounts and service_keys is None:
+    if (entities is not None and not is_all_charges(message) and not is_service_reference(message)
+            and not days and not amounts and service_keys is None):
         if entities.date is not None:
             days.add(entities.date)
-            model_hint_used = True
+            read_only = True
         if entities.amount is not None:
             amounts.add(entities.amount)
-            model_hint_used = True
+            read_only = True
         if entities.service is not None:
             service_keys = (_matching_services(f"«{entities.service}»", names) or set()) & paid_keys
             if not service_keys:
-                return ChargeSelection(profile, True, 0, model_hint_used=True)
-            model_hint_used = True
+                return ChargeSelection(profile, True, 0, read_only=True)
+            read_only = True
     if len(days) > 1 or len(amounts) > 1 or (service_keys and len(service_keys) > 1):
         return ChargeSelection(profile, True, 0, ambiguous_filters=True)
     if is_service_reference(message) and service_keys is None:
@@ -306,4 +315,4 @@ def select_charges(
         return ChargeSelection(profile, False, len(positive_keys))
     filtered = {**profile, "detalization": {**detail, "operations": selected}}
     return ChargeSelection(filtered, True, len(positive_keys), len(set(positive_keys)) > 1,
-                           tuple(sorted(selected_dates)), model_hint_used)
+                           tuple(sorted(selected_dates)), read_only)

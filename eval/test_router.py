@@ -27,23 +27,23 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
             ["reply", "reply", "reply"],
         )
 
-    async def test_handoff_carries_only_verified_facts_and_caps_the_question(self):
+    async def test_handoff_carries_only_verified_facts(self):
         profile = internet_profile()
         profile["owner"] = {"msisdn": "9000000001", "fullName": "Имя для теста"}
         profile["billing"]["tariff"] = {"tariffPlan": {"name": "Учебный"}}
-        body = ChatRequest(message="Хочу перенести номер. " + "А" * 2100)
+        body = ChatRequest(message="Хочу перенести номер. " + "А" * 1977)
         event, = await route_intent(Intent.OTHER_SUPPORT, body, profile, owner_checked=True)
         self.assertEqual(event["type"], "handoff")
-        self.assertEqual(event["question"], body.message[:2000])
+        self.assertEqual(event["question"], body.message)
         self.assertIn("100,50 ₽", event["summary"])
         self.assertIn("Учебный", event["summary"])
         self.assertNotIn("9000000001", event["summary"])
         self.assertNotIn("Имя для теста", event["summary"])
         self.assertEqual(event["checked"], ["профиль абонента", "владелец номера"])
 
-        missing_internet = ChatRequest(message="Не работает интернет. " + "А" * 2100)
+        missing_internet = ChatRequest(message="Не работает интернет. " + "А" * 1977)
         fallback, = await route_intent(Intent.INTERNET_DOWN, missing_internet, {})
-        self.assertEqual(fallback["buttons"][0]["question"], missing_internet.message[:2000])
+        self.assertEqual(fallback["buttons"][0]["question"], missing_internet.message)
 
     async def test_rules_use_agreed_signatures(self):
         profile = internet_profile()
@@ -101,6 +101,24 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(event["type"], "handoff")
         self.assertIn("APN", event["summary"])
         self.assertEqual(event["question"], follow_up.message)
+
+
+    async def test_apn_follow_up_rechecks_an_outdated_diagnosis(self):
+        body = ChatRequest(message="Не помогло", history=[{
+            "role": "assistant",
+            "content": "Проверьте точку доступа (APN). Если это не поможет, позовите оператора.",
+        }])
+        profile = internet_profile()
+        profile["billing"]["balance"][0]["sum"] = "-20"
+        result, = await route_intent(Intent.INTERNET_DOWN, body, profile)
+        self.assertEqual(result["type"], "message")
+        self.assertEqual(result["buttons"][0]["kind"], "topup")
+        self.assertEqual(result["buttons"][0]["amount"], Decimal("30.00"))
+
+        missing, = await route_intent(Intent.INTERNET_DOWN, body, None)
+        self.assertEqual(missing["type"], "message")
+        self.assertIn("данным профиля", missing["text"])
+        self.assertEqual(missing["buttons"][0]["checked"], [])
 
 
 class PaymentAndSignalRoutingTests(unittest.IsolatedAsyncioTestCase):

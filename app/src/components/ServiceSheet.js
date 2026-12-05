@@ -13,18 +13,33 @@ export default function ServiceSheet({ button, onDone, onClose }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    let current = true;
+    setItem(null);
+    setStep('loading');
     getProfile()
       .then((p) => {
+        if (!current) return;
         const it = (p.available_services || []).find((s) => s.id === Number(button.service_id));
-        if (!it) {
-          setError('Эта услуга не подключается и не отключается самостоятельно.');
-        } else {
+        const nextAction = button.action === 'auto' ? (it?.is_active ? 'deactivate' : 'activate') : button.action;
+        if (nextAction === 'activate' && it?.is_active === true) {
+          setError('Эта услуга уже подключена.');
+        } else if (nextAction === 'deactivate' && it?.is_active === false) {
+          setError('Эта услуга уже отключена.');
+        } else if (it?.[`can_${nextAction}`] === true && (nextAction !== 'deactivate' || it.is_active === true)) {
           setItem(it);
-          if (button.action === 'auto') setAction(it.is_active ? 'deactivate' : 'activate');
+          setAction(nextAction);
+          setError('');
+        } else {
+          setError('В профиле нет подтверждения, что это действие доступно.');
         }
         setStep('confirm');
       })
-      .catch((e) => { setError(e.message); setStep('confirm'); });
+      .catch((e) => {
+        if (!current) return;
+        setError(e.message);
+        setStep('confirm');
+      });
+    return () => { current = false; };
   }, [button]);
 
   const verb = action === 'deactivate' ? 'Отключить' : 'Подключить';

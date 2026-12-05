@@ -2,20 +2,34 @@
 from datetime import date as Date
 from decimal import Decimal
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
+
+
+# Лимиты по кодовым точкам Unicode. Отправитель — app/src/screens/ChatScreen.js.
+CHAT_MESSAGE_MAX_CHARS = 2000
+CHAT_TURN_MAX_CHARS = 1200
+CHAT_HISTORY_MAX_TURNS = 12
+
+
+def _strip_text(value: str) -> str:
+    text = value.strip()
+    if not text:
+        raise ValueError("Введите текст")
+    return text
 
 
 class Turn(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
     role: Literal["user", "assistant"]
-    content: str
+    content: Annotated[str, Field(min_length=1, max_length=CHAT_TURN_MAX_CHARS), AfterValidator(_strip_text)]
 
 
 class ChatRequest(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
-    message: str = Field(min_length=1)
-    history: list[Turn] = Field(default_factory=list)
+    model_config = ConfigDict(extra="forbid", strict=True)
+    message: Annotated[str, Field(min_length=1, max_length=CHAT_MESSAGE_MAX_CHARS), AfterValidator(_strip_text)]
+    history: list[Turn] = Field(default_factory=list, max_length=CHAT_HISTORY_MAX_TURNS)
 
 
 class Intent(StrEnum):
@@ -70,7 +84,7 @@ class AnswerRequest(BaseModel):
     draft — текст правил, facts — все числа и даты, которые разрешено упоминать.
     """
     model_config = ConfigDict(extra="forbid")
-    question: str
+    question: str = Field(max_length=CHAT_MESSAGE_MAX_CHARS)
     intent: Intent
     draft: str
     facts: dict[str, str]

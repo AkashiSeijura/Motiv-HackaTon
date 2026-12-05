@@ -215,6 +215,8 @@ def _available_service(profile: dict, service_id: int, action: str) -> dict | No
             return None
         if action == "deactivate" and entry.get("is_active") is not True:
             return None
+        if action == "activate" and entry.get("is_active") is True:
+            return None
         return entry
     return None
 
@@ -357,6 +359,12 @@ def service_offer(profile: dict, action: str, service_hint: str | None) -> list[
 
     selected, = matches
     code = selected["id"]
+    if code not in COOLDOWN_SERVICES:
+        is_active = selected.get("is_active")
+        if action == "activate" and is_active is True:
+            return [{"type": "message", "text": f"Услуга «{selected['name'].strip()}» уже подключена."}]
+        if action == "deactivate" and is_active is False:
+            return unavailable(f"Услуга «{selected['name'].strip()}» уже отключена.")
     entry = _available_service(profile, code, action)
     if code in COOLDOWN_SERVICES or entry is not selected:
         return unavailable("С этой услугой запрошенное действие недоступно для самостоятельного выполнения.")
