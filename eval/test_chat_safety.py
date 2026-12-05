@@ -36,7 +36,7 @@ class ChatSafetyTests(unittest.IsolatedAsyncioTestCase):
                     responses.append(response.status_code)
 
                 nlu_app.state.client.event_hooks = {"request": [started], "response": [answered]}
-                with patch("services.nlu.main.local_intent", side_effect=AssertionError("Модель недоступна")):
+                with patch("services.nlu.main._classify_locally", side_effect=AssertionError("Модель недоступна")):
                     await self.check_cases(httpx.ASGITransport(app=nlu_app))
                 self.assertTrue(attempts, "Ни один сценарий не дошёл до модели")
                 self.assertEqual(len(attempts), len(responses), "Модель не ответила на все запросы")
