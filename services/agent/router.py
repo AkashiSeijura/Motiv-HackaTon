@@ -349,6 +349,8 @@ def _charges(context: _Context) -> list[dict]:
     if selected.has_filter and selected.positive_operations == 0:
         return [{"type": "message", "text": _NO_CHARGE}]
     result = rules.explain_charges(selected.profile, message)
+    if selected.model_hint_used and isinstance(result, dict) and result["type"] == "card":
+        result = {**result, "buttons": []}
     if selected.dates and isinstance(result, dict) and result["type"] == "card":
         dates = ", ".join(day.strftime("%d.%m.%Y") for day in selected.dates)
         result = {**result, "title": f"{result['title']} за {dates}"}

@@ -62,6 +62,7 @@ class ChargeSelection:
     positive_operations: int
     ambiguous_filters: bool = False
     dates: tuple[date, ...] = ()
+    model_hint_used: bool = False
 
 
 def _money(value: object) -> Decimal | None:
@@ -241,16 +242,19 @@ def select_charges(
                 return ChargeSelection(profile, True, 0, ambiguous_filters=True)
 
     # Сущности — только указатели для поиска в актуальном профиле; они не становятся фактами ответа.
-    if entities is not None:
-        # Извлечённое моделью учитываем только при подтверждении самим текстом вопроса.
-        if entities.date is not None and entities.date in days:
+    # Явные критерии вопроса имеют приоритет. Если их нет, подсказка модели может
+    # сузить только поиск операций; действия по такому выбору запрещены.
+    model_hint_used = False
+    if entities is not None and not days and not amounts and service_keys is None:
+        if entities.date is not None:
             days.add(entities.date)
-        if entities.amount is not None and entities.amount in amounts:
+            model_hint_used = True
+        if entities.amount is not None:
             amounts.add(entities.amount)
-        if entities.service is not None and service_keys:
-            entity_keys = (_matching_services(f"«{entities.service}»", names) or set()) & paid_keys
-            if entity_keys == service_keys:
-                service_keys = entity_keys
+            model_hint_used = True
+        if entities.service is not None:
+            service_keys = (_matching_services(f"«{entities.service}»", names) or set()) & paid_keys
+            model_hint_used = True
     if len(days) > 1 or len(amounts) > 1 or (service_keys and len(service_keys) > 1):
         return ChargeSelection(profile, True, 0, ambiguous_filters=True)
     if is_service_reference(message) and service_keys is None:
@@ -283,4 +287,4 @@ def select_charges(
         return ChargeSelection(profile, False, len(positive_keys))
     filtered = {**profile, "detalization": {**detail, "operations": selected}}
     return ChargeSelection(filtered, True, len(positive_keys), len(set(positive_keys)) > 1,
-                           tuple(sorted(selected_dates)))
+                           tuple(sorted(selected_dates)), model_hint_used)

@@ -235,3 +235,20 @@ class SecondaryLoopTests(unittest.IsolatedAsyncioTestCase):
                     result = await nlu.post("/v1/answer", json={"question": "Баланс?", "intent": "balance",
                         "draft": "На счёте 10 ₽.", "facts": {"balance": "10 ₽"}})
         self.assertEqual(result.json(), {"text": "На счёте 10 ₽."})
+
+
+class ModelHintTests(unittest.IsolatedAsyncioTestCase):
+    async def test_implicit_date_filters_billing_without_actions(self):
+        from contracts.chat import ChatRequest, Entities, Intent
+        from services.agent.router import route_intent
+        profile = {"detalization": {"operations": [
+            {"date": "2026-12-04", "price": 10, "name": "Радио", "service_id": 1},
+            {"date": "2026-12-03", "price": 20, "name": "Музыка", "service_id": 2},
+        ]}, "available_services": [{"id": 1, "name": "Радио", "is_active": True, "can_deactivate": True}]}
+        result, = await route_intent(Intent.CHARGE_DISPUTE, ChatRequest(message="Что списали в прошлую пятницу?"),
+            profile, entities=Entities(date="2026-12-04"))
+        self.assertEqual(result["rows"], [{"label": "Радио", "value": "10,00 ₽"}])
+        self.assertNotIn("service", [button["kind"] for button in result.get("buttons", [])])
+        missing, = await route_intent(Intent.CHARGE_DISPUTE, ChatRequest(message="Что списали в прошлую пятницу?"),
+            profile, entities=Entities(date="2026-11-27"))
+        self.assertIn("не нашёл", missing["text"])
