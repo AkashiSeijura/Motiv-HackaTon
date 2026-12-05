@@ -2,6 +2,7 @@ import asyncio
 import logging
 import os
 import re
+import unicodedata
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from time import perf_counter
@@ -14,15 +15,18 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from contracts.chat import ChatRequest, Classification, Intent
+from contracts.chat import AnswerRequest, AnswerResponse, ChatRequest, Classification, Intent
 from contracts.events import sse
+from services.agent.answer_check import check_answer
 from services.agent.router import (
     PROFILELESS_INTENTS,
+    answer_facts,
     is_apn_follow_up,
     is_charge_follow_up,
     kb_query,
     proactive_hint,
     profile_status,
+    rewritable_message,
     route_intent,
 )
 from services.agent.rules import APN_QUERY, BALANCE_QUESTION, balance_context, matches_owner, mentioned_numbers
@@ -32,6 +36,22 @@ from services.agent.stand import get_profile, search_kb
 bearer = HTTPBearer(auto_error=False)
 NLU_TIMEOUT = 3.5
 CHAT_BUDGET = 5
+# Ответ модели ждём не дольше 2 с и только в пределах общего бюджета запроса.
+ANSWER_TIMEOUT = 2
+# При меньшем остатке бюджета модель не успеет ответить: токены не тратим и сразу показываем текст правил.
+ANSWER_MIN_WINDOW = 0.5
+
+
+def _answer_mode(value: str) -> bool:
+    mode = value.strip().casefold() or "off"
+    if mode not in {"on", "off"}:
+        raise RuntimeError("ANSWER_LLM принимает значения on или off")
+    return mode == "on"
+
+
+# Модель переформулирует тексты правил через POST /v1/answer в NLU. Выключено, пока NLU не реализует метод.
+ANSWER_LLM = _answer_mode(os.getenv("ANSWER_LLM", "off"))
+
 # Входящий X-Request-ID попадает в журнал, поэтому принимается только такой.
 REQUEST_ID = re.compile(r"[A-Za-z0-9._-]{1,64}")
 log = logging.getLogger("uvicorn.error")
@@ -115,12 +135,54 @@ class ChatMetrics:
     intent: str | None = None
     route: str = "interrupted"
     request_id: str = field(default_factory=lambda: uuid4().hex)
+    # Источник текста сообщения: llm, template (отказ или сбой), timeout, off. Причина — код без текста.
+    answer: str | None = None
+    answer_reason: str | None = None
+
+
+async def _rewrite(event: dict, intent: Intent, body: ChatRequest, profile: dict | None, nlu: httpx.AsyncClient,
+                   deadline: float, metrics: ChatMetrics) -> dict:
+    """Сообщение правил с текстом модели или без изменений, если модель не ответила или ответ не прошёл проверку."""
+    loop = asyncio.get_running_loop()
+    if deadline - loop.time() < ANSWER_MIN_WINDOW:
+        metrics.answer, metrics.answer_reason = "timeout", "no_budget"
+        return event
+    draft = event["text"]
+    facts = answer_facts(intent, profile or {}, event)
+    request = AnswerRequest(question=body.message, intent=intent, draft=draft, facts=facts)
+    try:
+        async with asyncio.timeout_at(min(deadline, loop.time() + ANSWER_TIMEOUT)):
+            response = await nlu.post("/v1/answer", json=request.model_dump(mode="json"),
+                                      headers={"X-Request-ID": metrics.request_id})
+        response.raise_for_status()
+        text = AnswerResponse.model_validate(response.json()).text
+    except (TimeoutError, httpx.TimeoutException):
+        metrics.answer, metrics.answer_reason = "timeout", "nlu_timeout"
+        return event
+    except httpx.HTTPStatusError as exc:
+        metrics.answer, metrics.answer_reason = "template", f"http_{exc.response.status_code}"
+        return event
+    except httpx.HTTPError:
+        metrics.answer, metrics.answer_reason = "template", "unavailable"
+        return event
+    except ValueError:
+        metrics.answer, metrics.answer_reason = "template", "invalid_response"
+        return event
+    # Проверяем ровно тот текст, который увидит абонент.
+    text = unicodedata.normalize("NFC", text).strip()
+    reason = check_answer(text, draft, facts)
+    if reason is not None:
+        metrics.answer, metrics.answer_reason = "template", reason
+        return event
+    metrics.answer = "llm"
+    return {**event, "text": text}
 
 
 async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient, nlu: httpx.AsyncClient,
                  metrics: ChatMetrics | None = None):
     if metrics is None:
         metrics = ChatMetrics()
+    metrics.answer = None if ANSWER_LLM else "off"
     deadline = asyncio.get_running_loop().time() + CHAT_BUDGET
     yield {"type": "status", "label": "Разбираю вопрос…"}
 
@@ -204,13 +266,18 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
                 return
 
         explained = False
-        for event in await route_intent(
+        routed = await route_intent(
             intent, body, profile, owner_checked=bool(numbers or referenced) and profile is not None, load_apn=load_apn,
             search_kb=search_prefetched,
-        ):
+        )
+        # Модель меняет только текст одного сообщения правил. Кнопки, карточки и handoff остаются как есть.
+        rewrite_at = rewritable_message(routed) if ANSWER_LLM else None
+        for index, event in enumerate(routed):
             if event["type"] == "handoff" and not explained:
                 yield handoff_explanation(intent)
             explained = explained or event["type"] == "message"
+            if index == rewrite_at:
+                event = await _rewrite(event, intent, body, profile, nlu, deadline, metrics)
             metrics.route = event["type"]
             yield event
     finally:
@@ -252,9 +319,9 @@ async def chat(body: ChatRequest, request: Request, authorization: str = Depends
             answer_ms = round((perf_counter() - start) * 1000, 3)
             yield sse({"type": "error", "text": "Не удалось получить данные профиля. Попробуйте ещё раз."})
         finally:
-            log.info("chat first_status_ms=%s answer_ms=%s profile_ms=%s nlu_ms=%s intent=%s route=%s request_id=%s",
-                     first_status_ms, answer_ms, metrics.profile_ms, metrics.nlu_ms, metrics.intent,
-                     metrics.route, request_id)
+            log.info("chat first_status_ms=%s answer_ms=%s profile_ms=%s nlu_ms=%s intent=%s route=%s answer=%s "
+                     "answer_reason=%s request_id=%s", first_status_ms, answer_ms, metrics.profile_ms, metrics.nlu_ms,
+                     metrics.intent, metrics.route, metrics.answer, metrics.answer_reason, request_id)
 
     return StreamingResponse(stream(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no",

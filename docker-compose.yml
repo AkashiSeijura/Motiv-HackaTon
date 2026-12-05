@@ -21,6 +21,7 @@ services:
       CLIENT_SECRET: ${CLIENT_SECRET:-}
       WEB_ORIGINS: ${WEB_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       NLU_URL: http://nlu:8000
+      ANSWER_LLM: ${ANSWER_LLM:-off}
     ports: ["8000:8000"]
     depends_on:
       nlu:
