@@ -17,3 +17,10 @@ CMD ["uvicorn", "services.nlu.main:app", "--host", "0.0.0.0", "--port", "8000"]
 FROM base AS stand-mock
 COPY dev/stand ./dev/stand
 CMD ["uvicorn", "dev.stand.main:app", "--host", "0.0.0.0", "--port", "8080"]
+
+FROM base AS tests
+COPY contracts ./contracts
+COPY services ./services
+COPY dev/stand ./dev/stand
+COPY eval ./eval
+CMD ["sh", "-ec", "python -m unittest discover -v -s eval && python -m unittest -v eval.smoke"]

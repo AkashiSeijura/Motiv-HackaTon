@@ -1,6 +1,11 @@
 # Дополнение к docker-compose.yml для разработки без доступа организаторов.
 services:
   app:
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
     build:
       args:
         REACT_APP_STAND_URL: http://localhost:${DEV_STAND_PORT:-18080}
@@ -43,3 +48,17 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  tests:
+    profiles: ["tests"]
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      target: tests
+    environment:
+      DEV_LLM_BASE_URL: ${DEV_LLM_BASE_URL:-}
+      DEV_LLM_MODEL: ${DEV_LLM_MODEL:-}
+      DEV_LLM_API_KEY: ${DEV_LLM_API_KEY:-}
+    depends_on:
+      app:
+        condition: service_healthy

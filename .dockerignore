@@ -6,4 +6,6 @@
 !dev/
 !dev/stand/
 !dev/stand/**
+!eval/
+!eval/**
 **/__pycache__/

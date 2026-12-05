@@ -112,9 +112,11 @@ async def classify(body: ChatRequest, request: Request) -> Classification:
     except (AttributeError, IndexError, KeyError, TypeError, ValueError):
         intent = Intent.UNCLEAR
     finally:
-        log.info("model=%s http_status=%s duration_ms=%d prompt_tokens=%s completion_tokens=%s",
+        request_id = request.headers.get("X-Request-ID", "")
+        log.info("model=%s http_status=%s duration_ms=%d prompt_tokens=%s completion_tokens=%s request_id=%s",
                  request.app.state.model, status, (perf_counter() - start) * 1000,
-                 usage.get("prompt_tokens"), usage.get("completion_tokens"))
+                 usage.get("prompt_tokens"), usage.get("completion_tokens"),
+                 request_id if re.fullmatch(r"[A-Za-z0-9._-]{1,64}", request_id) else "-")
     return Classification(intent=intent)
 
 
