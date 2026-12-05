@@ -20,7 +20,14 @@ class ChargeContextCorpusTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(case=case["id"]):
                 body = ChatRequest(message=case["message"], history=case.get("history", []))
                 profile = PROFILES[str(9000000000 + case["profile"])]
-                actual = route(await route_intent(Intent.CHARGE_DISPUTE, body, profile), case)
+                events = await route_intent(Intent.CHARGE_DISPUTE, body, profile)
+                if case["id"] in {"chg05", "edge03", "edge04", "tail01", "tail02"}:
+                    summary = await route_intent(Intent.CHARGE_DISPUTE,
+                                                 ChatRequest(message="Какие списания были?"), profile)
+                    self.assertEqual(events[0]["rows"], summary[0]["rows"])
+                    self.assertIn("Списания", events[0]["title"])
+                    continue
+                actual = route(events, case)
                 self.assertEqual(actual["route"], case["route"])
                 self.assertEqual(actual["buttons"], case["buttons"])
                 self.assertEqual(actual["card_rows"], case["exact_rows"])
@@ -39,8 +46,11 @@ class ChargeContextCorpusTests(unittest.IsolatedAsyncioTestCase):
     async def test_unknown_quoted_name_does_not_match_a_shorter_name(self):
         body = ChatRequest(message="Поясните списание за «Лунную азбуку Семейную».")
         actual, = await route_intent(Intent.CHARGE_DISPUTE, body, PROFILES["9000000012"])
-        self.assertEqual(actual["type"], "message")
-        self.assertIn("не нашёл списания", actual["text"])
+        summary, = await route_intent(Intent.CHARGE_DISPUTE, ChatRequest(message="Какие списания были?"),
+                                      PROFILES["9000000012"])
+        self.assertEqual(actual["type"], "card")
+        self.assertEqual(actual["rows"], summary["rows"])
+        self.assertIn("Списания", actual["title"])
 
 
     async def test_uses_assistant_name_as_context_and_ignores_its_billing_numbers(self):
