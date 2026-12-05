@@ -139,7 +139,7 @@ def negative_balance_topup(profile: dict) -> Decimal | None:
     balance = _balance_amount(profile)
     if balance is None or balance >= 0:
         return None
-    return -balance + Decimal("10")
+    return (-balance + Decimal("10")).quantize(KOPECK, rounding=ROUND_CEILING)
 
 
 def _object(value: object) -> dict:
@@ -620,7 +620,8 @@ def diagnose_internet(
             buttons.append(handoff("Пакет интернета исчерпан. Самостоятельное обновление недоступно по профилю."))
         return message(text, *buttons)
     if reason_id == 5:
-        minimum = (-balance + Decimal("10")).quantize(KOPECK, rounding=ROUND_CEILING)
+        minimum = negative_balance_topup(profile)
+        assert minimum is not None
         return topup(f"Баланс отрицательный. Пополните его минимум на {_rubles(minimum)}.", minimum)
     if reason_id == 6:
         text = "Услуга «Мобильный интернет» не подключена."
