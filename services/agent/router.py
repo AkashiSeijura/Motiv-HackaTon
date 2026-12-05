@@ -29,7 +29,18 @@ _MONEY_REVIEW = re.compile(
     re.IGNORECASE,
 )
 
+_KB_FRAGMENT_CHARS = 600
+_KB_STATUS = "Ищу ответ в справке…"
+# Намерения, которые отвечают по базе знаний, и тема запроса к ней.
+_KB_TOPICS = {
+    Intent.ROAMING: "роуминг",
+    Intent.SETTINGS: "настройки телефона",
+    Intent.CHANGE_TARIFF: "смена тарифа",
+}
+
 APNLoader = Callable[[], Awaitable[tuple[dict, ...]]]
+# Поиск по базе знаний стенда с токеном текущего запроса. При сбое или таймауте возвращает пустой кортеж.
+KBSearch = Callable[[str], Awaitable[tuple[dict, ...]]]
 
 
 @dataclass(frozen=True)
@@ -41,6 +52,7 @@ class _Context:
     today: date
     owner_checked: bool
     load_apn: APNLoader | None
+    search_kb: KBSearch | None = None
 
 
 def is_apn_follow_up(body: ChatRequest) -> bool:
@@ -164,6 +176,81 @@ def _apn_articles(articles: tuple[dict, ...]) -> tuple[dict, ...]:
     )
 
 
+def _score(article: dict) -> float:
+    score = article.get("score")
+    return float(score) if isinstance(score, int | float) and not isinstance(score, bool) else 0.0
+
+
+def _shorten(text: str, limit: int = _KB_FRAGMENT_CHARS) -> str:
+    text = text.strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "), cut.rfind("\n"))
+    if end >= limit // 2:
+        return cut[:end + 1].rstrip()
+    return cut.rsplit(None, 1)[0] + "…"
+
+
+def _fragment(article: dict) -> str:
+    title = str(article.get("title") or "").strip()
+    section = str(article.get("section") or "").strip()
+    head = " — ".join(part for part in (title, section if section != title else "") if part)
+    text = _shorten(article["text"])
+    return f"**{head}**\n{text}" if head else text
+
+
+def kb_query(intent: Intent, body: ChatRequest) -> str | None:
+    """Запрос к справке для намерения. От профиля он не зависит, поэтому main.py запускает поиск сразу после NLU."""
+    topic = _KB_TOPICS.get(intent)
+    return f"{topic} {body.message}" if topic else None
+
+
+async def _kb_answer(context: _Context) -> str | None:
+    """1–2 лучших фрагмента справки текстом. None, если поиска нет или он ничего не нашёл."""
+    query = kb_query(context.intent, context.body)
+    if context.search_kb is None or query is None:
+        return None
+    found = await context.search_kb(query)
+    fragments = sorted(
+        (article for article in found if isinstance(article.get("text"), str) and article["text"].strip()),
+        key=_score, reverse=True,
+    )
+    if not fragments:
+        return None
+    # Второй фрагмент показываем, только если он почти так же релевантен, как первый.
+    best = fragments[:1] + [article for article in fragments[1:2] if _score(article) >= _score(fragments[0]) / 2]
+    return "\n\n".join(_fragment(article) for article in best)
+
+
+async def _reference(subject: str, context: _Context) -> list[dict]:
+    """Ответ из справки и кнопка оператора: абонент сам решает, нужна ли передача."""
+    articles = await _kb_answer(context)
+    if articles:
+        text = f"Вот что есть в справке Мотива:\n\n{articles}\n\nЕсли это не ответ на ваш вопрос, позовите оператора."
+        summary, checked = f"{subject} Ответа из справки абоненту не хватило.", ["база знаний"]
+    else:
+        text = "В справке не нашёл ответа на этот вопрос. Могу передать его оператору."
+        summary, checked = f"{subject} В справке ответа не нашлось.", []
+    return [{
+        "type": "message",
+        "text": text,
+        "buttons": [{"kind": "handoff", "label": "Позвать оператора", "summary": summary, "checked": checked}],
+    }]
+
+
+async def _change_tariff(context: _Context) -> list[dict]:
+    # На стенде нет метода смены тарифа: после справки вопрос сразу уходит оператору.
+    articles = await _kb_answer(context)
+    text = "Сменить тариф в чате нельзя, это делает оператор. Передаю ему ваш вопрос и то, что я уже проверил."
+    if articles:
+        text = f"Вот что есть в справке Мотива о смене тарифа:\n\n{articles}\n\n{text}"
+    return [
+        {"type": "message", "text": text},
+        _handoff("Абонент хочет сменить тариф.", ("база знаний",) if articles else ()),
+    ]
+
+
 async def _internet(context: _Context) -> list[dict]:
     diagnosis = rules.diagnose_internet(context.profile)
     if is_apn_follow_up(context.body):
@@ -214,10 +301,10 @@ _ROUTES: dict[Intent, _Route] = {
     Intent.PAYMENT_MISSING: partial(_operator, "Абонент сообщает, что платёж не зачислился."),
     Intent.NUMBER_BLOCK: partial(_operator, "Абонент просит проверить или изменить статус номера."),
     Intent.SLOW_INTERNET: _internet,
-    Intent.CHANGE_TARIFF: partial(_operator, "Абонент хочет сменить тариф."),
+    Intent.CHANGE_TARIFF: _change_tariff,
     Intent.DEACTIVATE_SERVICE: partial(_service, "deactivate"),
-    Intent.ROAMING: partial(_operator, "Вопрос абонента о роуминге требует помощи оператора."),
-    Intent.SETTINGS: partial(_operator, "Абонент просит помочь с настройками телефона или модема."),
+    Intent.ROAMING: partial(_reference, "Вопрос абонента о роуминге."),
+    Intent.SETTINGS: partial(_reference, "Абонент просит помочь с настройками телефона или модема."),
     Intent.CHARGE_DATE: partial(_card, "charge_date_card"),
     Intent.QUOTA: partial(_card, "quota_card"),
     Intent.ACTIVATE_SERVICE: partial(_service, "activate"),
@@ -233,6 +320,9 @@ _PROFILE_STATUSES = {
     Intent.SLOW_INTERNET: "Проверяю интернет…",
     Intent.CHARGE_DISPUTE: "Проверяю списания…",
     Intent.BALANCE: "Проверяю баланс…",
+    Intent.ROAMING: _KB_STATUS,
+    Intent.SETTINGS: _KB_STATUS,
+    Intent.CHANGE_TARIFF: _KB_STATUS,
 }
 
 
@@ -247,11 +337,12 @@ async def route_intent(
     *,
     owner_checked: bool = False,
     load_apn: APNLoader | None = None,
+    search_kb: KBSearch | None = None,
     today: date | None = None,
 ) -> list[dict]:
     context = _Context(
         intent, body, profile or {}, profile is not None, today or datetime.now(_BILLING_TZ).date(),
-        owner_checked, load_apn,
+        owner_checked, load_apn, search_kb,
     )
     result = _ROUTES[intent](context)
     events = await result if isawaitable(result) else result

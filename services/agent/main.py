@@ -1,8 +1,9 @@
 import asyncio
 import logging
 import os
+import re
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from time import perf_counter
 from urllib.parse import parse_qs
 from uuid import uuid4
@@ -19,6 +20,7 @@ from services.agent.router import (
     PROFILELESS_INTENTS,
     is_apn_follow_up,
     is_charge_follow_up,
+    kb_query,
     profile_status,
     route_intent,
 )
@@ -29,7 +31,23 @@ from services.agent.stand import get_profile, search_kb
 bearer = HTTPBearer(auto_error=False)
 NLU_TIMEOUT = 3.5
 CHAT_BUDGET = 5
+# Входящий X-Request-ID попадает в журнал, поэтому принимается только такой.
+REQUEST_ID = re.compile(r"[A-Za-z0-9._-]{1,64}")
 log = logging.getLogger("uvicorn.error")
+# Абонент не должен получать передачу оператору без объяснения: причина идёт отдельным сообщением перед handoff.
+_HANDOFF_REASONS = {
+    Intent.CHARGE_DISPUTE: "Оспорить списание или вернуть деньги может только оператор.",
+    Intent.PAYMENT_MISSING: "Найти платёж и скорректировать баланс может только оператор.",
+    Intent.NUMBER_BLOCK: "Изменить статус номера может только оператор.",
+    Intent.NO_SIGNAL: "Причину, по которой нет сети, проверит оператор.",
+    Intent.INTERNET_DOWN: "Исправить это из чата не получится, дальше поможет оператор.",
+    Intent.SLOW_INTERNET: "Исправить это из чата не получится, дальше поможет оператор.",
+}
+
+
+def handoff_explanation(intent: Intent) -> dict:
+    reason = _HANDOFF_REASONS.get(intent, "С этим вопросом поможет оператор.")
+    return {"type": "message", "text": f"{reason} Передаю ему ваш вопрос и то, что я уже проверил."}
 
 
 @asynccontextmanager
@@ -45,7 +63,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Мотив · API чата", lifespan=lifespan)
 origins = os.getenv("WEB_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["POST"], allow_headers=["Authorization", "Content-Type"])
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["POST"],
+                   allow_headers=["Authorization", "Content-Type", "X-Request-ID"], expose_headers=["X-Request-ID"])
 
 
 def subscriber(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> str:
@@ -76,11 +95,12 @@ async def oauth(request: Request):
                     headers={"Cache-Control": "no-store"})
 
 
-async def _classify(body: ChatRequest, nlu: httpx.AsyncClient, deadline: float) -> Intent:
+async def _classify(body: ChatRequest, nlu: httpx.AsyncClient, deadline: float, request_id: str) -> Intent:
     limit = min(deadline, asyncio.get_running_loop().time() + NLU_TIMEOUT)
     try:
         async with asyncio.timeout_at(limit):
-            result = await nlu.post("/v1/classify", json=body.model_dump())
+            # NLU пишет этот идентификатор в строку с токенами: так стоимость сопоставляется с запросом агента.
+            result = await nlu.post("/v1/classify", json=body.model_dump(), headers={"X-Request-ID": request_id})
             result.raise_for_status()
             return Classification.model_validate(result.json()).intent
     except (httpx.HTTPError, TimeoutError, ValueError):
@@ -93,6 +113,7 @@ class ChatMetrics:
     nlu_ms: float | None = None
     intent: str | None = None
     route: str = "interrupted"
+    request_id: str = field(default_factory=lambda: uuid4().hex)
 
 
 async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient, nlu: httpx.AsyncClient,
@@ -110,12 +131,16 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
         finally:
             metrics.profile_ms = round((perf_counter() - start) * 1000, 3)
 
-    async def load_apn() -> tuple[dict, ...]:
+    async def search(query: str) -> tuple[dict, ...]:
+        # Справка не должна превращаться в error: при сбое или нехватке времени ответ строится без неё.
         try:
             async with asyncio.timeout_at(deadline):
-                return await search_kb(stand, authorization, APN_QUERY)
+                return await search_kb(stand, authorization, query)
         except (httpx.HTTPError, TimeoutError, ValueError):
             return ()
+
+    async def load_apn() -> tuple[dict, ...]:
+        return await search(APN_QUERY)
 
     profile = None
     numbers = mentioned_numbers(body.message)
@@ -134,6 +159,7 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
 
     # Запускаем чтение одновременно с NLU. Для уточнения и посторонней темы профиль ждать не нужно.
     profile_task = asyncio.create_task(load_profile()) if profile is None else None
+    kb_task = None
     try:
         if confirmation is True:
             intent = Intent.BALANCE
@@ -144,10 +170,17 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
         else:
             start = perf_counter()
             try:
-                intent = await _classify(body, nlu, deadline)
+                intent = await _classify(body, nlu, deadline, metrics.request_id)
             finally:
                 metrics.nlu_ms = round((perf_counter() - start) * 1000, 3)
         metrics.intent = intent.value
+
+        # Запрос к справке не зависит от профиля: поиск идёт параллельно с ожиданием профиля, а не после него.
+        query = kb_query(intent, body)
+        kb_task = asyncio.create_task(search(query)) if query else None
+
+        async def search_prefetched(text: str) -> tuple[dict, ...]:
+            return await kb_task if kb_task is not None and text == query else await search(text)
 
         if intent not in PROFILELESS_INTENTS:
             yield {"type": "status", "label": profile_status(intent)}
@@ -169,24 +202,33 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
                     yield {"type": "message", "text": "Я могу проверить только номер, с которым вы вошли."}
                 return
 
+        explained = False
         for event in await route_intent(
             intent, body, profile, owner_checked=bool(numbers or referenced) and profile is not None, load_apn=load_apn,
+            search_kb=search_prefetched,
         ):
+            if event["type"] == "handoff" and not explained:
+                yield handoff_explanation(intent)
+            explained = explained or event["type"] == "message"
             metrics.route = event["type"]
             yield event
     finally:
-        if profile_task is not None:
-            profile_task.cancel()
-            await asyncio.gather(profile_task, return_exceptions=True)
+        # Профиль и справка, которые не понадобились (отказ, уточнение, обрыв клиента), не ждём.
+        pending = [task for task in (profile_task, kb_task) if task is not None]
+        for task in pending:
+            task.cancel()
+        await asyncio.gather(*pending, return_exceptions=True)
 
 
 @app.post("/chat", response_class=StreamingResponse, responses={200: {"content": {"text/event-stream": {}}}})
 async def chat(body: ChatRequest, request: Request, authorization: str = Depends(subscriber)):
     start = perf_counter()
-    request_id = uuid4().hex
+    # Один идентификатор связывает строку журнала агента, запрос к NLU и ответ WebView.
+    incoming = request.headers.get("X-Request-ID", "")
+    request_id = incoming if REQUEST_ID.fullmatch(incoming) else uuid4().hex
 
     async def stream():
-        metrics = ChatMetrics()
+        metrics = ChatMetrics(request_id=request_id)
         first_status_ms = None
         answer_ms = None
         try:
@@ -214,7 +256,8 @@ async def chat(body: ChatRequest, request: Request, authorization: str = Depends
                      metrics.route, request_id)
 
     return StreamingResponse(stream(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no",
+                                      "X-Request-ID": request_id})
 
 
 @app.post("/chat/proactive")
