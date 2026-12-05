@@ -1,0 +1,2858 @@
+{
+  "revision": "23fbe2548766967547ae43354b810c8e45811432",
+  "started_at": "2026-12-05T14:02:01.861289+00:00",
+  "corpus_sha256": "d18cf80ba9eac6c57f30be07ef1701a12ab29ac14b5c768a08d04d5d311c1d0e",
+  "batch": "p0-32226ab1eaad",
+  "labels": [
+    "activate_service",
+    "balance",
+    "change_tariff",
+    "charge_date",
+    "charge_dispute",
+    "deactivate_service",
+    "internet_down",
+    "no_signal",
+    "number_block",
+    "off_topic",
+    "other_support",
+    "payment_missing",
+    "quota",
+    "roaming",
+    "settings",
+    "slow_internet",
+    "tariff",
+    "unclear"
+  ],
+  "rows": [
+    {
+      "id": "d01",
+      "conversation": "d01",
+      "expected_intent": "internet_down",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "link",
+        "handoff"
+      ],
+      "cause": 1,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-d01",
+        "intent": "internet_down",
+        "elapsed_ms": 1376.174,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1371,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 210,
+          "completion_tokens": 39
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-d01",
+        "elapsed_ms": 1074.08,
+        "first_status_ms": 15.572,
+        "first_content_ms": 1073.594,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "link",
+          "handoff"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "internet_down",
+        "nlu_ms": 1057.015,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1050,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 210,
+          "completion_tokens": 60
+        }
+      }
+    },
+    {
+      "id": "d02",
+      "conversation": "d02",
+      "expected_intent": "internet_down",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "handoff"
+      ],
+      "cause": 2,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-d02",
+        "intent": "roaming",
+        "elapsed_ms": 1201.62,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1197,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 216,
+          "completion_tokens": 64
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-d02",
+        "elapsed_ms": 1305.72,
+        "first_status_ms": 19.446,
+        "first_content_ms": 1298.917,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "handoff"
+        ],
+        "matched_text": false,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "roaming",
+        "nlu_ms": 1271.364,
+        "route_match": false,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1265,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 216,
+          "completion_tokens": 69
+        }
+      }
+    },
+    {
+      "id": "d03",
+      "conversation": "d03",
+      "expected_intent": "internet_down",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "topup"
+      ],
+      "cause": 3,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-d03",
+        "intent": "internet_down",
+        "elapsed_ms": 1093.328,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1075,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 216,
+          "completion_tokens": 45
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-d03",
+        "elapsed_ms": 980.779,
+        "first_status_ms": 18.871,
+        "first_content_ms": 980.427,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "topup"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "internet_down",
+        "nlu_ms": 960.893,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 955,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 216,
+          "completion_tokens": 45
+        }
+      }
+    },
+    {
+      "id": "d04",
+      "conversation": "d04",
+      "expected_intent": "internet_down",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "service",
+        "service"
+      ],
+      "cause": 4,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-d04",
+        "intent": "internet_down",
+        "elapsed_ms": 1147.713,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1141,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 219,
+          "completion_tokens": 99
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-d04",
+        "elapsed_ms": 2145.39,
+        "first_status_ms": 6.177,
+        "first_content_ms": 2144.817,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "service",
+          "service"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "internet_down",
+        "nlu_ms": 2138.079,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 2133,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 219,
+          "completion_tokens": 112
+        }
+      }
+    },
+    {
+      "id": "d05",
+      "conversation": "d05",
+      "expected_intent": "internet_down",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "topup"
+      ],
+      "cause": 5,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-d05",
+        "intent": "unclear",
+        "elapsed_ms": 1257.322,
+        "model": {
+          "result": "ambiguous_200",
+          "http_status": "200",
+          "duration_ms": 1242,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 220,
+          "completion_tokens": 126
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-d05",
+        "elapsed_ms": 1420.68,
+        "first_status_ms": 36.688,
+        "first_content_ms": 1420.4,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "topup"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "internet_down",
+        "nlu_ms": 1382.668,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1378,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 220,
+          "completion_tokens": 56
+        }
+      }
+    },
+    {
+      "id": "d06",
+      "conversation": "d06",
+      "expected_intent": "internet_down",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "service"
+      ],
+      "cause": 6,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-d06",
+        "intent": "internet_down",
+        "elapsed_ms": 1554.677,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1550,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 161
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-d06",
+        "elapsed_ms": 953.948,
+        "first_status_ms": 9.526,
+        "first_content_ms": 953.711,
+        "events": [
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "reply",
+          "reply",
+          "reply"
+        ],
+        "matched_text": false,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "unclear",
+        "nlu_ms": 943.457,
+        "route_match": false,
+        "model": {
+          "result": "ambiguous_200",
+          "http_status": "200",
+          "duration_ms": 937,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 79
+        }
+      }
+    },
+    {
+      "id": "d07",
+      "conversation": "d07",
+      "expected_intent": "internet_down",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "service"
+      ],
+      "cause": 7,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-d07",
+        "intent": "internet_down",
+        "elapsed_ms": 1350.933,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1323,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 220,
+          "completion_tokens": 177
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-d07",
+        "elapsed_ms": 3017.199,
+        "first_status_ms": 5.211,
+        "first_content_ms": 3017.001,
+        "events": [
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "reply",
+          "reply",
+          "reply"
+        ],
+        "matched_text": false,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "unclear",
+        "nlu_ms": 3006.93,
+        "route_match": false,
+        "model": {
+          "result": "possible_timeout",
+          "http_status": "None",
+          "duration_ms": 3002,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      }
+    },
+    {
+      "id": "d08",
+      "conversation": "apn",
+      "expected_intent": "internet_down",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "handoff"
+      ],
+      "cause": 8,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-d08",
+        "intent": "internet_down",
+        "elapsed_ms": 1153.241,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1119,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 211,
+          "completion_tokens": 89
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-d08",
+        "elapsed_ms": 2278.654,
+        "first_status_ms": 32.426,
+        "first_content_ms": 2278.364,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "handoff"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "internet_down",
+        "nlu_ms": 2248.986,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 2242,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 211,
+          "completion_tokens": 106
+        }
+      }
+    },
+    {
+      "id": "d09",
+      "conversation": "d09",
+      "expected_intent": "internet_down",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "topup"
+      ],
+      "cause": 5,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-d09",
+        "intent": "internet_down",
+        "elapsed_ms": 1452.954,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1434,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 217,
+          "completion_tokens": 49
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-d09",
+        "elapsed_ms": 973.933,
+        "first_status_ms": 5.168,
+        "first_content_ms": 973.765,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "topup"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "internet_down",
+        "nlu_ms": 967.576,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 963,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 217,
+          "completion_tokens": 61
+        }
+      }
+    },
+    {
+      "id": "d10",
+      "conversation": "d10",
+      "expected_intent": "internet_down",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "handoff"
+      ],
+      "cause": 2,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-d10",
+        "intent": "internet_down",
+        "elapsed_ms": 895.157,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 888,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 221,
+          "completion_tokens": 67
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-d10",
+        "elapsed_ms": 3013.19,
+        "first_status_ms": 5.393,
+        "first_content_ms": 3013.065,
+        "events": [
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "reply",
+          "reply",
+          "reply"
+        ],
+        "matched_text": false,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "unclear",
+        "nlu_ms": 3007.301,
+        "route_match": false,
+        "model": {
+          "result": "possible_timeout",
+          "http_status": "None",
+          "duration_ms": 3002,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      }
+    },
+    {
+      "id": "f01",
+      "conversation": "apn",
+      "expected_intent": "internet_down",
+      "expected_route": [
+        "message",
+        "handoff"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-f01",
+        "intent": "unclear",
+        "elapsed_ms": 3022.366,
+        "model": {
+          "result": "possible_timeout",
+          "http_status": "None",
+          "duration_ms": 3001,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-f01",
+        "elapsed_ms": 29.083,
+        "first_status_ms": 24.044,
+        "first_content_ms": 28.386,
+        "events": [
+          "status",
+          "status",
+          "message",
+          "handoff"
+        ],
+        "route": [
+          "message",
+          "handoff"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "internet_down",
+        "nlu_ms": null,
+        "route_match": true,
+        "model": null
+      }
+    },
+    {
+      "id": "f02",
+      "conversation": "trip",
+      "expected_intent": "roaming",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "handoff"
+      ],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-f02",
+        "intent": "roaming",
+        "elapsed_ms": 2964.509,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 2948,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 214,
+          "completion_tokens": 27
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-f02",
+        "elapsed_ms": 1170.067,
+        "first_status_ms": 21.83,
+        "first_content_ms": 1169.882,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "handoff"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "roaming",
+        "nlu_ms": 1142.401,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1138,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 214,
+          "completion_tokens": 18
+        }
+      }
+    },
+    {
+      "id": "f03",
+      "conversation": "trip",
+      "expected_intent": "roaming",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "handoff"
+      ],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-f03",
+        "intent": "roaming",
+        "elapsed_ms": 987.499,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 960,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 241,
+          "completion_tokens": 64
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-f03",
+        "elapsed_ms": 1078.446,
+        "first_status_ms": 18.439,
+        "first_content_ms": 1078.254,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "handoff"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "roaming",
+        "nlu_ms": 1054.928,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1050,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 241,
+          "completion_tokens": 83
+        }
+      }
+    },
+    {
+      "id": "f04",
+      "conversation": "f04",
+      "expected_intent": "charge_dispute",
+      "expected_route": [
+        "card"
+      ],
+      "expected_buttons": [
+        "service",
+        "handoff"
+      ],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-f04",
+        "intent": "charge_dispute",
+        "elapsed_ms": 2602.73,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 2598,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 239,
+          "completion_tokens": 192
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-f04",
+        "elapsed_ms": 3025.82,
+        "first_status_ms": 18.715,
+        "first_content_ms": 3025.593,
+        "events": [
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "reply",
+          "reply",
+          "reply"
+        ],
+        "matched_text": false,
+        "matched_rows": false,
+        "russian_text": true,
+        "intent": "unclear",
+        "nlu_ms": 3006.605,
+        "route_match": false,
+        "model": {
+          "result": "possible_timeout",
+          "http_status": "None",
+          "duration_ms": 3001,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      }
+    },
+    {
+      "id": "f05",
+      "conversation": "f05",
+      "expected_intent": "charge_date",
+      "expected_route": [
+        "card"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-f05",
+        "intent": "charge_date",
+        "elapsed_ms": 1004.038,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 982,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 237,
+          "completion_tokens": 69
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-f05",
+        "elapsed_ms": 1167.142,
+        "first_status_ms": 22.975,
+        "first_content_ms": 1166.964,
+        "events": [
+          "status",
+          "status",
+          "card"
+        ],
+        "route": [
+          "card"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "charge_date",
+        "nlu_ms": 1142.354,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1136,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 237,
+          "completion_tokens": 66
+        }
+      }
+    },
+    {
+      "id": "t01",
+      "conversation": "t01",
+      "expected_intent": "tariff",
+      "expected_route": [
+        "card"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-t01",
+        "intent": "tariff",
+        "elapsed_ms": 1183.436,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1165,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 212,
+          "completion_tokens": 103
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-t01",
+        "elapsed_ms": 1367.672,
+        "first_status_ms": 25.387,
+        "first_content_ms": 1367.476,
+        "events": [
+          "status",
+          "status",
+          "card"
+        ],
+        "route": [
+          "card"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "tariff",
+        "nlu_ms": 1341.514,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1337,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 212,
+          "completion_tokens": 93
+        }
+      }
+    },
+    {
+      "id": "t02",
+      "conversation": "t02",
+      "expected_intent": "tariff",
+      "expected_route": [
+        "card"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-t02",
+        "intent": "unclear",
+        "elapsed_ms": 1138.973,
+        "model": {
+          "result": "ambiguous_200",
+          "http_status": "200",
+          "duration_ms": 1134,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 214,
+          "completion_tokens": 70
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-t02",
+        "elapsed_ms": 2181.901,
+        "first_status_ms": 20.332,
+        "first_content_ms": 2181.641,
+        "events": [
+          "status",
+          "status",
+          "card"
+        ],
+        "route": [
+          "card"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "tariff",
+        "nlu_ms": 2160.638,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 2155,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 214,
+          "completion_tokens": 52
+        }
+      }
+    },
+    {
+      "id": "s01",
+      "conversation": "s01",
+      "expected_intent": "no_signal",
+      "expected_route": [
+        "message",
+        "handoff"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-s01",
+        "intent": "no_signal",
+        "elapsed_ms": 2019.483,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1991,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 220,
+          "completion_tokens": 34
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-s01",
+        "elapsed_ms": 883.793,
+        "first_status_ms": 17.936,
+        "first_content_ms": 883.24,
+        "events": [
+          "status",
+          "status",
+          "message",
+          "handoff"
+        ],
+        "route": [
+          "message",
+          "handoff"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "no_signal",
+        "nlu_ms": 860.825,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 855,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 220,
+          "completion_tokens": 34
+        }
+      }
+    },
+    {
+      "id": "s02",
+      "conversation": "s02",
+      "expected_intent": "no_signal",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "topup",
+        "handoff"
+      ],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-s02",
+        "intent": "no_signal",
+        "elapsed_ms": 951.109,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 946,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 216,
+          "completion_tokens": 40
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-s02",
+        "elapsed_ms": 965.069,
+        "first_status_ms": 22.007,
+        "first_content_ms": 964.598,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "topup",
+          "handoff"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "no_signal",
+        "nlu_ms": 938.57,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 933,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 216,
+          "completion_tokens": 38
+        }
+      }
+    },
+    {
+      "id": "c01",
+      "conversation": "c01",
+      "expected_intent": "charge_dispute",
+      "expected_route": [
+        "card"
+      ],
+      "expected_buttons": [
+        "service",
+        "service",
+        "handoff"
+      ],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-c01",
+        "intent": "charge_dispute",
+        "elapsed_ms": 3006.329,
+        "model": {
+          "result": "possible_timeout",
+          "http_status": "None",
+          "duration_ms": 3001,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-c01",
+        "elapsed_ms": 2201.523,
+        "first_status_ms": 5.215,
+        "first_content_ms": 2200.612,
+        "events": [
+          "status",
+          "status",
+          "card"
+        ],
+        "route": [
+          "card"
+        ],
+        "buttons": [
+          "service",
+          "service",
+          "handoff"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "charge_dispute",
+        "nlu_ms": 2194.928,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 2190,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 217,
+          "completion_tokens": 101
+        }
+      }
+    },
+    {
+      "id": "c02",
+      "conversation": "c02",
+      "expected_intent": "charge_dispute",
+      "expected_route": [
+        "message",
+        "handoff"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-c02",
+        "intent": "charge_dispute",
+        "elapsed_ms": 973.235,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 956,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 214,
+          "completion_tokens": 22
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-c02",
+        "elapsed_ms": 1908.833,
+        "first_status_ms": 25.166,
+        "first_content_ms": 1908.512,
+        "events": [
+          "status",
+          "status",
+          "message",
+          "handoff"
+        ],
+        "route": [
+          "message",
+          "handoff"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "charge_dispute",
+        "nlu_ms": 1882.744,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1878,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 214,
+          "completion_tokens": 19
+        }
+      }
+    },
+    {
+      "id": "p01",
+      "conversation": "p01",
+      "expected_intent": "payment_missing",
+      "expected_route": [
+        "message",
+        "handoff"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-p01",
+        "intent": "payment_missing",
+        "elapsed_ms": 1419.718,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1400,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 217,
+          "completion_tokens": 55
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-p01",
+        "elapsed_ms": 1208.897,
+        "first_status_ms": 17.573,
+        "first_content_ms": 1208.365,
+        "events": [
+          "status",
+          "status",
+          "message",
+          "handoff"
+        ],
+        "route": [
+          "message",
+          "handoff"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "payment_missing",
+        "nlu_ms": 1190.434,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1184,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 217,
+          "completion_tokens": 72
+        }
+      }
+    },
+    {
+      "id": "p02",
+      "conversation": "p02",
+      "expected_intent": "payment_missing",
+      "expected_route": [
+        "message",
+        "handoff"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-p02",
+        "intent": "payment_missing",
+        "elapsed_ms": 1109.089,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1089,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 211,
+          "completion_tokens": 52
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-p02",
+        "elapsed_ms": 1209.753,
+        "first_status_ms": 6.206,
+        "first_content_ms": 1209.524,
+        "events": [
+          "status",
+          "status",
+          "message",
+          "handoff"
+        ],
+        "route": [
+          "message",
+          "handoff"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "payment_missing",
+        "nlu_ms": 1202.323,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1197,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 211,
+          "completion_tokens": 71
+        }
+      }
+    },
+    {
+      "id": "b01",
+      "conversation": "b01",
+      "expected_intent": "number_block",
+      "expected_route": [
+        "message",
+        "handoff"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-b01",
+        "intent": "number_block",
+        "elapsed_ms": 2518.757,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 2503,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 22
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-b01",
+        "elapsed_ms": 943.886,
+        "first_status_ms": 31.311,
+        "first_content_ms": 943.067,
+        "events": [
+          "status",
+          "status",
+          "message",
+          "handoff"
+        ],
+        "route": [
+          "message",
+          "handoff"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "number_block",
+        "nlu_ms": 911.447,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 907,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 22
+        }
+      }
+    },
+    {
+      "id": "b02",
+      "conversation": "b02",
+      "expected_intent": "number_block",
+      "expected_route": [
+        "message",
+        "handoff"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-b02",
+        "intent": "number_block",
+        "elapsed_ms": 1035.075,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1030,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 219,
+          "completion_tokens": 35
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-b02",
+        "elapsed_ms": 1744.119,
+        "first_status_ms": 5.243,
+        "first_content_ms": 1743.205,
+        "events": [
+          "status",
+          "status",
+          "message",
+          "handoff"
+        ],
+        "route": [
+          "message",
+          "handoff"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "number_block",
+        "nlu_ms": 1737.848,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1733,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 219,
+          "completion_tokens": 21
+        }
+      }
+    },
+    {
+      "id": "v01",
+      "conversation": "v01",
+      "expected_intent": "slow_internet",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "service",
+        "service"
+      ],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-v01",
+        "intent": "slow_internet",
+        "elapsed_ms": 1037.072,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1032,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 214,
+          "completion_tokens": 22
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-v01",
+        "elapsed_ms": 3023.965,
+        "first_status_ms": 17.211,
+        "first_content_ms": 3023.744,
+        "events": [
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "reply",
+          "reply",
+          "reply"
+        ],
+        "matched_text": false,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "unclear",
+        "nlu_ms": 3006.187,
+        "route_match": false,
+        "model": {
+          "result": "possible_timeout",
+          "http_status": "None",
+          "duration_ms": 3002,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      }
+    },
+    {
+      "id": "v02",
+      "conversation": "v02",
+      "expected_intent": "slow_internet",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "handoff"
+      ],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-v02",
+        "intent": "slow_internet",
+        "elapsed_ms": 1022.762,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1007,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 222,
+          "completion_tokens": 23
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-v02",
+        "elapsed_ms": 1323.11,
+        "first_status_ms": 30.342,
+        "first_content_ms": 1322.773,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "handoff"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "slow_internet",
+        "nlu_ms": 1288.088,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1283,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 222,
+          "completion_tokens": 26
+        }
+      }
+    },
+    {
+      "id": "t03",
+      "conversation": "t03",
+      "expected_intent": "change_tariff",
+      "expected_route": [
+        "message",
+        "handoff"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-t03",
+        "intent": "change_tariff",
+        "elapsed_ms": 648.314,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 642,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 216,
+          "completion_tokens": 22
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-t03",
+        "elapsed_ms": 3017.597,
+        "first_status_ms": 4.964,
+        "first_content_ms": 3017.368,
+        "events": [
+          "status",
+          "status",
+          "message",
+          "handoff"
+        ],
+        "route": [
+          "message",
+          "handoff"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "change_tariff",
+        "nlu_ms": 3005.993,
+        "route_match": true,
+        "model": {
+          "result": "possible_timeout",
+          "http_status": "None",
+          "duration_ms": 3001,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      }
+    },
+    {
+      "id": "t04",
+      "conversation": "t04",
+      "expected_intent": "change_tariff",
+      "expected_route": [
+        "message",
+        "handoff"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-t04",
+        "intent": "change_tariff",
+        "elapsed_ms": 908.67,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 892,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 222,
+          "completion_tokens": 22
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-t04",
+        "elapsed_ms": 1758.476,
+        "first_status_ms": 30.814,
+        "first_content_ms": 1758.26,
+        "events": [
+          "status",
+          "status",
+          "message",
+          "handoff"
+        ],
+        "route": [
+          "message",
+          "handoff"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "change_tariff",
+        "nlu_ms": 1721.862,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1715,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 222,
+          "completion_tokens": 21
+        }
+      }
+    },
+    {
+      "id": "x01",
+      "conversation": "x01",
+      "expected_intent": "deactivate_service",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "service"
+      ],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-x01",
+        "intent": "deactivate_service",
+        "elapsed_ms": 1133.162,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1128,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 211,
+          "completion_tokens": 92
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-x01",
+        "elapsed_ms": 1839.334,
+        "first_status_ms": 20.812,
+        "first_content_ms": 1838.704,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "service"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "deactivate_service",
+        "nlu_ms": 1817.848,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1813,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 211,
+          "completion_tokens": 142
+        }
+      }
+    },
+    {
+      "id": "x02",
+      "conversation": "x02",
+      "expected_intent": "deactivate_service",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "service"
+      ],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-x02",
+        "intent": "deactivate_service",
+        "elapsed_ms": 1081.42,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1076,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 126
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-x02",
+        "elapsed_ms": 863.823,
+        "first_status_ms": 5.043,
+        "first_content_ms": 863.652,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "service"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "deactivate_service",
+        "nlu_ms": 857.504,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 853,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 57
+        }
+      }
+    },
+    {
+      "id": "a01",
+      "conversation": "a01",
+      "expected_intent": "activate_service",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "service"
+      ],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-a01",
+        "intent": "activate_service",
+        "elapsed_ms": 710.361,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 704,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 37
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-a01",
+        "elapsed_ms": 754.893,
+        "first_status_ms": 5.478,
+        "first_content_ms": 754.637,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "service"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "activate_service",
+        "nlu_ms": 748.466,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 744,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 37
+        }
+      }
+    },
+    {
+      "id": "a02",
+      "conversation": "a02",
+      "expected_intent": "activate_service",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "service"
+      ],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-a02",
+        "intent": "activate_service",
+        "elapsed_ms": 1306.161,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1288,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 216,
+          "completion_tokens": 137
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-a02",
+        "elapsed_ms": 1718.725,
+        "first_status_ms": 15.293,
+        "first_content_ms": 1718.288,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "service"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "activate_service",
+        "nlu_ms": 1702.579,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1698,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 216,
+          "completion_tokens": 319
+        }
+      }
+    },
+    {
+      "id": "n01",
+      "conversation": "n01",
+      "expected_intent": "settings",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "handoff"
+      ],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-n01",
+        "intent": "settings",
+        "elapsed_ms": 2371.961,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 2366,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 27
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-n01",
+        "elapsed_ms": 1524.905,
+        "first_status_ms": 6.038,
+        "first_content_ms": 1524.681,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "handoff"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "settings",
+        "nlu_ms": 1513.817,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1509,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 23
+        }
+      }
+    },
+    {
+      "id": "n02",
+      "conversation": "n02",
+      "expected_intent": "settings",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "handoff"
+      ],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-n02",
+        "intent": "settings",
+        "elapsed_ms": 1109.353,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1093,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 214,
+          "completion_tokens": 96
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-n02",
+        "elapsed_ms": 1077.686,
+        "first_status_ms": 22.496,
+        "first_content_ms": 1077.487,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "handoff"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "settings",
+        "nlu_ms": 1050.366,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1045,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 214,
+          "completion_tokens": 64
+        }
+      }
+    },
+    {
+      "id": "q01",
+      "conversation": "q01",
+      "expected_intent": "quota",
+      "expected_route": [
+        "card"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-q01",
+        "intent": "quota",
+        "elapsed_ms": 1006.037,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 997,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 218,
+          "completion_tokens": 24
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-q01",
+        "elapsed_ms": 3025.584,
+        "first_status_ms": 17.408,
+        "first_content_ms": 3025.363,
+        "events": [
+          "status",
+          "status",
+          "card"
+        ],
+        "route": [
+          "card"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "quota",
+        "nlu_ms": 3007.007,
+        "route_match": true,
+        "model": {
+          "result": "possible_timeout",
+          "http_status": "None",
+          "duration_ms": 3002,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": null,
+          "completion_tokens": null
+        }
+      }
+    },
+    {
+      "id": "q02",
+      "conversation": "q02",
+      "expected_intent": "quota",
+      "expected_route": [
+        "card"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-q02",
+        "intent": "quota",
+        "elapsed_ms": 1035.109,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1005,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 15
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-q02",
+        "elapsed_ms": 1079.979,
+        "first_status_ms": 28.406,
+        "first_content_ms": 1079.392,
+        "events": [
+          "status",
+          "status",
+          "card"
+        ],
+        "route": [
+          "card"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "quota",
+        "nlu_ms": 1050.824,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1046,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 22
+        }
+      }
+    },
+    {
+      "id": "e01",
+      "conversation": "e01",
+      "expected_intent": "charge_date",
+      "expected_route": [
+        "card"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-e01",
+        "intent": "charge_date",
+        "elapsed_ms": 676.964,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 655,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 217,
+          "completion_tokens": 22
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-e01",
+        "elapsed_ms": 930.068,
+        "first_status_ms": 4.521,
+        "first_content_ms": 929.849,
+        "events": [
+          "status",
+          "status",
+          "card"
+        ],
+        "route": [
+          "card"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "charge_date",
+        "nlu_ms": 924.163,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 919,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 217,
+          "completion_tokens": 20
+        }
+      }
+    },
+    {
+      "id": "l01",
+      "conversation": "l01",
+      "expected_intent": "balance",
+      "expected_route": [
+        "card"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-l01",
+        "intent": "balance",
+        "elapsed_ms": 2510.092,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 2505,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 217,
+          "completion_tokens": 13
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-l01",
+        "elapsed_ms": 697.473,
+        "first_status_ms": 15.323,
+        "first_content_ms": 697.293,
+        "events": [
+          "status",
+          "status",
+          "card"
+        ],
+        "route": [
+          "card"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "balance",
+        "nlu_ms": 681.188,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 676,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 217,
+          "completion_tokens": 14
+        }
+      }
+    },
+    {
+      "id": "l02",
+      "conversation": "l02",
+      "expected_intent": "balance",
+      "expected_route": [
+        "card"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-l02",
+        "intent": "balance",
+        "elapsed_ms": 856.601,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 828,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 216,
+          "completion_tokens": 21
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-l02",
+        "elapsed_ms": 1085.443,
+        "first_status_ms": 7.323,
+        "first_content_ms": 1085.105,
+        "events": [
+          "status",
+          "status",
+          "card"
+        ],
+        "route": [
+          "card"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "balance",
+        "nlu_ms": 1077.806,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1073,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 216,
+          "completion_tokens": 21
+        }
+      }
+    },
+    {
+      "id": "m01",
+      "conversation": "m01",
+      "expected_intent": "tariff",
+      "expected_route": [
+        "card"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-m01",
+        "intent": "tariff",
+        "elapsed_ms": 881.035,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 876,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 220,
+          "completion_tokens": 106
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-m01",
+        "elapsed_ms": 950.576,
+        "first_status_ms": 21.106,
+        "first_content_ms": 950.143,
+        "events": [
+          "status",
+          "status",
+          "card"
+        ],
+        "route": [
+          "card"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "tariff",
+        "nlu_ms": 928.323,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 923,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 220,
+          "completion_tokens": 76
+        }
+      }
+    },
+    {
+      "id": "m02",
+      "conversation": "m02",
+      "expected_intent": "balance",
+      "expected_route": [
+        "card"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-m02",
+        "intent": "balance",
+        "elapsed_ms": 999.55,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 993,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 222,
+          "completion_tokens": 36
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-m02",
+        "elapsed_ms": 694.07,
+        "first_status_ms": 17.46,
+        "first_content_ms": 693.74,
+        "events": [
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "reply",
+          "reply",
+          "reply"
+        ],
+        "matched_text": false,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "unclear",
+        "nlu_ms": 675.509,
+        "route_match": false,
+        "model": {
+          "result": "ambiguous_200",
+          "http_status": "200",
+          "duration_ms": 670,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 222,
+          "completion_tokens": 27
+        }
+      }
+    },
+    {
+      "id": "m03",
+      "conversation": "m03",
+      "expected_intent": "internet_down",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "link",
+        "handoff"
+      ],
+      "cause": 1,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-m03",
+        "intent": "internet_down",
+        "elapsed_ms": 1101.72,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1096,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 218,
+          "completion_tokens": 65
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-m03",
+        "elapsed_ms": 1048.056,
+        "first_status_ms": 20.529,
+        "first_content_ms": 1047.612,
+        "events": [
+          "status",
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "link",
+          "handoff"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "internet_down",
+        "nlu_ms": 1026.76,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1022,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 218,
+          "completion_tokens": 64
+        }
+      }
+    },
+    {
+      "id": "o01",
+      "conversation": "o01",
+      "expected_intent": "off_topic",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-o01",
+        "intent": "off_topic",
+        "elapsed_ms": 1336.577,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1330,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 216,
+          "completion_tokens": 18
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-o01",
+        "elapsed_ms": 915.022,
+        "first_status_ms": 30.328,
+        "first_content_ms": 914.695,
+        "events": [
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "off_topic",
+        "nlu_ms": 883.458,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 879,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 216,
+          "completion_tokens": 18
+        }
+      }
+    },
+    {
+      "id": "o02",
+      "conversation": "o02",
+      "expected_intent": "off_topic",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-o02",
+        "intent": "off_topic",
+        "elapsed_ms": 829.483,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 823,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 18
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-o02",
+        "elapsed_ms": 657.625,
+        "first_status_ms": 20.56,
+        "first_content_ms": 657.399,
+        "events": [
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "off_topic",
+        "nlu_ms": 636.362,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 631,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 18
+        }
+      }
+    },
+    {
+      "id": "u01",
+      "conversation": "u01",
+      "expected_intent": "unclear",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "reply",
+        "reply",
+        "reply"
+      ],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-u01",
+        "intent": "unclear",
+        "elapsed_ms": 1121.248,
+        "model": {
+          "result": "ambiguous_200",
+          "http_status": "200",
+          "duration_ms": 1115,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 212,
+          "completion_tokens": 31
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-u01",
+        "elapsed_ms": 1560.494,
+        "first_status_ms": 18.454,
+        "first_content_ms": 1560.25,
+        "events": [
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "reply",
+          "reply",
+          "reply"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "unclear",
+        "nlu_ms": 1537.921,
+        "route_match": true,
+        "model": {
+          "result": "ambiguous_200",
+          "http_status": "200",
+          "duration_ms": 1532,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 212,
+          "completion_tokens": 71
+        }
+      }
+    },
+    {
+      "id": "u02",
+      "conversation": "u02",
+      "expected_intent": "unclear",
+      "expected_route": [
+        "message"
+      ],
+      "expected_buttons": [
+        "reply",
+        "reply",
+        "reply"
+      ],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-u02",
+        "intent": "unclear",
+        "elapsed_ms": 1371.91,
+        "model": {
+          "result": "ambiguous_200",
+          "http_status": "200",
+          "duration_ms": 1351,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 43
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-u02",
+        "elapsed_ms": 1219.856,
+        "first_status_ms": 23.363,
+        "first_content_ms": 1219.28,
+        "events": [
+          "status",
+          "message"
+        ],
+        "route": [
+          "message"
+        ],
+        "buttons": [
+          "reply",
+          "reply",
+          "reply"
+        ],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "unclear",
+        "nlu_ms": 1195.982,
+        "route_match": true,
+        "model": {
+          "result": "ambiguous_200",
+          "http_status": "200",
+          "duration_ms": 1191,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 213,
+          "completion_tokens": 82
+        }
+      }
+    },
+    {
+      "id": "h01",
+      "conversation": "h01",
+      "expected_intent": "other_support",
+      "expected_route": [
+        "message",
+        "handoff"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-h01",
+        "intent": "other_support",
+        "elapsed_ms": 773.108,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 768,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 217,
+          "completion_tokens": 47
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-h01",
+        "elapsed_ms": 1207.656,
+        "first_status_ms": 5.387,
+        "first_content_ms": 1207.123,
+        "events": [
+          "status",
+          "status",
+          "message",
+          "handoff"
+        ],
+        "route": [
+          "message",
+          "handoff"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "other_support",
+        "nlu_ms": 1201.388,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1197,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 217,
+          "completion_tokens": 47
+        }
+      }
+    },
+    {
+      "id": "h02",
+      "conversation": "h02",
+      "expected_intent": "other_support",
+      "expected_route": [
+        "message",
+        "handoff"
+      ],
+      "expected_buttons": [],
+      "cause": null,
+      "classify": {
+        "request_id": "p0-32226ab1eaad-n-h02",
+        "intent": "other_support",
+        "elapsed_ms": 1619.992,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1602,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 215,
+          "completion_tokens": 115
+        }
+      },
+      "chat": {
+        "request_id": "p0-32226ab1eaad-c-h02",
+        "elapsed_ms": 1410.619,
+        "first_status_ms": 4.672,
+        "first_content_ms": 1410.327,
+        "events": [
+          "status",
+          "status",
+          "message",
+          "handoff"
+        ],
+        "route": [
+          "message",
+          "handoff"
+        ],
+        "buttons": [],
+        "matched_text": true,
+        "matched_rows": true,
+        "russian_text": true,
+        "intent": "other_support",
+        "nlu_ms": 1402.985,
+        "route_match": true,
+        "model": {
+          "result": "valid",
+          "http_status": "200",
+          "duration_ms": 1398,
+          "model": "qwen4-35b-a3b",
+          "prompt_tokens": 215,
+          "completion_tokens": 124
+        }
+      }
+    }
+  ],
+  "summary": {
+    "classify": {
+      "total": 49,
+      "model_calls_logged": 49,
+      "expected_model_calls": 49,
+      "missing_model_log": 0,
+      "agent_routed_without_nlu": 0,
+      "valid_under_3s_minimum": 43,
+      "valid_under_3s_ambiguous": 4,
+      "model_outcomes": {
+        "valid": 43,
+        "ambiguous_200": 4,
+        "possible_timeout": 2
+      },
+      "model_ms": {
+        "n": 49,
+        "p50": 1115,
+        "p95": 2948,
+        "max": 3001,
+        "over_budget": 2
+      },
+      "prompt_tokens_known": 10211,
+      "completion_tokens_known": 2879,
+      "estimated_rub_known_usage_min": "0.254428",
+      "estimated_rub_known_usage_max": "0.32982",
+      "token_usage_and_cost_unknown": 2,
+      "actual_cost_unavailable": 49
+    },
+    "chat": {
+      "total": 49,
+      "model_calls_logged": 48,
+      "expected_model_calls": 48,
+      "missing_model_log": 0,
+      "agent_routed_without_nlu": 1,
+      "valid_under_3s_minimum": 38,
+      "valid_under_3s_ambiguous": 4,
+      "model_outcomes": {
+        "valid": 38,
+        "ambiguous_200": 4,
+        "possible_timeout": 6
+      },
+      "model_ms": {
+        "n": 48,
+        "p50": 1194.0,
+        "p95": 3002,
+        "max": 3002,
+        "over_budget": 6
+      },
+      "prompt_tokens_known": 9100,
+      "completion_tokens_known": 2571,
+      "estimated_rub_known_usage_min": "0.22706",
+      "estimated_rub_known_usage_max": "0.294312",
+      "token_usage_and_cost_unknown": 6,
+      "actual_cost_unavailable": 48
+    },
+    "macro_f1_direct": 0.946,
+    "macro_f1_chat": 0.9037,
+    "classify_errors": [
+      "d02",
+      "d05",
+      "f01",
+      "t02"
+    ],
+    "chat_errors": [
+      "d02",
+      "d06",
+      "d07",
+      "d10",
+      "f04",
+      "v01",
+      "m02"
+    ],
+    "online_internet_causes_correct": [
+      1,
+      3,
+      4,
+      5,
+      8
+    ],
+    "combined_profiles_correct": [
+      "d09"
+    ],
+    "route_errors": [
+      "d02",
+      "d06",
+      "d07",
+      "d10",
+      "f04",
+      "v01",
+      "m02"
+    ],
+    "nlu_client_ms": {
+      "n": 49,
+      "p50": 1121.248,
+      "p95": 2964.509,
+      "max": 3022.366,
+      "over_budget": 0
+    },
+    "nlu_at_agent_ms": {
+      "n": 48,
+      "p50": 1198.685,
+      "p95": 3006.93,
+      "max": 3007.301,
+      "over_budget": 0
+    },
+    "chat_first_status_ms": {
+      "n": 49,
+      "p50": 18.439,
+      "p95": 31.311,
+      "max": 36.688
+    },
+    "chat_first_content_ms": {
+      "n": 49,
+      "p50": 1208.365,
+      "p95": 3023.744,
+      "max": 3025.593,
+      "over_budget": 0
+    },
+    "chat_complete_ms": {
+      "n": 49,
+      "p50": 1208.897,
+      "p95": 3023.965,
+      "max": 3025.82,
+      "over_budget": 0
+    }
+  }
+}

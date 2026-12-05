@@ -14,16 +14,28 @@ from contracts.chat import ChatRequest, Classification, Intent
 
 log = logging.getLogger("uvicorn.error")
 MODEL_TIMEOUT = 3
-PROMPT = (
-    "Определи намерение абонента Мотива по последнему сообщению с учётом истории. "
-    "Верни ровно одну метку из списка: " + ", ".join(Intent) + ". "
-    "off_topic — явно посторонняя тема, unclear — нужен уточняющий вопрос, "
-    "other_support — понятный вопрос по связи вне списка. "
-    "В смешанном вопросе выбирай часть про связь. Оспоренное списание или возврат — charge_dispute. "
-    "Вопрос о следующем списании абонплаты — charge_date. Перенос номера — other_support. "
-    "Блокировка или разблокировка номера — number_block. "
-    "Просьба позвать специалиста без описания проблемы — unclear."
-)
+PROMPT = """Определи намерение абонента Мотива по последней реплике на любом языке.
+История помогает понять уточнение, если реплика зависит от контекста. Если вопрос смешан
+с посторонней темой, классифицируй только часть про услуги связи. Ответ — ровно одна метка:
+internet_down — мобильные данные совсем не работают, в том числе после поездки или проверки APN;
+slow_internet — мобильные данные работают, но медленно;
+no_signal — нет сотового сигнала или возможности звонить из-за отсутствия сети;
+roaming — условия и работа связи за пределами домашнего региона, тарифы за границей;
+settings — как настроить телефон, APN или режим модема;
+tariff — текущий тариф, его название, состав и условия;
+change_tariff — как сменить тариф или просьба перейти на другой;
+quota — остаток включённых ГБ, минут или SMS;
+balance — сколько денег сейчас на счёте;
+charge_date — дата будущего списания абонплаты;
+charge_dispute — причина или детали уже совершённого списания, оспаривание, возврат денег;
+payment_missing — пополнение не зачислено или нужно проверить статус пополнения;
+number_block — заблокировать, проверить блокировку или разблокировать номер/SIM;
+activate_service — подключить услугу, подписку или дополнительный пакет;
+deactivate_service — отключить услугу или отказаться от подписки;
+other_support — понятный вопрос по связи вне списка, например перенос номера или переоформление;
+off_topic — явно посторонняя тема без вопроса по связи;
+unclear — неясно, что случилось или что проверить, включая просьбу позвать специалиста без причины.
+Не выводи пояснения, кавычки, разметку или JSON."""
 
 
 @asynccontextmanager
@@ -91,15 +103,20 @@ async def classify(body: ChatRequest, request: Request) -> Classification:
     messages = [{"role": "system", "content": PROMPT}]
     messages.extend(turn.model_dump() for turn in body.history[-8:])
     messages.append({"role": "user", "content": body.message})
+    client = request.app.state.client
+    model = request.app.state.model
+    payload = {"model": model, "messages": messages, "temperature": 0}
+    if client.base_url.host == "api.aitunnel.ru" and model == "qwen4-35b-a3b":
+        payload["reasoning"] = {"effort": "none"}
+        payload["max_tokens"] = 32
+
     start = perf_counter()
     status = None
+    outcome = "interrupted"
     usage = {}
     try:
         async with asyncio.timeout(MODEL_TIMEOUT):
-            response = await request.app.state.client.post(
-                "chat/completions",
-                json={"model": request.app.state.model, "messages": messages, "temperature": 0},
-            )
+            response = await client.post("chat/completions", json=payload)
         status = response.status_code
         response.raise_for_status()
         result = response.json()
@@ -107,15 +124,27 @@ async def classify(body: ChatRequest, request: Request) -> Classification:
             usage = result["usage"]
         content = result["choices"][0]["message"]["content"]
         intent = Intent(content.strip())
-    except (httpx.HTTPError, TimeoutError):
+        outcome = "valid"
+    except (httpx.TimeoutException, TimeoutError):
+        outcome = "timeout_fallback"
+        intent = local_intent(body.message)
+    except httpx.HTTPStatusError:
+        outcome = "http_fallback"
+        intent = local_intent(body.message)
+    except httpx.RequestError:
+        outcome = "transport_fallback"
         intent = local_intent(body.message)
     except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+        outcome = "invalid"
         intent = Intent.UNCLEAR
     finally:
         request_id = request.headers.get("X-Request-ID", "")
-        log.info("model=%s http_status=%s duration_ms=%d prompt_tokens=%s completion_tokens=%s request_id=%s",
-                 request.app.state.model, status, (perf_counter() - start) * 1000,
-                 usage.get("prompt_tokens"), usage.get("completion_tokens"),
+        prompt_tokens = usage.get("prompt_tokens")
+        completion_tokens = usage.get("completion_tokens")
+        log.info("model=%s http_status=%s result=%s duration_ms=%.3f prompt_tokens=%s completion_tokens=%s request_id=%s",
+                 model, status, outcome, (perf_counter() - start) * 1000,
+                 prompt_tokens if type(prompt_tokens) is int and prompt_tokens >= 0 else None,
+                 completion_tokens if type(completion_tokens) is int and completion_tokens >= 0 else None,
                  request_id if re.fullmatch(r"[A-Za-z0-9._-]{1,64}", request_id) else "-")
     return Classification(intent=intent)
 

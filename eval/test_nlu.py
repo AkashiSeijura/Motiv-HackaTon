@@ -37,14 +37,15 @@ class ModelContractTests(unittest.IsolatedAsyncioTestCase):
         replies = iter(["roaming", "неизвестная метка"])
 
         def provider(request):
-            self.assertEqual(str(request.url), "http://model/v1/chat/completions")
+            self.assertEqual(str(request.url), "https://api.aitunnel.ru/v1/chat/completions")
             payload = json.loads(request.content)
-            self.assertEqual(payload["model"], "test-model")
+            self.assertEqual(payload["model"], "qwen4-35b-a3b")
+            self.assertEqual(payload["reasoning"], {"effort": "none"})
             self.assertEqual(payload["messages"][-2:], history + [{"role": "user", "content": "А в Турции?"}])
             return httpx.Response(200, json={"choices": [{"message": {"content": next(replies)}}],
                                              "usage": {"prompt_tokens": 15, "completion_tokens": 2}})
 
-        config = {"LLM_BASE_URL": "http://model/v1", "LLM_MODEL": "test-model"}
+        config = {"LLM_BASE_URL": "https://api.aitunnel.ru/v1", "LLM_MODEL": "qwen4-35b-a3b"}
         with patch.dict(os.environ, config):
             async with (
                 app.router.lifespan_context(app),
@@ -55,9 +56,13 @@ class ModelContractTests(unittest.IsolatedAsyncioTestCase):
                 with patch.object(app.state, "client", model):
                     with self.assertLogs("uvicorn.error", level="INFO") as logs:
                         valid = await nlu.post("/v1/classify", json=query, headers={"X-Request-ID": "eval-42"})
-                    self.assertTrue(any("prompt_tokens=15 completion_tokens=2 request_id=eval-42" in record
+                    self.assertTrue(any("result=valid" in record
+                                        and "prompt_tokens=15 completion_tokens=2 request_id=eval-42" in record
                                         for record in logs.output))
-                    invalid = await nlu.post("/v1/classify", json=query)
+                    with self.assertLogs("uvicorn.error", level="INFO") as logs:
+                        invalid = await nlu.post("/v1/classify", json=query)
+                    self.assertTrue(any("result=invalid" in record for record in logs.output))
+                    self.assertNotIn("неизвестная метка", str(logs.output))
                 self.assertEqual(valid.json(), {"intent": "roaming"})
                 self.assertEqual(invalid.json(), {"intent": "unclear"})
 
@@ -73,6 +78,8 @@ class ModelContractTests(unittest.IsolatedAsyncioTestCase):
                 httpx.AsyncClient(base_url="http://nlu", transport=httpx.ASGITransport(app)) as nlu,
             ):
                 with patch.object(app.state, "client", model):
-                    result = await nlu.post("/v1/classify", json={"message": "Не работает интернет"})
+                    with self.assertLogs("uvicorn.error", level="INFO") as logs:
+                        result = await nlu.post("/v1/classify", json={"message": "Не работает интернет"})
+                    self.assertTrue(any("result=timeout_fallback" in record for record in logs.output))
         self.assertEqual(result.status_code, 200)
         self.assertEqual(result.json(), {"intent": "internet_down"})
