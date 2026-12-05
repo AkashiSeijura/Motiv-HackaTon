@@ -32,7 +32,7 @@ Compose соберёт образы, поднимет локальный сте�
 
 ## Запуск со стендом организаторов
 
-Скопируйте `.env.example` в `.env`, укажите выданные `CLIENT_ID`, `CLIENT_SECRET` и адрес `STAND_URL`. Для модели задайте `LLM_BASE_URL`, `LLM_MODEL` и ключ при необходимости. При переходе с локального режима остановите его командой `docker compose -f docker-compose.yml -f compose.local.yml down`.
+Скопируйте `.env.example` в `.env`, укажите выданные `CLIENT_ID`, `CLIENT_SECRET` и адрес `STAND_URL`. Для модели задайте `LLM_BASE_URL`, `LLM_MODEL` и ключ при необходимости. `ANSWER_LLM=on` включает переформулировку ответов правил моделью через `POST /v1/answer` в NLU. Ответ, который не прошёл проверку `services/agent/answer_check.py`, заменяется текстом правил. При переходе с локального режима остановите его командой `docker compose -f docker-compose.yml -f compose.local.yml down`.
 
 ```sh
 docker compose up --build
