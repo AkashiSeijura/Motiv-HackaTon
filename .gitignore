@@ -1,2 +1,25 @@
+# Локальные переменные и секреты
 .env
-.idea
+.env.*
+!.env.example
+!/app/.env.development
+
+# Настройки IDE и системные файлы
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+~$*.docx
+
+# Python
+.venv/
+__pycache__/
+*.py[co]
+.pytest_cache/
+.ruff_cache/
+
+# WebView и журналы
+node_modules/
+/app/build/
+*.log

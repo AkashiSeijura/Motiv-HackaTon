@@ -1,0 +1,26 @@
+{
+  "9000000001": {
+    "owner": {"msisdn": "9000000001"},
+    "regional_restriction": true,
+    "billing": {
+      "balance": [{"sum": "120.10"}, {"sum": "13.44"}],
+      "tariff": {"tariffPlan": {"name": "Учебный", "nextChargeDate": "15.12.2026"}},
+      "resourcePack": [{"unit_name": "Гб", "volume": 4, "nominal": 10}],
+      "services": {"service": [{"id": 1244, "fullName": "Мобильный интернет"}]}
+    },
+    "roaming": {"tariff": {"constructor": {"abon": "300"}}},
+    "available_services": []
+  },
+  "9000000002": {
+    "owner": {"msisdn": "9000000002"},
+    "regional_restriction": false,
+    "billing": {
+      "balance": [{"sum": "42.50"}],
+      "tariff": {"tariffPlan": {"name": "Учебный", "nextChargeDate": "20.12.2026"}},
+      "resourcePack": [{"unit_name": "Гб", "volume": 2, "nominal": 5}],
+      "services": {"service": [{"id": 1244}, {"id": 2207, "fullName": "Период охлаждения SIM"}]}
+    },
+    "roaming": {"tariff": {"constructor": {"abon": "250"}}},
+    "available_services": []
+  }
+}

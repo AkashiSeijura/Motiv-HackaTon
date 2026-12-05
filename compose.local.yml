@@ -1,0 +1,45 @@
+# Дополнение к docker-compose.yml для разработки без доступа организаторов.
+services:
+  app:
+    build:
+      args:
+        REACT_APP_STAND_URL: http://localhost:${DEV_STAND_PORT:-18080}
+        REACT_APP_AGENT_URL: /chat
+
+  agent:
+    environment:
+      STAND_URL: http://stand-mock:8080
+      CLIENT_ID: demo
+      CLIENT_SECRET: demo
+    depends_on:
+      stand-mock:
+        condition: service_healthy
+    volumes:
+      - ./services/agent:/srv/services/agent:ro
+      - ./contracts:/srv/contracts:ro
+      - ./eval:/srv/eval:ro
+    command: ["uvicorn", "services.agent.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  nlu:
+    environment:
+      LLM_BASE_URL: ${DEV_LLM_BASE_URL:-}
+      LLM_API_KEY: ${DEV_LLM_API_KEY:-}
+      LLM_MODEL: ${DEV_LLM_MODEL:-}
+    ports: ["127.0.0.1:8001:8000"]
+    volumes:
+      - ./services/nlu:/srv/services/nlu:ro
+      - ./contracts:/srv/contracts:ro
+      - ./eval:/srv/eval:ro
+    command: ["uvicorn", "services.nlu.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  stand-mock:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      target: stand-mock
+    ports: ["127.0.0.1:${DEV_STAND_PORT:-18080}:8080"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

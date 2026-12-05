@@ -1,0 +1,42 @@
+"""HTTP-контракты WebView → агент и агент → NLU."""
+from enum import StrEnum
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class Turn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class ChatRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    message: str = Field(min_length=1)
+    history: list[Turn] = Field(default_factory=list)
+
+
+class Intent(StrEnum):
+    INTERNET_DOWN = "internet_down"
+    TARIFF = "tariff"
+    NO_SIGNAL = "no_signal"
+    CHARGE_DISPUTE = "charge_dispute"
+    PAYMENT_MISSING = "payment_missing"
+    NUMBER_BLOCK = "number_block"
+    SLOW_INTERNET = "slow_internet"
+    CHANGE_TARIFF = "change_tariff"
+    DEACTIVATE_SERVICE = "deactivate_service"
+    ROAMING = "roaming"
+    SETTINGS = "settings"
+    CHARGE_DATE = "charge_date"
+    QUOTA = "quota"
+    ACTIVATE_SERVICE = "activate_service"
+    BALANCE = "balance"
+    OFF_TOPIC = "off_topic"
+    UNCLEAR = "unclear"
+    OTHER_SUPPORT = "other_support"
+
+
+class Classification(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    intent: Intent

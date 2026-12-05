@@ -42,6 +42,7 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
   const [sheet, setSheet] = useState(null);         // кнопка услуги, для которой открыт диалог подтверждения
   const [copiedId, setCopiedId] = useState(null);
   const messagesRef = useRef(messages);
+  const handoffPending = useRef(false);
   messagesRef.current = messages;
   const endRef = useRef(null);
   const seeded = useRef(false);
@@ -52,12 +53,15 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
   const patch = (id, fn) => setMessages((prev) => prev.map((m) => (m.id === id ? fn(m) : m)));
 
   const doHandoff = async (ev) => {
+    if (handoffPending.current) return;
+    handoffPending.current = true;
     const question = ev.question || messagesRef.current.find((m) => m.role === 'user')?.text || '';
     try {
       const r = await handoff({ summary: ev.summary || '', question, checked: ev.checked || null, intent: ev.intent || null });
       setPersona('operator');
-      push({ role: 'assistant', system: true, text: `${r.message} Номер обращения: **${r.ticket_id}**.` });
+      push({ role: 'assistant', system: true, text: `${r.message || 'Обращение передано оператору.'} Номер обращения: **${r.ticket_id}**.` });
     } catch (e) {
+      handoffPending.current = false;
       push({ role: 'assistant', error: true, text: `Не удалось передать оператору: ${e.message}` });
     }
   };
@@ -133,7 +137,7 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
 
   const onServiceDone = (r) => {
     setSheet(null);
-    push({ role: 'assistant', system: true, text: `✅ ${r.message}` });
+    push({ role: 'assistant', text: `✅ ${r.message}` });
     onProfileChanged?.();
   };
 
@@ -143,7 +147,7 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
     setTimeout(() => setCopiedId(null), 1500);
   };
 
-  const clear = () => { setMessages([]); setPersona('assistant'); setInput(''); };
+  const clear = () => { setMessages([]); setPersona('assistant'); setInput(''); handoffPending.current = false; };
 
   return (
     <>

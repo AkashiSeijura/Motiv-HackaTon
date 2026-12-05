@@ -1,13 +1,10 @@
 // Клиент стенда Мотива: вход (по образцу S-02), профиль, база знаний, действия с услугами.
-// Адрес стенда и доступ команды задаются при сборке (см. .env.example):
-//   REACT_APP_STAND_URL, REACT_APP_CLIENT_ID, REACT_APP_CLIENT_SECRET
+// REACT_APP_STAND_URL виден браузеру. Командный доступ для OAuth подставляет API.
 // Токен абонента можно передать в адресе, как в WebView приложения: ?token=<access_token>
 
 // Пустая строка — стенд на том же адресе, что и приложение (демо-сборка на стенде: /app/).
 const RAW_URL = process.env.REACT_APP_STAND_URL;
 export const STAND_URL = (RAW_URL === undefined ? 'http://localhost:8080' : RAW_URL).replace(/\/$/, '');
-const CLIENT_ID = process.env.REACT_APP_CLIENT_ID || 'demo';
-const CLIENT_SECRET = process.env.REACT_APP_CLIENT_SECRET || 'demo';
 const KEY = 'motiv_stand_session';
 
 // Ошибка стенда: { status, code, message } — тексты можно показывать абоненту.
@@ -54,11 +51,10 @@ export const getSession = () => session;
 export const getToken = () => (session ? session.access_token : null);
 
 async function tokenRequest(params) {
-  const r = await fetch(`${STAND_URL}/oauth/token`, {
+  const r = await fetch('/oauth/token', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: 'Basic ' + btoa(`${CLIENT_ID}:${CLIENT_SECRET}`),
     },
     body: new URLSearchParams(params).toString(),
   });

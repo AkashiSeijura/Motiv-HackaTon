@@ -1,0 +1,9 @@
+**
+!services/
+!services/**
+!contracts/
+!contracts/**
+!dev/
+!dev/stand/
+!dev/stand/**
+**/__pycache__/
