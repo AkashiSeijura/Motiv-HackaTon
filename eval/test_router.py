@@ -1,13 +1,15 @@
 import json
 import unittest
 from datetime import date
+from decimal import Decimal
 from unittest.mock import patch
 
 from contracts.chat import ChatRequest, Intent
 from contracts.events import sse
 from eval.test_rules import internet_profile
+from eval.test_stand_profiles import PROFILES
 from services.agent import rules
-from services.agent.router import is_apn_follow_up, is_charge_follow_up, route_intent
+from services.agent.router import is_apn_follow_up, is_charge_follow_up, kb_query, route_intent
 
 
 class RoutingTests(unittest.IsolatedAsyncioTestCase):
@@ -64,6 +66,13 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
             explain.return_value = [{"type": "message", "text": "Списания"}]
             self.assertEqual(await route_intent(Intent.CHARGE_DISPUTE, body, profile), explain.return_value)
             explain.assert_called_once_with(profile, body.message)
+        with patch.object(rules, "payment_status") as payments:
+            payments.return_value = [{"type": "message", "text": "Платежи"}]
+            self.assertEqual(await route_intent(Intent.PAYMENT_MISSING, body, profile), payments.return_value)
+            payments.assert_called_once_with(profile)
+        with patch.object(rules, "negative_balance_topup", return_value=None) as topup:
+            await route_intent(Intent.NO_SIGNAL, body, profile)
+            topup.assert_called_once_with(profile)
 
     async def test_apn_ignores_mms_sections_and_handles_text_follow_up(self):
         body = ChatRequest(message="Интернет не работает")
@@ -92,6 +101,64 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(event["type"], "handoff")
         self.assertIn("APN", event["summary"])
         self.assertEqual(event["question"], follow_up.message)
+
+
+class PaymentAndSignalRoutingTests(unittest.IsolatedAsyncioTestCase):
+    async def test_payment_missing_shows_payment_history_from_rules(self):
+        body = ChatRequest(message="Платёж не зачислился")
+        profile = {"billing": {"payment": [{"sum": "300.00", "date": "2026-12-04", "status": "paid"}]}}
+        card, = await route_intent(Intent.PAYMENT_MISSING, body, profile)
+        self.assertEqual(card["type"], "card")
+        self.assertEqual(card["rows"], [{"label": "04.12.2026", "value": "300,00 ₽ · оплачен"}])
+        button, = card["buttons"]
+        self.assertEqual((button["kind"], button["question"], button["intent"]),
+                         ("handoff", body.message, "payment_missing"))
+
+        message, handoff = await route_intent(Intent.PAYMENT_MISSING, body, {"billing": {"payment": []}})
+        self.assertEqual((message["type"], handoff["type"]), ("message", "handoff"))
+        self.assertEqual((handoff["question"], handoff["intent"]), (body.message, "payment_missing"))
+        self.assertEqual(handoff["checked"], ["история платежей", "профиль абонента"])
+
+    async def test_no_signal_with_debt_offers_topup_reference_and_operator(self):
+        body = ChatRequest(message="Нет связи")
+        queries = []
+
+        async def search_kb(query):
+            queries.append(query)
+            return ({"title": "Нет сети", "text": "Перезагрузите телефон.", "score": 2.0},)
+
+        event, = await route_intent(Intent.NO_SIGNAL, body, PROFILES["9000000005"], search_kb=search_kb)
+        self.assertEqual(queries, [kb_query(Intent.NO_SIGNAL, body)])
+        self.assertEqual(event["type"], "message")
+        self.assertIn("минимум на 27,35 ₽", event["text"])
+        self.assertIn("Перезагрузите телефон.", event["text"])
+        topup, operator = event["buttons"]
+        self.assertEqual((topup["kind"], topup["label"], topup["amount"]),
+                         ("topup", "Пополнить на 27,35 ₽", Decimal("27.35")))
+        self.assertEqual((operator["kind"], operator["question"], operator["intent"]),
+                         ("handoff", body.message, "no_signal"))
+        self.assertIn("27,35 ₽", operator["summary"])
+        self.assertEqual(operator["checked"], ["баланс", "база знаний", "профиль абонента"])
+        self.assertEqual(json.loads(sse(event)[6:])["buttons"][0]["amount"], 27.35)
+
+    async def test_no_signal_without_debt_shows_reference_then_hands_off(self):
+        body = ChatRequest(message="Нет связи")
+
+        async def search_kb(query):
+            return ({"title": "Нет сети", "text": "Перезагрузите телефон.", "score": 1.0},)
+
+        async def nothing_found(query):
+            return ()
+
+        message, handoff = await route_intent(Intent.NO_SIGNAL, body, internet_profile(), search_kb=search_kb)
+        self.assertIn("Перезагрузите телефон.", message["text"])
+        self.assertIn("оператор", message["text"])
+        self.assertNotIn("buttons", message)
+        self.assertEqual((handoff["type"], handoff["question"], handoff["intent"]), ("handoff", body.message, "no_signal"))
+        self.assertEqual(handoff["checked"], ["база знаний", "профиль абонента"])
+
+        only, = await route_intent(Intent.NO_SIGNAL, body, internet_profile(), search_kb=nothing_found)
+        self.assertEqual((only["type"], only["checked"]), ("handoff", ["профиль абонента"]))
 
 
 class ChargeRoutingTests(unittest.IsolatedAsyncioTestCase):

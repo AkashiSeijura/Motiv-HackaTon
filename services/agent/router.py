@@ -37,7 +37,10 @@ _KB_TOPICS = {
     Intent.ROAMING: "роуминг",
     Intent.SETTINGS: "настройки телефона",
     Intent.CHANGE_TARIFF: "смена тарифа",
+    Intent.NO_SIGNAL: "нет сети",
 }
+_NO_SIGNAL = "Абонент сообщает, что нет сигнала сети."
+_NO_SIGNAL_TRANSFER = "Причину, по которой нет сети, проверит оператор. Передаю ему ваш вопрос и то, что я уже проверил."
 
 APNLoader = Callable[[], Awaitable[tuple[dict, ...]]]
 # Поиск по базе знаний стенда с токеном текущего запроса. При сбое или таймауте возвращает пустой кортеж.
@@ -252,6 +255,40 @@ async def _change_tariff(context: _Context) -> list[dict]:
     ]
 
 
+def _payments(context: _Context) -> list[dict]:
+    return rules.payment_status(context.profile)
+
+
+async def _no_signal(context: _Context) -> list[dict]:
+    """При минусовом балансе предлагает пополнение на сумму из правил, иначе после справки передаёт оператору."""
+    amount = rules.negative_balance_topup(context.profile)
+    articles = await _kb_answer(context)
+    reference = f"Вот что есть в справке Мотива:\n\n{articles}" if articles else None
+    kb_checked = ("база знаний",) if articles else ()
+    if amount is None:
+        explained = [{"type": "message", "text": f"{reference}\n\n{_NO_SIGNAL_TRANSFER}"}] if reference else []
+        # Без справки событие handoff идёт одно: объяснение перед ним добавляет main.py.
+        return [*explained, _handoff(_NO_SIGNAL, kb_checked)]
+    rubles = rules._rubles(amount)
+    text = f"Баланс отрицательный, поэтому связь может не работать. Пополните его минимум на {rubles}."
+    if reference:
+        text += f"\n\n{reference}"
+    text += "\n\nЕсли после пополнения связь не появится, позовите оператора."
+    return [{
+        "type": "message",
+        "text": text,
+        "buttons": [
+            {"kind": "topup", "label": f"Пополнить на {rubles}", "amount": amount},
+            {
+                "kind": "handoff",
+                "label": "Позвать оператора",
+                "summary": f"{_NO_SIGNAL} Баланс отрицательный, абоненту предложено пополнить его минимум на {rubles}.",
+                "checked": ["баланс", *kb_checked],
+            },
+        ],
+    }]
+
+
 async def _internet(context: _Context) -> list[dict]:
     diagnosis = rules.diagnose_internet(context.profile)
     if is_apn_follow_up(context.body):
@@ -306,10 +343,10 @@ _Route = Callable[[_Context], list[dict] | Awaitable[list[dict]]]
 _ROUTES: dict[Intent, _Route] = {
     Intent.INTERNET_DOWN: _internet,
     Intent.TARIFF: partial(_card, "tariff_card"),
-    # TODO(Захар): заменить временные передачи на правила для этих сценариев, когда они появятся.
-    Intent.NO_SIGNAL: partial(_operator, "Абонент сообщает, что нет сигнала сети."),
+    Intent.NO_SIGNAL: _no_signal,
     Intent.CHARGE_DISPUTE: _charges,
-    Intent.PAYMENT_MISSING: partial(_operator, "Абонент сообщает, что платёж не зачислился."),
+    Intent.PAYMENT_MISSING: _payments,
+    # Смену статуса номера по AGENTS.md выполняет только оператор.
     Intent.NUMBER_BLOCK: partial(_operator, "Абонент просит проверить или изменить статус номера."),
     Intent.SLOW_INTERNET: _internet,
     Intent.CHANGE_TARIFF: _change_tariff,
@@ -330,6 +367,8 @@ _PROFILE_STATUSES = {
     Intent.INTERNET_DOWN: "Проверяю интернет…",
     Intent.SLOW_INTERNET: "Проверяю интернет…",
     Intent.CHARGE_DISPUTE: "Проверяю списания…",
+    Intent.PAYMENT_MISSING: "Проверяю платежи…",
+    Intent.NO_SIGNAL: "Проверяю баланс…",
     Intent.BALANCE: "Проверяю баланс…",
     Intent.ROAMING: _KB_STATUS,
     Intent.SETTINGS: _KB_STATUS,
