@@ -116,16 +116,16 @@ async def oauth(request: Request):
                     headers={"Cache-Control": "no-store"})
 
 
-async def _classify(body: ChatRequest, nlu: httpx.AsyncClient, deadline: float, request_id: str) -> Intent:
+async def _classify(body: ChatRequest, nlu: httpx.AsyncClient, deadline: float, request_id: str) -> Classification:
     limit = min(deadline, asyncio.get_running_loop().time() + NLU_TIMEOUT)
     try:
         async with asyncio.timeout_at(limit):
             # NLU пишет этот идентификатор в строку с токенами: так стоимость сопоставляется с запросом агента.
             result = await nlu.post("/v1/classify", json=body.model_dump(), headers={"X-Request-ID": request_id})
             result.raise_for_status()
-            return Classification.model_validate(result.json()).intent
+            return Classification.model_validate(result.json())
     except (httpx.HTTPError, TimeoutError, ValueError):
-        return Intent.UNCLEAR
+        return Classification(intent=Intent.UNCLEAR)
 
 
 @dataclass
@@ -178,6 +178,25 @@ async def _rewrite(event: dict, intent: Intent, body: ChatRequest, profile: dict
     return {**event, "text": text}
 
 
+_SECONDARY_TOPICS = {
+    Intent.INTERNET_DOWN: "Не работает интернет",
+    Intent.TARIFF: "Расскажите о моём тарифе",
+    Intent.NO_SIGNAL: "Нет сигнала сети",
+    Intent.CHARGE_DISPUTE: "Покажите мои списания",
+    Intent.PAYMENT_MISSING: "Платёж не зачислен",
+    Intent.NUMBER_BLOCK: "Номер заблокирован",
+    Intent.SLOW_INTERNET: "Медленный интернет",
+    Intent.CHANGE_TARIFF: "Как сменить тариф",
+    Intent.DEACTIVATE_SERVICE: "Отключить услугу",
+    Intent.ROAMING: "Расскажите о роуминге",
+    Intent.SETTINGS: "Настройки APN",
+    Intent.CHARGE_DATE: "Когда следующее списание",
+    Intent.QUOTA: "Остаток пакета",
+    Intent.ACTIVATE_SERVICE: "Подключить услугу",
+    Intent.BALANCE: "Проверить баланс",
+    Intent.OTHER_SUPPORT: "Другой вопрос по услугам связи",
+}
+
 async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient, nlu: httpx.AsyncClient,
                  metrics: ChatMetrics | None = None):
     if metrics is None:
@@ -223,6 +242,8 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
     # Запускаем чтение одновременно с NLU. Для уточнения и посторонней темы профиль ждать не нужно.
     profile_task = asyncio.create_task(load_profile()) if profile is None else None
     kb_task = None
+    secondary_intent = None
+    entities = None
     try:
         if confirmation is True:
             intent = Intent.BALANCE
@@ -233,7 +254,11 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
         else:
             start = perf_counter()
             try:
-                intent = await _classify(body, nlu, deadline, metrics.request_id)
+                classification = await _classify(body, nlu, deadline, metrics.request_id)
+                intent = classification.intent
+                secondary_intent = (None if body.message.strip() in _SECONDARY_TOPICS.values()
+                                    else classification.secondary_intent)
+                entities = classification.entities
             finally:
                 metrics.nlu_ms = round((perf_counter() - start) * 1000, 3)
         metrics.intent = intent.value
@@ -268,8 +293,9 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
         explained = False
         routed = await route_intent(
             intent, body, profile, owner_checked=bool(numbers or referenced) and profile is not None, load_apn=load_apn,
-            search_kb=search_prefetched,
+            search_kb=search_prefetched, entities=entities,
         )
+
         # Модель меняет только текст одного сообщения правил. Кнопки, карточки и handoff остаются как есть.
         rewrite_at = rewritable_message(routed) if ANSWER_LLM else None
         for index, event in enumerate(routed):
@@ -280,6 +306,10 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
                 event = await _rewrite(event, intent, body, profile, nlu, deadline, metrics)
             metrics.route = event["type"]
             yield event
+        if secondary_intent is not None:
+            label = _SECONDARY_TOPICS[secondary_intent]
+            yield {"type": "message", "text": "Могу также помочь со вторым вопросом.",
+                   "buttons": [{"kind": "reply", "label": label, "text": label}]}
     finally:
         # Профиль и справка, которые не понадобились (отказ, уточнение, обрыв клиента), не ждём.
         pending = [task for task in (profile_task, kb_task) if task is not None]

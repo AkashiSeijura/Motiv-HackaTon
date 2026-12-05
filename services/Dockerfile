@@ -11,6 +11,7 @@ CMD ["uvicorn", "services.agent.main:app", "--host", "0.0.0.0", "--port", "8000"
 
 FROM base AS nlu
 COPY contracts ./contracts
+COPY services/agent/answer_check.py ./services/agent/answer_check.py
 COPY services/nlu ./services/nlu
 CMD ["uvicorn", "services.nlu.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
