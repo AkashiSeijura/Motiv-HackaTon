@@ -24,7 +24,7 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await route_intent(Intent.OFF_TOPIC, body, None))[0]["type"], "message")
         self.assertEqual(
             [b["kind"] for b in (await route_intent(Intent.UNCLEAR, body, None))[0]["buttons"]],
-            ["reply", "reply", "reply"],
+            ["reply", "reply", "reply", "handoff"],
         )
 
     async def test_handoff_carries_only_verified_facts(self):

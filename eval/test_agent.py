@@ -66,7 +66,7 @@ class AgentBoundaryTests(unittest.IsolatedAsyncioTestCase):
             stream = events(ChatRequest(message="Помогите"), "Bearer local-user", stand_client, nlu_client)
             result = [event async for event in stream]
         self.assertEqual([event["type"] for event in result], ["status", "message"])
-        self.assertEqual([button["kind"] for button in result[-1]["buttons"]], ["reply", "reply", "reply"])
+        self.assertEqual([button["kind"] for button in result[-1]["buttons"]], ["reply", "reply", "reply", "handoff"])
         self.assertTrue(stand_cancelled.is_set())
 
     async def test_foreign_number_is_refused_before_nlu(self):
