@@ -1,8 +1,9 @@
 import asyncio
 import logging
 import os
+import re
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from time import perf_counter
 from urllib.parse import parse_qs
 from uuid import uuid4
@@ -29,6 +30,8 @@ from services.agent.stand import get_profile, search_kb
 bearer = HTTPBearer(auto_error=False)
 NLU_TIMEOUT = 3.5
 CHAT_BUDGET = 5
+# Входящий X-Request-ID попадает в журнал, поэтому принимается только такой.
+REQUEST_ID = re.compile(r"[A-Za-z0-9._-]{1,64}")
 log = logging.getLogger("uvicorn.error")
 # Абонент не должен получать передачу оператору без объяснения: причина идёт отдельным сообщением перед handoff.
 _HANDOFF_REASONS = {
@@ -59,7 +62,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Мотив · API чата", lifespan=lifespan)
 origins = os.getenv("WEB_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["POST"], allow_headers=["Authorization", "Content-Type"])
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["POST"],
+                   allow_headers=["Authorization", "Content-Type", "X-Request-ID"], expose_headers=["X-Request-ID"])
 
 
 def subscriber(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> str:
@@ -90,11 +94,12 @@ async def oauth(request: Request):
                     headers={"Cache-Control": "no-store"})
 
 
-async def _classify(body: ChatRequest, nlu: httpx.AsyncClient, deadline: float) -> Intent:
+async def _classify(body: ChatRequest, nlu: httpx.AsyncClient, deadline: float, request_id: str) -> Intent:
     limit = min(deadline, asyncio.get_running_loop().time() + NLU_TIMEOUT)
     try:
         async with asyncio.timeout_at(limit):
-            result = await nlu.post("/v1/classify", json=body.model_dump())
+            # NLU пишет этот идентификатор в строку с токенами: так стоимость сопоставляется с запросом агента.
+            result = await nlu.post("/v1/classify", json=body.model_dump(), headers={"X-Request-ID": request_id})
             result.raise_for_status()
             return Classification.model_validate(result.json()).intent
     except (httpx.HTTPError, TimeoutError, ValueError):
@@ -107,6 +112,7 @@ class ChatMetrics:
     nlu_ms: float | None = None
     intent: str | None = None
     route: str = "interrupted"
+    request_id: str = field(default_factory=lambda: uuid4().hex)
 
 
 async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient, nlu: httpx.AsyncClient,
@@ -162,7 +168,7 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
         else:
             start = perf_counter()
             try:
-                intent = await _classify(body, nlu, deadline)
+                intent = await _classify(body, nlu, deadline, metrics.request_id)
             finally:
                 metrics.nlu_ms = round((perf_counter() - start) * 1000, 3)
         metrics.intent = intent.value
@@ -206,10 +212,12 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
 @app.post("/chat", response_class=StreamingResponse, responses={200: {"content": {"text/event-stream": {}}}})
 async def chat(body: ChatRequest, request: Request, authorization: str = Depends(subscriber)):
     start = perf_counter()
-    request_id = uuid4().hex
+    # Один идентификатор связывает строку журнала агента, запрос к NLU и ответ WebView.
+    incoming = request.headers.get("X-Request-ID", "")
+    request_id = incoming if REQUEST_ID.fullmatch(incoming) else uuid4().hex
 
     async def stream():
-        metrics = ChatMetrics()
+        metrics = ChatMetrics(request_id=request_id)
         first_status_ms = None
         answer_ms = None
         try:
@@ -237,7 +245,8 @@ async def chat(body: ChatRequest, request: Request, authorization: str = Depends
                      metrics.route, request_id)
 
     return StreamingResponse(stream(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no",
+                                      "X-Request-ID": request_id})
 
 
 @app.post("/chat/proactive")
