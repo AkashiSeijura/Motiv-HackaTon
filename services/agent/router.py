@@ -31,6 +31,12 @@ _MONEY_REVIEW = re.compile(
 
 _KB_FRAGMENT_CHARS = 600
 _KB_STATUS = "Ищу ответ в справке…"
+# Намерения, которые отвечают по базе знаний, и тема запроса к ней.
+_KB_TOPICS = {
+    Intent.ROAMING: "роуминг",
+    Intent.SETTINGS: "настройки телефона",
+    Intent.CHANGE_TARIFF: "смена тарифа",
+}
 
 APNLoader = Callable[[], Awaitable[tuple[dict, ...]]]
 # Поиск по базе знаний стенда с токеном текущего запроса. При сбое или таймауте возвращает пустой кортеж.
@@ -194,11 +200,18 @@ def _fragment(article: dict) -> str:
     return f"**{head}**\n{text}" if head else text
 
 
-async def _kb_answer(context: _Context, topic: str) -> str | None:
+def kb_query(intent: Intent, body: ChatRequest) -> str | None:
+    """Запрос к справке для намерения. От профиля он не зависит, поэтому main.py запускает поиск сразу после NLU."""
+    topic = _KB_TOPICS.get(intent)
+    return f"{topic} {body.message}" if topic else None
+
+
+async def _kb_answer(context: _Context) -> str | None:
     """1–2 лучших фрагмента справки текстом. None, если поиска нет или он ничего не нашёл."""
-    if context.search_kb is None:
+    query = kb_query(context.intent, context.body)
+    if context.search_kb is None or query is None:
         return None
-    found = await context.search_kb(f"{topic} {context.body.message}")
+    found = await context.search_kb(query)
     fragments = sorted(
         (article for article in found if isinstance(article.get("text"), str) and article["text"].strip()),
         key=_score, reverse=True,
@@ -210,9 +223,9 @@ async def _kb_answer(context: _Context, topic: str) -> str | None:
     return "\n\n".join(_fragment(article) for article in best)
 
 
-async def _reference(topic: str, subject: str, context: _Context) -> list[dict]:
+async def _reference(subject: str, context: _Context) -> list[dict]:
     """Ответ из справки и кнопка оператора: абонент сам решает, нужна ли передача."""
-    articles = await _kb_answer(context, topic)
+    articles = await _kb_answer(context)
     if articles:
         text = f"Вот что есть в справке Мотива:\n\n{articles}\n\nЕсли это не ответ на ваш вопрос, позовите оператора."
         summary, checked = f"{subject} Ответа из справки абоненту не хватило.", ["база знаний"]
@@ -228,7 +241,7 @@ async def _reference(topic: str, subject: str, context: _Context) -> list[dict]:
 
 async def _change_tariff(context: _Context) -> list[dict]:
     # На стенде нет метода смены тарифа: после справки вопрос сразу уходит оператору.
-    articles = await _kb_answer(context, "смена тарифа")
+    articles = await _kb_answer(context)
     text = "Сменить тариф в чате нельзя, это делает оператор. Передаю ему ваш вопрос и то, что я уже проверил."
     if articles:
         text = f"Вот что есть в справке Мотива о смене тарифа:\n\n{articles}\n\n{text}"
@@ -290,8 +303,8 @@ _ROUTES: dict[Intent, _Route] = {
     Intent.SLOW_INTERNET: _internet,
     Intent.CHANGE_TARIFF: _change_tariff,
     Intent.DEACTIVATE_SERVICE: partial(_service, "deactivate"),
-    Intent.ROAMING: partial(_reference, "роуминг", "Вопрос абонента о роуминге."),
-    Intent.SETTINGS: partial(_reference, "настройки телефона", "Абонент просит помочь с настройками телефона или модема."),
+    Intent.ROAMING: partial(_reference, "Вопрос абонента о роуминге."),
+    Intent.SETTINGS: partial(_reference, "Абонент просит помочь с настройками телефона или модема."),
     Intent.CHARGE_DATE: partial(_card, "charge_date_card"),
     Intent.QUOTA: partial(_card, "quota_card"),
     Intent.ACTIVATE_SERVICE: partial(_service, "activate"),

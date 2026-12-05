@@ -20,6 +20,7 @@ from services.agent.router import (
     PROFILELESS_INTENTS,
     is_apn_follow_up,
     is_charge_follow_up,
+    kb_query,
     profile_status,
     route_intent,
 )
@@ -158,6 +159,7 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
 
     # Запускаем чтение одновременно с NLU. Для уточнения и посторонней темы профиль ждать не нужно.
     profile_task = asyncio.create_task(load_profile()) if profile is None else None
+    kb_task = None
     try:
         if confirmation is True:
             intent = Intent.BALANCE
@@ -172,6 +174,13 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
             finally:
                 metrics.nlu_ms = round((perf_counter() - start) * 1000, 3)
         metrics.intent = intent.value
+
+        # Запрос к справке не зависит от профиля: поиск идёт параллельно с ожиданием профиля, а не после него.
+        query = kb_query(intent, body)
+        kb_task = asyncio.create_task(search(query)) if query else None
+
+        async def search_prefetched(text: str) -> tuple[dict, ...]:
+            return await kb_task if kb_task is not None and text == query else await search(text)
 
         if intent not in PROFILELESS_INTENTS:
             yield {"type": "status", "label": profile_status(intent)}
@@ -196,7 +205,7 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
         explained = False
         for event in await route_intent(
             intent, body, profile, owner_checked=bool(numbers or referenced) and profile is not None, load_apn=load_apn,
-            search_kb=search,
+            search_kb=search_prefetched,
         ):
             if event["type"] == "handoff" and not explained:
                 yield handoff_explanation(intent)
@@ -204,9 +213,11 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
             metrics.route = event["type"]
             yield event
     finally:
-        if profile_task is not None:
-            profile_task.cancel()
-            await asyncio.gather(profile_task, return_exceptions=True)
+        # Профиль и справка, которые не понадобились (отказ, уточнение, обрыв клиента), не ждём.
+        pending = [task for task in (profile_task, kb_task) if task is not None]
+        for task in pending:
+            task.cancel()
+        await asyncio.gather(*pending, return_exceptions=True)
 
 
 @app.post("/chat", response_class=StreamingResponse, responses={200: {"content": {"text/event-stream": {}}}})
