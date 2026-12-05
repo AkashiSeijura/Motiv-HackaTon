@@ -1,7 +1,6 @@
 """Маршрутизирует намерения чата и переводит результаты правил в события."""
 
 import re
-from decimal import Decimal
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
@@ -11,14 +10,15 @@ from inspect import isawaitable
 from contracts.chat import ChatRequest, Intent
 from services.agent import rules
 from services.agent.answer_check import number_tokens
-from services.agent.charge_context import is_charge_clarification, select_charges
+from services.agent.charge_context import is_charge_clarification, is_service_reference, select_charges
 
 
 _QUESTION_LIMIT = 2000
 _SUMMARY_LIMIT = 4000
 _BILLING_TZ = timezone(timedelta(hours=5))
 _PICK_CHARGE = "Уточните дату, сумму или название услуги, чтобы я мог выделить одно списание."
-_NO_CHARGE = "По указанным данным не нашёл списания в доступной детализации. Проверьте дату или сумму."
+_NO_CHARGE_PREFIX = "По указанным данным не нашёл списания в доступной детализации."
+_NO_CHARGE = f"{_NO_CHARGE_PREFIX} Уточните название услуги, дату или сумму."
 _APN_FAILED = re.compile(
     r"(?:(?:проверил[аи]?|настроил[аи]?)\s+apn\s*[,—-]?\s*)?"
     r"(?:(?:это\s+)?не\s+помогло|(?:интернет\s+)?вс[её]\s+равно\s+не\s+работает)",
@@ -72,11 +72,21 @@ def is_apn_follow_up(body: ChatRequest) -> bool:
     return _is_apn_prompt(body.history[-1].content) and _APN_FAILED.fullmatch(message) is not None
 
 
+def _own_charge_prompt(content: str) -> bool:
+    return content == _PICK_CHARGE or content.startswith(_NO_CHARGE_PREFIX)
+
+
+def _charge_prompt(content: str) -> bool:
+    return _own_charge_prompt(content) or bool(
+        re.search(r"\bуточните\b.*\b(?:операци\w*|списани\w*)\b", content, re.I)
+    )
+
+
 def is_charge_follow_up(body: ChatRequest) -> bool:
     return (
         len(body.history) >= 2
         and body.history[-1].role == "assistant"
-        and body.history[-1].content in {_PICK_CHARGE, _NO_CHARGE}
+        and _own_charge_prompt(body.history[-1].content)
         and is_charge_clarification(body.message)
     )
 
@@ -303,40 +313,44 @@ async def _internet(context: _Context) -> list[dict]:
     return [diagnosis.event]
 
 
-def _same_charge(profile: dict) -> bool:
-    """Все найденные платные операции относятся к одной услуге: их можно показать одной строкой без уточнения."""
-    operations = profile.get("detalization", {}).get("operations", [])
-    keys = set()
-    for operation in operations:
-        if not isinstance(operation, dict):
-            continue
-        price = operation.get("price")
-        if not isinstance(price, int | float | Decimal) or isinstance(price, bool) or price <= 0:
-            continue
-        code = operation.get("service_id")
-        keys.add(("service", code) if type(code) is int else ("name", operation.get("name") or operation.get("type")))
-    return len(keys) == 1
+def _charge_history(body: ChatRequest) -> tuple[str, ...]:
+    turns = []
+    awaiting = is_service_reference(body.message)
+    for turn in reversed(body.history):
+        if turn.role == "assistant":
+            if not _charge_prompt(turn.content) and (turns or not awaiting):
+                break
+            awaiting = True
+        elif awaiting:
+            turns.append(turn.content)
+            awaiting = False
+        else:
+            break
+    return tuple(turns)
 
 
 def _charges(context: _Context) -> list[dict]:
     message = context.body.message
     if _MONEY_REVIEW.search(message):
         return [_handoff("Абонент просит оспорить списание или вернуть деньги.")]
-    previous_message = ""
-    if is_charge_follow_up(context.body):
-        previous_message = next(
-            (turn.content for turn in reversed(context.body.history[:-1]) if turn.role == "user"), "",
-        )
-    selected = select_charges(context.profile, message, context.today, previous_message=previous_message)
-    if selected.ambiguous_filters or (
-        selected.has_filter and selected.positive_operations > 1 and not _same_charge(selected.profile)
-    ):
+    history = context.body.history
+    assistant_context = history[-1].content if history and history[-1].role == "assistant" else ""
+    awaiting_clarification = _charge_prompt(assistant_context)
+    previous_messages = _charge_history(context.body)
+    selected = select_charges(
+        context.profile, message, context.today,
+        previous_messages=previous_messages if awaiting_clarification else (),
+        name_context=(assistant_context, *previous_messages) if not awaiting_clarification else (),
+        awaiting_clarification=awaiting_clarification,
+    )
+    if selected.ambiguous_filters:
         return [{"type": "message", "text": _PICK_CHARGE}]
     if selected.has_filter and selected.positive_operations == 0:
         return [{"type": "message", "text": _NO_CHARGE}]
     result = rules.explain_charges(selected.profile, message)
-    # Общий вопрос о списаниях получает сводку по услугам с кнопками отключения платных подписок,
-    # без требования уточнить одно списание.
+    if selected.dates and isinstance(result, dict) and result["type"] == "card":
+        dates = ", ".join(day.strftime("%d.%m.%Y") for day in selected.dates)
+        result = {**result, "title": f"{result['title']} за {dates}"}
     return result if isinstance(result, list) else [result]
 
 

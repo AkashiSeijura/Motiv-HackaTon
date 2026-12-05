@@ -1,0 +1,49 @@
+{"id":"d01","profile":1,"message":"Не работает мобильный интернет","intent":"internet_down","route":["message"],"buttons":["link","handoff"],"text":"регионе действуют ограничения","cause":1}
+{"id":"d02","profile":2,"message":"Мобильные данные перестали работать после поездки","intent":"internet_down","route":["message"],"buttons":["handoff"],"text":"период охлаждения","cause":2}
+{"id":"d03","profile":3,"message":"Интернет пропал, приложения ничего не загружают","intent":"internet_down","route":["message"],"buttons":["topup"],"text":"193,01 ₽","cause":3}
+{"id":"d04","profile":4,"message":"Включаю мобильные данные, а браузер вообще не открывает сайты","intent":"internet_down","route":["message"],"buttons":["service","service"],"text":"Пакет интернета исчерпан","cause":4}
+{"id":"d05","profile":5,"message":"Телефон ловит сеть, но через мобильный интернет ничего не открывается","intent":"internet_down","route":["message"],"buttons":["topup"],"text":"27,35 ₽","cause":5}
+{"id":"d06","profile":6,"message":"Mobile data has stopped working on my phone","intent":"internet_down","route":["message"],"buttons":["service"],"text":"Мобильный интернет» не подключена","cause":6}
+{"id":"d07","profile":7,"message":"Интернет на телефоне не работает, открываются только Госуслуги","intent":"internet_down","route":["message"],"buttons":["service"],"text":"Активен «Доступный интернет»","cause":7}
+{"id":"d08","profile":8,"message":"Нет интернета на телефоне совсем","intent":"internet_down","route":["message"],"buttons":["handoff"],"text":"inet.ycc.ru","cause":8,"conversation":"apn"}
+{"id":"d09","profile":9,"message":"Мобильный интернет не работает ни в одном приложении","intent":"internet_down","route":["message"],"buttons":["topup"],"text":"12,70 ₽","cause":5}
+{"id":"d10","profile":10,"message":"Ничего не открывается через мобильную сеть, даже мессенджеры","intent":"internet_down","route":["message"],"buttons":["handoff"],"text":"период охлаждения","cause":2}
+{"id":"f01","profile":8,"message":"Проверил APN, не помогло","history":[{"role":"user","content":"Нет интернета на телефоне совсем"},{"role":"assistant","content":"По профилю мобильный интернет доступен. Проверьте в настройках телефона точку доступа (APN). Если это не поможет, позовите оператора."}],"intent":"internet_down","route":["message","handoff"],"buttons":[],"text":"проверка точки доступа","conversation":"apn"}
+{"id":"f02","profile":1,"message":"Работает ли моя SIM в Армении?","intent":"roaming","route":["message"],"buttons":["handoff"],"text":"В справке","conversation":"trip"}
+{"id":"f03","profile":1,"message":"А в Турции?","history":[{"role":"user","content":"Работает ли моя SIM в Армении?"},{"role":"assistant","content":"Нужна информация об использовании SIM за границей?"}],"intent":"roaming","route":["message"],"buttons":["handoff"],"text":"В справке","conversation":"trip"}
+{"id":"f04","profile":11,"message":"За «Афишу»","history":[{"role":"user","content":"Расскажите, за что ушли деньги"},{"role":"assistant","content":"Уточните интересующую операцию"}],"intent":"charge_dispute","route":["card"],"buttons":["service","handoff"],"text":"7,00 ₽","row_labels":["Афиша","Итого"]}
+{"id":"f05","profile":1,"message":"А какая именно дата?","history":[{"role":"user","content":"Я о следующей абонентской плате"},{"role":"assistant","content":"Вы хотите узнать день следующего списания?"}],"intent":"charge_date","route":["card"],"buttons":[],"text":"15.12.2026"}
+{"id":"t01","profile":1,"message":"Как называется мой текущий тариф?","intent":"tariff","route":["card"],"buttons":[],"text":"Учебный"}
+{"id":"t02","profile":1,"message":"What's included in my current mobile plan?","intent":"tariff","route":["card"],"buttons":[],"text":"Учебный"}
+{"id":"s01","profile":1,"message":"Не ловит сотовую сеть, даже позвонить не могу","intent":"no_signal","route":["message","handoff"],"buttons":[],"text":"нет сигнала"}
+{"id":"s02","profile":5,"message":"На экране «Нет сети» и совсем нет делений","intent":"no_signal","route":["message"],"buttons":["topup","handoff"],"text":"27,35 ₽"}
+{"id":"c01","profile":11,"message":"Почему с моего счёта сняли деньги?","intent":"charge_dispute","route":["card"],"buttons":["service","service","handoff"],"text":"12,00 ₽"}
+{"id":"c02","profile":11,"message":"Верните деньги за ошибочное списание","intent":"charge_dispute","route":["message","handoff"],"buttons":[],"text":"вернуть деньги"}
+{"id":"p01","profile":1,"message":"Я пополнил счёт, но деньги так и не появились","intent":"payment_missing","route":["message","handoff"],"buttons":[],"text":"платёж"}
+{"id":"p02","profile":1,"message":"My top-up has not arrived","intent":"payment_missing","route":["message","handoff"],"buttons":[],"text":"платёж"}
+{"id":"b01","profile":1,"message":"Разблокируйте мой номер после потери телефона","intent":"number_block","route":["message","handoff"],"buttons":[],"text":"статус номера"}
+{"id":"b02","profile":1,"message":"Потерял трубку, хочу поставить блокировку на SIM","intent":"number_block","route":["message","handoff"],"buttons":[],"text":"статус номера"}
+{"id":"v01","profile":4,"message":"Интернет есть, но скорость очень низкая","intent":"slow_internet","route":["message"],"buttons":["service","service"],"text":"Пакет интернета исчерпан"}
+{"id":"v02","profile":8,"message":"Мобильный интернет еле ползёт, но страницы всё же открываются","intent":"slow_internet","route":["message"],"buttons":["handoff"],"text":"точку доступа"}
+{"id":"t03","profile":1,"message":"Хочу сменить тариф на более дешёвый","intent":"change_tariff","route":["message","handoff"],"buttons":[],"text":"Сменить тариф"}
+{"id":"t04","profile":1,"message":"Хочу перейти на другой тариф, подешевле, как подать заявку?","intent":"change_tariff","route":["message","handoff"],"buttons":[],"text":"Сменить тариф"}
+{"id":"x01","profile":7,"message":"Отключите Доступный интернет","intent":"deactivate_service","route":["message"],"buttons":["service"],"text":"Для изменения понадобится код из SMS"}
+{"id":"x02","profile":11,"message":"Хочу отказаться от подписки Новости","intent":"deactivate_service","route":["message"],"buttons":["service"],"text":"Для изменения понадобится код из SMS"}
+{"id":"a01","profile":6,"message":"Подключите Мобильный интернет","intent":"activate_service","route":["message"],"buttons":["service"],"text":"Для изменения понадобится код из SMS"}
+{"id":"a02","profile":4,"message":"Добавьте мне Пакет 3 ГБ","intent":"activate_service","route":["message"],"buttons":["service"],"text":"Для изменения понадобится код из SMS"}
+{"id":"n01","profile":1,"message":"Подскажите настройки APN на Android","intent":"settings","route":["message"],"buttons":["handoff"],"text":"inet.ycc.ru"}
+{"id":"n02","profile":1,"message":"Как включить режим модема на смартфоне?","intent":"settings","route":["message"],"buttons":["handoff"],"text":"В справке"}
+{"id":"q01","profile":1,"message":"Сколько у меня осталось минут и гигабайтов?","intent":"quota","route":["card"],"buttons":[],"text":"4 из 10 ГБ"}
+{"id":"q02","profile":1,"message":"How many GB do I have left?","intent":"quota","route":["card"],"buttons":[],"text":"4 из 10 ГБ"}
+{"id":"e01","profile":1,"message":"Когда в следующий раз спишут абонплату?","intent":"charge_date","route":["card"],"buttons":[],"text":"15.12.2026"}
+{"id":"l01","profile":1,"message":"Сколько сейчас денег у меня на счёте?","intent":"balance","route":["card"],"buttons":[],"text":"133,54 ₽"}
+{"id":"l02","profile":1,"message":"Quel est le solde de mon compte mobile ?","intent":"balance","route":["card"],"buttons":[],"text":"133,54 ₽"}
+{"id":"m01","profile":1,"message":"Посоветуй кино на вечер и скажи, какой у меня тариф","intent":"tariff","route":["card"],"buttons":[],"text":"Учебный"}
+{"id":"m02","profile":1,"message":"What is the weather today? Also, how much money is on my mobile account?","intent":"balance","route":["card"],"buttons":[],"text":"133,54 ₽"}
+{"id":"m03","profile":1,"message":"Какая завтра погода и почему пропал мобильный интернет?","intent":"internet_down","route":["message"],"buttons":["link","handoff"],"text":"регионе действуют ограничения","cause":1}
+{"id":"o01","profile":1,"message":"Как испечь яблочный пирог?","intent":"off_topic","route":["message"],"buttons":[],"text":"Я помогаю с услугами Мотива"}
+{"id":"o02","profile":1,"message":"Can you recommend a film about Mars?","intent":"off_topic","route":["message"],"buttons":[],"text":"Я помогаю с услугами Мотива"}
+{"id":"u01","profile":1,"message":"Нужна помощь, сможете?","intent":"unclear","route":["message"],"buttons":["reply","reply","reply"],"text":"Что хотите проверить"}
+{"id":"u02","profile":1,"message":"Соедините меня с оператором","intent":"unclear","route":["message"],"buttons":["reply","reply","reply"],"text":"Что хотите проверить"}
+{"id":"h01","profile":1,"message":"Хочу перенести номер другого оператора в Мотив","intent":"other_support","route":["message","handoff"],"buttons":[],"text":"нужна помощь оператора"}
+{"id":"h02","profile":1,"message":"Хочу переоформить договор на другого человека","intent":"other_support","route":["message","handoff"],"buttons":[],"text":"нужна помощь оператора"}

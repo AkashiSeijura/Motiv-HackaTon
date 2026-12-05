@@ -131,5 +131,43 @@
     "roaming": {"tariff":{"constructor":{"abon":"300"}}},
     "available_services": [{"id":3301,"name":"Новости","price_rub":5,"period":"сутки","conditions":"Учебная услуга","is_active":true,"can_activate":false,"can_deactivate":true},{"id":3302,"name":"Афиша","price_rub":7,"period":"сутки","conditions":"Учебная услуга","is_active":true,"can_activate":false,"can_deactivate":true}],
     "detalization": {"categories":[{"name":"Подписки","price":"12.00"}],"operations":[{"type":"fee","description":"Новости","service_id":3301,"price":"5.00"},{"type":"fee","description":"Афиша","service_id":3302,"price":"7.00"}]}
+  },
+  "9000000012": {
+    "owner": {"msisdn":"9000000012"},
+    "available_services": [
+      {"id":3412,"name":"Лунная азбука","is_active":true,"can_deactivate":true},
+      {"id":3413,"name":"Лунная азбука Плюс","is_active":true,"can_deactivate":true}
+    ],
+    "detalization": {"operations":[
+      {"type":"fee","description":"Лунная азбука","service_id":3412,"price":"12.40","date":"2026-11-28"},
+      {"type":"fee","description":"Лунная азбука Плюс","service_id":3413,"price":"12.40","at":"2026-12-02T10:04:00+05:00"},
+      {"type":"fee","description":"Лунная азбука","service_id":3412,"price":"16.35","date":"2026-12-02"},
+      {"type":"fee","name":"Пёстрый дворик","service_id":3414,"price":"6.65","date":"2026-12-01"}
+    ]}
+  },
+  "9000000013": {
+    "owner": {"msisdn":"9000000013"},
+    "available_services": [
+      {"id":3431,"name":"Мельничная тетрадь","is_active":true,"can_deactivate":true},
+      {"id":3432,"name":"Искристый мост","is_active":true,"can_deactivate":true}
+    ],
+    "detalization": {"operations":[
+      {"type":"fee","description":"Мельничная тетрадь","price":"3.75","date":"2026-12-04"},
+      {"type":"fee","description":"Искристый мост","service_id":3432,"price":"19.10","date":"2026-11-29"}
+    ]}
+  },
+  "9000000014": {
+    "owner": {"msisdn":"9000000014"},
+    "available_services": [
+      {"id":3441,"name":"Берестяная гавань","is_active":true,"can_deactivate":true},
+      {"id":3442,"name":"Берестяная гавань Сезон","is_active":true,"can_deactivate":true},
+      {"id":3443,"name":"Звёздный меридиан","is_active":true,"can_deactivate":true},
+      {"id":3444,"name":"Звёздный меридиан Экстра","is_active":true,"can_deactivate":true}
+    ],
+    "detalization": {"operations":[
+      {"type":"fee","description":"Берестяная гавань","service_id":3441,"price":"21.05","date":"2026-12-03"},
+      {"type":"fee","description":"Берестяная гавань Сезон","service_id":3442,"price":"0.00","date":"2026-12-01"},
+      {"type":"fee","description":"Звёздный меридиан","service_id":3443,"price":"14.40","date":"2026-12-02"}
+    ]}
   }
 }
