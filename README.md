@@ -18,13 +18,17 @@ API чата доступен в [Swagger агента](http://localhost:8000/do
 - **NLU.** Для работы только над классификатором достаточно `docker compose -f docker-compose.yml -f compose.local.yml up --build nlu`. По умолчанию ответы даёт локальная заглушка. Чтобы использовать своего провайдера с учебными профилями, задайте в `.env` переменные `DEV_LLM_BASE_URL`, `DEV_LLM_MODEL` и при необходимости `DEV_LLM_API_KEY`.
 - **WebView с горячим обновлением.** Запустите из корня `docker compose -f docker-compose.yml -f compose.local.yml up --build -d agent`. Если полный стек уже работает, освободите порт 3000 командой `docker compose stop app`. В каталоге `app/` выполните `npm ci`, затем `npm start`. CRA проксирует чат и OAuth в API. Если изменили порт учебного стенда, задайте `REACT_APP_STAND_URL` перед стартом React.
 
-На запущенном полном локальном стеке из корня выполните проверки. Последняя команда проходит через nginx, использует оба учебных аккаунта и проверяет события настоящего SSE-ответа.
+## Все тесты одной командой
+
+Из корня репозитория запустите:
 
 ```sh
-docker compose exec -T agent python -m unittest eval.test_rules eval.test_agent
-docker compose exec -T nlu python -m unittest eval.test_nlu
-docker compose exec -T agent python -m eval.smoke
+docker compose -f docker-compose.yml -f compose.local.yml up --build --exit-code-from tests tests
 ```
+
+Compose соберёт образы, поднимет локальный стенд, NLU, агент и WebView. Контейнер `tests` дождётся nginx, выполнит все `eval/test_*.py`, затем `eval.smoke` через nginx. Команда останавливает запущенный стек после прогона и возвращает код тестов.
+
+Для прогона перед защитой задайте в `.env` пару `DEV_LLM_BASE_URL` и `DEV_LLM_MODEL`, а для провайдера с авторизацией также `DEV_LLM_API_KEY`. Та же команда дополнительно прогонит набор атак через настроенную модель. Без настроек модели этот тест будет помечен как пропущенный.
 
 ## Запуск со стендом организаторов
 

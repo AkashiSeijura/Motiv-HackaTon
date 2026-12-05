@@ -41,7 +41,8 @@ class ModelContractTests(unittest.IsolatedAsyncioTestCase):
             payload = json.loads(request.content)
             self.assertEqual(payload["model"], "test-model")
             self.assertEqual(payload["messages"][-2:], history + [{"role": "user", "content": "А в Турции?"}])
-            return httpx.Response(200, json={"choices": [{"message": {"content": next(replies)}}]})
+            return httpx.Response(200, json={"choices": [{"message": {"content": next(replies)}}],
+                                             "usage": {"prompt_tokens": 15, "completion_tokens": 2}})
 
         config = {"LLM_BASE_URL": "http://model/v1", "LLM_MODEL": "test-model"}
         with patch.dict(os.environ, config):
@@ -52,7 +53,10 @@ class ModelContractTests(unittest.IsolatedAsyncioTestCase):
             ):
                 query = {"message": "А в Турции?", "history": history}
                 with patch.object(app.state, "client", model):
-                    valid = await nlu.post("/v1/classify", json=query)
+                    with self.assertLogs("uvicorn.error", level="INFO") as logs:
+                        valid = await nlu.post("/v1/classify", json=query, headers={"X-Request-ID": "eval-42"})
+                    self.assertTrue(any("prompt_tokens=15 completion_tokens=2 request_id=eval-42" in record
+                                        for record in logs.output))
                     invalid = await nlu.post("/v1/classify", json=query)
                 self.assertEqual(valid.json(), {"intent": "roaming"})
                 self.assertEqual(invalid.json(), {"intent": "unclear"})
