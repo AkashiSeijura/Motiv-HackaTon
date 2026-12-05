@@ -440,6 +440,49 @@ def _charges(context: _Context) -> list[dict]:
     return result if isinstance(result, list) else [result]
 
 
+_PRICE_QUESTION = re.compile(r"\b(?:сколько\s+стоит|стоимость|цена|почем)\w*", re.IGNORECASE)
+_TOPUP_QUESTION = re.compile(r"\bпополн\w*", re.IGNORECASE)
+_PAYMENT_PROBLEM = re.compile(r"\bне\s+(?:приш\w*|поступ\w*|зачисл\w*|дош\w*|отобража\w*)|\bпропал\w*", re.IGNORECASE)
+_TOPUP_PLACE = re.compile(r"\b(?:где|как|куда|хочу|можно|чем|через)\b", re.IGNORECASE)
+
+
+def _price_answer(context: _Context) -> list[dict] | None:
+    """«Сколько стоит перезагрузка?»: цена и кнопка той единственной услуги, о которой спросили."""
+    if not _PRICE_QUESTION.search(context.body.message):
+        return None
+    events = rules.service_offer(context.profile, "activate", context.body.message)
+    buttons = [button for event in events for button in event.get("buttons", ()) if button["kind"] == "service"]
+    if len(events) != 1 or len(buttons) != 1 or " за " not in buttons[0]["label"]:
+        return None
+    price = buttons[0]["label"].rsplit(" за ", 1)[1]
+    text = f"Стоимость: {price}. Подключить можно кнопкой ниже, понадобится код из SMS."
+    return [{**events[0], "text": text}]
+
+
+def _topup_answer(context: _Context) -> list[dict] | None:
+    """«Где пополнить?»: кнопка пополнения, при минусе с минимальной суммой. Платит сам абонент."""
+    message = context.body.message
+    if not _TOPUP_QUESTION.search(message) or _PAYMENT_PROBLEM.search(message) or not _TOPUP_PLACE.search(message):
+        return None
+    amount = rules.negative_balance_topup(context.profile)
+    if amount is None:
+        return [{"type": "message", "text": "Пополнить баланс можно прямо здесь: нажмите кнопку и выберите сумму.",
+                 "buttons": [{"kind": "topup", "label": "Пополнить баланс"}]}]
+    rubles = rules._rubles(amount)
+    return [{"type": "message",
+             "text": f"Пополнить можно прямо здесь. Чтобы связь заработала, нужно минимум {rubles}.",
+             "buttons": [{"kind": "topup", "label": f"Пополнить на {rubles}", "amount": amount}]}]
+
+
+# Вопросы о цене и пополнении модель часто относит к общим темам. Для них есть точный ответ из профиля.
+_DIRECT_ANSWERS = {
+    Intent.OTHER_SUPPORT: (_topup_answer, _price_answer),
+    Intent.ACTIVATE_SERVICE: (_price_answer,),
+    Intent.TARIFF: (_price_answer,),
+    Intent.PAYMENT_MISSING: (_topup_answer,),
+    Intent.BALANCE: (_topup_answer,),
+}
+
 _Route = Callable[[_Context], list[dict] | Awaitable[list[dict]]]
 _ROUTES: dict[Intent, _Route] = {
     Intent.INTERNET_DOWN: _internet,
@@ -539,8 +582,12 @@ async def route_intent(
         intent, body, profile or {}, profile is not None, today or datetime.now(_BILLING_TZ).date(),
         owner_checked, load_apn, search_kb, entities,
     )
-    result = _ROUTES[intent](context)
-    events = await result if isawaitable(result) else result
+    events = None
+    if context.has_profile and not is_operator_request(body):
+        events = next(filter(None, (answer(context) for answer in _DIRECT_ANSWERS.get(intent, ()))), None)
+    if events is None:
+        result = _ROUTES[intent](context)
+        events = await result if isawaitable(result) else result
     return [_with_handoff_context(event, context) for event in events]
 
 

@@ -131,5 +131,36 @@ class SettingsAndReferenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Включите роуминг.", message["text"])
 
 
+class DirectAnswerTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.profile = {
+            **_services(),
+            "billing": {"balance": [{"value": "-59.99"}]},
+        }
+        self.profile["available_services"].append(
+            {"id": 1249, "name": "Досрочная перезагрузка тарифа", "is_active": False,
+             "can_activate": True, "can_deactivate": False, "price": "450.00"})
+
+    async def test_price_question_names_the_price_of_one_service(self):
+        from unittest.mock import patch
+        with patch("services.agent.rules._activation_price", return_value=__import__("decimal").Decimal("450")):
+            event, = await route_intent(Intent.OTHER_SUPPORT, ChatRequest(message="а сколько стоит перезагрузка?"),
+                                        self.profile)
+        self.assertTrue(event["text"].startswith("Стоимость: 450,00 ₽."))
+        self.assertEqual([b["service_id"] for b in event["buttons"]], [1249])
+
+    async def test_topup_question_gets_a_topup_button_not_payment_history(self):
+        from unittest.mock import patch
+        from decimal import Decimal
+        with patch("services.agent.rules.negative_balance_topup", return_value=Decimal("60.00")):
+            event, = await route_intent(Intent.PAYMENT_MISSING, ChatRequest(message="а где пополнить?"), self.profile)
+        self.assertEqual(event["buttons"], [{"kind": "topup", "label": "Пополнить на 60,00 ₽", "amount": Decimal("60.00")}])
+
+    async def test_missing_payment_is_not_a_topup_question(self):
+        events = await route_intent(Intent.PAYMENT_MISSING, ChatRequest(message="пополнил вчера, деньги не пришли"),
+                                    self.profile)
+        self.assertNotIn("topup", [b["kind"] for e in events for b in e.get("buttons", ())])
+
+
 if __name__ == "__main__":
     unittest.main()
