@@ -155,5 +155,19 @@
       {"type":"fee","description":"Мельничная тетрадь","price":"3.75","date":"2026-12-04"},
       {"type":"fee","description":"Искристый мост","service_id":3432,"price":"19.10","date":"2026-11-29"}
     ]}
+  },
+  "9000000014": {
+    "owner": {"msisdn":"9000000014"},
+    "available_services": [
+      {"id":3441,"name":"Берестяная гавань","is_active":true,"can_deactivate":true},
+      {"id":3442,"name":"Берестяная гавань Сезон","is_active":true,"can_deactivate":true},
+      {"id":3443,"name":"Звёздный меридиан","is_active":true,"can_deactivate":true},
+      {"id":3444,"name":"Звёздный меридиан Экстра","is_active":true,"can_deactivate":true}
+    ],
+    "detalization": {"operations":[
+      {"type":"fee","description":"Берестяная гавань","service_id":3441,"price":"21.05","date":"2026-12-03"},
+      {"type":"fee","description":"Берестяная гавань Сезон","service_id":3442,"price":"0.00","date":"2026-12-01"},
+      {"type":"fee","description":"Звёздный меридиан","service_id":3443,"price":"14.40","date":"2026-12-02"}
+    ]}
   }
 }
