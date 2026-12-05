@@ -20,11 +20,13 @@ def _services():
 
 class OperatorRequestTests(unittest.IsolatedAsyncioTestCase):
     def test_detects_only_short_explicit_requests(self):
-        for text in ("позови оператора", "Позовите живого человека!", "Оператор", "хочу поговорить с человеком",
-                     "соедините со специалистом", "живой человек"):
+        for text in ("позови оператора", "Позовите живого человека!", "хочу поговорить с человеком",
+                     "соедините со специалистом", "нужен оператор"):
             with self.subTest(text=text):
                 self.assertTrue(is_operator_request(ChatRequest(message=text)))
-        for text in ("Почему оператор списал деньги за подписку", "какой у меня баланс",
+        # «Специалист» одним словом по кейсу — запрос без сути: сначала уточнение.
+        for text in ("Специалист", "Оператор", "живой человек", "Почему оператор списал деньги за подписку",
+                     "какой у меня баланс",
                      "оператор связи Мотив работает в роуминге в Турции и Казахстане или нет"):
             with self.subTest(text=text):
                 self.assertFalse(is_operator_request(ChatRequest(message=text)))

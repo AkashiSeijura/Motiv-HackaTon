@@ -172,12 +172,15 @@ def _with_handoff_context(event: dict, context: _Context) -> dict:
 
 
 def is_operator_request(body: ChatRequest) -> bool:
-    """Короткая явная просьба позвать человека. Модель для неё не нужна: маршрут всегда передача оператору."""
+    """Короткая явная просьба позвать человека («позовите оператора»). Модель для неё не нужна.
+
+    Одно слово «Специалист» или «Оператор» кейс считает запросом без сути: такое сообщение идёт в уточнение,
+    где есть темы и кнопка «Позвать оператора».
+    """
     text = body.message.strip(" .!?…")
-    words = text.split()
-    if not text or len(words) > 8 or not _OPERATOR_REQUEST.search(text):
+    if not text or len(text.split()) > 8 or not _OPERATOR_REQUEST.search(text):
         return False
-    return len(words) <= 2 or _OPERATOR_VERB.search(text) is not None
+    return _OPERATOR_VERB.search(text) is not None
 
 
 def _other_support(context: _Context) -> list[dict]:
@@ -478,6 +481,8 @@ def _topup_answer(context: _Context) -> list[dict] | None:
 _DIRECT_ANSWERS = {
     Intent.OTHER_SUPPORT: (_topup_answer, _price_answer),
     Intent.ACTIVATE_SERVICE: (_price_answer,),
+    Intent.INTERNET_DOWN: (_price_answer,),
+    Intent.SLOW_INTERNET: (_price_answer,),
     Intent.TARIFF: (_price_answer,),
     Intent.PAYMENT_MISSING: (_topup_answer,),
     Intent.BALANCE: (_topup_answer,),
