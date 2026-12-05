@@ -6,7 +6,7 @@ from pathlib import Path
 from contracts.chat import ChatRequest, Intent
 from eval.p0_run import route
 from eval.test_stand_profiles import PROFILES
-from services.agent.router import route_intent
+from services.agent.router import is_charge_follow_up, route_intent
 
 
 class ChargeContextCorpusTests(unittest.IsolatedAsyncioTestCase):
@@ -26,3 +26,42 @@ class ChargeContextCorpusTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(actual["card_dates"], case["dates"])
                 self.assertEqual(actual["service_ids"], case["service_ids"])
                 self.assertTrue(actual["matched_text"])
+
+    async def test_reference_to_a_previously_named_service(self):
+        body = ChatRequest(message="Сколько списали за неё?", history=[
+            {"role": "user", "content": "Что за услуга Пёстрый дворик?"},
+            {"role": "assistant", "content": "Эта услуга фигурирует в детализации."},
+        ])
+        actual, = await route_intent(Intent.CHARGE_DISPUTE, body, PROFILES["9000000012"])
+        self.assertEqual(actual["rows"], [{"label": "Пёстрый дворик", "value": "6,65 ₽"}])
+
+    async def test_unknown_quoted_name_does_not_match_a_shorter_name(self):
+        body = ChatRequest(message="Поясните списание за «Лунную азбуку Семейную».")
+        actual, = await route_intent(Intent.CHARGE_DISPUTE, body, PROFILES["9000000012"])
+        self.assertEqual(actual["type"], "message")
+        self.assertIn("не нашёл списания", actual["text"])
+
+
+    async def test_uses_assistant_name_as_context_and_ignores_its_billing_numbers(self):
+        body = ChatRequest(message="Откуда списание за неё?", history=[
+            {"role": "user", "content": "Какая подписка есть в детализации?"},
+            {"role": "assistant", "content": "Подписка Пёстрый дворик от 01.11.2026 за 18,20 ₽."},
+        ])
+        actual, = await route_intent(Intent.CHARGE_DISPUTE, body, PROFILES["9000000012"])
+        self.assertEqual(actual["rows"], [{"label": "Пёстрый дворик", "value": "6,65 ₽"}])
+        self.assertIn("01.12.2026", actual["title"])
+
+    async def test_unknown_bare_answer_requests_clarification(self):
+        opening = ChatRequest(message="Почему списали 12,40 ₽?")
+        profile = PROFILES["9000000012"]
+        question, = await route_intent(Intent.CHARGE_DISPUTE, opening, profile)
+        history = [
+            {"role": "user", "content": "Мне нужно найти списание."},
+            {"role": "assistant", "content": question["text"]},
+        ]
+        body = ChatRequest(message="Медная станция", history=history)
+        actual, = await route_intent(Intent.CHARGE_DISPUTE, body, profile)
+        self.assertEqual(actual["type"], "message")
+        self.assertIn("Уточните", actual["text"])
+        self.assertFalse(is_charge_follow_up(ChatRequest(message="За сколько я смогу поменять тариф?",
+                                                        history=history)))

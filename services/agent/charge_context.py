@@ -20,12 +20,36 @@ _BARE_AMOUNT = re.compile(
 )
 
 
+_QUOTED = re.compile(r'[«“"]([^»”"]+)[»”"]')
+_SERVICE_REFERENCE = re.compile(
+    r"\b(?:за|по)\s+(?:не[её]|него|ним|ней|эту\s+услугу|этой\s+услуге|эту\s+подписку)\b", re.I,
+)
+_SERVICE_FILTER = re.compile(
+    r"\bза\s+(?!(?:что|чего|какие?\w*|котор\w*|это\w*|так\w*|"
+    r"последн\w*|прошл\w*|текущ\w*|предыдущ\w*|сутки|месяц|неделю|период|"
+    r"сегодня|вчера|позавчера|день|время)\b)[а-яёa-z]", re.I,
+)
+_ENDINGS = {
+    "ая": ("ую", "ой", "ою"), "яя": ("юю", "ей", "ею"),
+    "ый": ("ого", "ому", "ым", "ом"), "ой": ("ого", "ому", "ым", "ом"),
+    "ий": ("его", "ему", "им", "ем", "ого", "ому", "ым", "ом"),
+    "ое": ("ого", "ому", "ым", "ом"), "ее": ("его", "ему", "им", "ем"),
+    "ые": ("ых", "ыми", "ым"), "ие": ("их", "ими", "им"),
+    "а": ("у", "ы", "и", "е", "ой", "ою"), "я": ("ю", "и", "е", "ей", "ею"),
+    "о": ("а", "у", "ом", "е"), "е": ("я", "ю", "ем"),
+    "ь": ("и", "я", "ю", "ем", "ью"), "й": ("я", "ю", "ем", "е"),
+}
+_CONSONANT = re.compile(r"[бвгджзклмнпрстфхцчшщ]$")
+ChargeKey = tuple[str, int | str]
+
+
 @dataclass(frozen=True)
 class ChargeSelection:
     profile: dict
     has_filter: bool
     positive_operations: int
     ambiguous_filters: bool = False
+    dates: tuple[date, ...] = ()
 
 
 def _money(value: object) -> Decimal | None:
@@ -49,7 +73,7 @@ def _operation_date(value: object) -> date | None:
 
 
 def _normalized(text: str) -> str:
-    return " ".join(re.findall(r"\w+", text.casefold().replace("ё", "е")))
+    return " ".join(re.findall(r"[^\W_]+", text.casefold().replace("ё", "е")))
 
 
 def is_charge_clarification(message: str) -> bool:
@@ -60,7 +84,8 @@ def is_charge_clarification(message: str) -> bool:
         or _TEXT_DATE.fullmatch(text) is not None
         or _CURRENCY_AMOUNT.fullmatch(text) is not None
         or re.fullmatch(_AMOUNT, text) is not None
-        or re.fullmatch(r"за\s+[^?!]{1,60}", text) is not None
+        or _QUOTED.fullmatch(text) is not None
+        or re.fullmatch(r"за\s+(?!(?:что|сколько|как|когда|как\w+|где)\b)[^?!]{1,60}", text) is not None
     )
 
 
@@ -83,60 +108,138 @@ def _requested_amounts(text: str) -> set[Decimal]:
     return {_money(value) for value in amounts} - {None}
 
 
-def select_charges(profile: dict, message: str, today: date, *, previous_message: str = "") -> ChargeSelection:
+
+def is_service_reference(message: str) -> bool:
+    return _SERVICE_REFERENCE.search(message) is not None
+
+
+def _operation_names(operation: dict) -> tuple[str, ...]:
+    return tuple(name for field in ("description", "name", "title")
+                 if isinstance(name := operation.get(field), str) and name.strip())
+
+
+def _charge_key(operation: dict) -> ChargeKey:
+    code = operation.get("service_id")
+    if type(code) is int and code > 0:
+        return "service", code
+    names = _operation_names(operation)
+    return "label", names[0].strip() if names else str(operation.get("type", ""))
+
+
+def _aliases(profile: dict, operations: list[dict]) -> dict[tuple[str, ...], set[ChargeKey]]:
+    names: dict[tuple[str, ...], set[ChargeKey]] = {}
+    for operation in operations:
+        for name in _operation_names(operation):
+            if words := tuple(_normalized(name).split()):
+                names.setdefault(words, set()).add(_charge_key(operation))
+    catalog = profile.get("available_services")
+    if isinstance(catalog, list):
+        for service in catalog:
+            if not isinstance(service, dict) or type(service.get("id")) is not int:
+                continue
+            if isinstance(name := service.get("name"), str) and (words := tuple(_normalized(name).split())):
+                names.setdefault(words, set()).add(("service", service["id"]))
+    return names
+
+
+def _matches_word(name: str, word: str) -> bool:
+    if name == word:
+        return True
+    if not name.isalpha() or not word.isalpha():
+        return False
+    # Ограниченные падежные окончания. Совпадение по произвольному префиксу не считается.
+    for size in (2, 1):
+        ending = name[-size:]
+        stem = name[:-size]
+        if ending in _ENDINGS:
+            return len(stem) >= 3 and word.startswith(stem) and word[len(stem):] in _ENDINGS[ending]
+    return (
+        len(name) >= 3 and _CONSONANT.search(name) is not None
+        and word.startswith(name) and word[len(name):] in ("а", "у", "ом", "е", "ы", "и", "ов", "ам", "ами", "ах")
+    )
+
+
+def _matching_services(text: str, aliases: dict[tuple[str, ...], set[ChargeKey]]) -> set[ChargeKey]:
+    mentions = set()
+    # В кавычках всё название должно совпасть целиком. Снаружи короткое имя внутри
+    # длинного совпадения не считается отдельным упоминанием.
+    for index, part in enumerate(_QUOTED.split(text)):
+        words = tuple(_normalized(part).split())
+        candidates = []
+        for name, keys in aliases.items():
+            size = len(name)
+            starts = range(len(words) - size + 1) if index % 2 == 0 or size == len(words) else ()
+            for start in starts:
+                end = start + size
+                span = words[start:end]
+                if all(_matches_word(term, token) for term, token in zip(name, span)):
+                    candidates.append((start, end, name == span, keys))
+        for start, end, exact, keys in candidates:
+            if any(left <= start and end <= right
+                   and (left < start or end < right or (not exact and other_exact))
+                   for left, right, other_exact, _ in candidates):
+                continue
+            mentions.update(keys)
+    return mentions
+
+
+def select_charges(
+    profile: dict, message: str, today: date, *, previous_messages: tuple[str, ...] = (),
+    assistant_context: str = "", awaiting_clarification: bool = False,
+) -> ChargeSelection:
     detail = profile.get("detalization")
     operations = detail.get("operations") if isinstance(detail, dict) else None
     if not isinstance(operations, list):
         return ChargeSelection(profile, False, 0)
 
-    text = message.casefold()
-    previous = previous_message.casefold()
-    days = _requested_days(text, today) or _requested_days(previous, today)
-    amounts = _requested_amounts(text) or _requested_amounts(previous)
-    if len(days) > 1 or len(amounts) > 1:
-        return ChargeSelection(profile, True, 0, ambiguous_filters=True)
+    operations = [operation for operation in operations if isinstance(operation, dict)]
+    names = _aliases(profile, operations)
+    days, amounts, service_keys = set(), set(), None
+    for index, turn in enumerate((message, *previous_messages)):
+        text = turn.casefold()
+        days = days or _requested_days(text, today)
+        amounts = amounts or _requested_amounts(text)
+        if service_keys is None:
+            matches = _matching_services(turn, names)
+            if matches or _QUOTED.search(turn) or (_SERVICE_FILTER.search(turn) and not is_service_reference(turn)):
+                service_keys = matches
+        if index == 0:
+            if service_keys is None and is_service_reference(turn):
+                # Из ответа помощника переносим только ссылку на известное имя.
+                service_keys = _matching_services(assistant_context, names) or None
+            elif awaiting_clarification and service_keys is None and not days and not amounts:
+                return ChargeSelection(profile, True, 0, ambiguous_filters=True)
 
-    normalized_text = f" {_normalized(message)} "
-    normalized_previous = f" {_normalized(previous_message)} "
-    catalog = profile.get("available_services")
-    service_ids = set()
-    previous_service_ids = set()
-    if isinstance(catalog, list):
-        for service in catalog:
-            if not isinstance(service, dict) or type(service.get("id")) is not int:
-                continue
-            name = service.get("name")
-            if not isinstance(name, str) or not (name := _normalized(name)):
-                continue
-            if f" {name} " in normalized_text:
-                service_ids.add(service["id"])
-            if f" {name} " in normalized_previous:
-                previous_service_ids.add(service["id"])
-    service_ids = service_ids or previous_service_ids
+    if len(days) > 1 or len(amounts) > 1 or (service_keys and len(service_keys) > 1):
+        return ChargeSelection(profile, True, 0, ambiguous_filters=True)
+    if is_service_reference(message) and service_keys is None:
+        return ChargeSelection(profile, True, 0, ambiguous_filters=True)
 
     day = next(iter(days), None)
     amount = next(iter(amounts), None)
-    has_filter = day is not None or amount is not None or bool(service_ids)
+    has_filter = day is not None or amount is not None or service_keys is not None
     selected = []
-    positive = 0
+    positive_keys = []
+    selected_dates = set()
     for operation in operations:
-        if not isinstance(operation, dict):
-            continue
         price = _money(operation.get("price"))
+        when = _operation_date(operation.get("date") or operation.get("at"))
+        key = _charge_key(operation)
+        if day is not None and when != day:
+            continue
+        if amount is not None and price != amount:
+            continue
+        if service_keys is not None and key not in service_keys:
+            continue
         if has_filter:
-            when = _operation_date(operation.get("date") or operation.get("at"))
-            if day is not None and when != day:
-                continue
-            if amount is not None and price != amount:
-                continue
-            code = operation.get("service_id")
-            if service_ids and (type(code) is not int or code not in service_ids):
-                continue
             selected.append({**operation, "price": price} if price is not None else operation)
         if price is not None and price > 0:
-            positive += 1
+            positive_keys.append(key)
+            if when is not None:
+                selected_dates.add(when)
 
     if not has_filter:
-        return ChargeSelection(profile, False, positive)
+        return ChargeSelection(profile, False, len(positive_keys))
     filtered = {**profile, "detalization": {**detail, "operations": selected}}
-    return ChargeSelection(filtered, True, positive)
+    return ChargeSelection(filtered, True, len(positive_keys), len(set(positive_keys)) > 1,
+                           tuple(sorted(selected_dates)))
