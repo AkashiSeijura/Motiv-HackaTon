@@ -20,6 +20,16 @@ _BARE_AMOUNT = re.compile(
 )
 
 
+_NAME_WORD = re.compile(r"[^\W_]+")
+_NAME_HEAD = re.compile(
+    r"\b(?:(?:за|по)\s+(?:(?:услуг\w*|подписк\w*|опци\w*|пакет\w*)\s+)?|"
+    r"(?:услуг\w*|подписк\w*|опци\w*)\s+)$", re.I,
+)
+_NAME_TAIL = re.compile(
+    r"\s*(?:$|[,.;!?\n:]|\d|(?:от|за)\s+\d|и\s+(?:почему|как|когда|сколько|что)\b|"
+    r"(?:[—–]\s*)?\b(?:в|на|с|до|после|сегодня|вчера|позавчера|"
+    r"если|хотя|когда|потому|ведь|котор\w*|пожалуйста|сняли|списали|удержали|ушли)\b)", re.I,
+)
 _QUOTED = re.compile(r'[«“"]([^»”"]+)[»”"]')
 _SERVICE_REFERENCE = re.compile(
     r"\b(?:за|по)\s+(?:не[её]|него|ним|ней|эту\s+услугу|этой\s+услуге|эту\s+подписку)\b", re.I,
@@ -73,7 +83,7 @@ def _operation_date(value: object) -> date | None:
 
 
 def _normalized(text: str) -> str:
-    return " ".join(re.findall(r"[^\W_]+", text.casefold().replace("ё", "е")))
+    return " ".join(_NAME_WORD.findall(text.casefold().replace("ё", "е")))
 
 
 def is_charge_clarification(message: str) -> bool:
@@ -162,12 +172,14 @@ def _matches_word(name: str, word: str) -> bool:
     )
 
 
-def _matching_services(text: str, aliases: dict[tuple[str, ...], set[ChargeKey]]) -> set[ChargeKey]:
+def _matching_services(text: str, aliases: dict[tuple[str, ...], set[ChargeKey]]) -> set[ChargeKey] | None:
     mentions = set()
+    incomplete_name = False
     # В кавычках всё название должно совпасть целиком. Снаружи короткое имя внутри
     # длинного совпадения не считается отдельным упоминанием.
     for index, part in enumerate(_QUOTED.split(text)):
-        words = tuple(_normalized(part).split())
+        tokens = tuple(_NAME_WORD.finditer(part))
+        words = tuple(token[0].casefold().replace("ё", "е") for token in tokens)
         candidates = []
         for name, keys in aliases.items():
             size = len(name)
@@ -182,8 +194,15 @@ def _matching_services(text: str, aliases: dict[tuple[str, ...], set[ChargeKey]]
                    and (left < start or end < right or (not exact and other_exact))
                    for left, right, other_exact, _ in candidates):
                 continue
+            before = part[:tokens[start].start()]
+            after = part[tokens[end - 1].end():]
+            if index % 2 == 0 and _NAME_HEAD.search(before) and not _NAME_TAIL.match(after):
+                incomplete_name = True
+                continue
             mentions.update(keys)
-    return mentions
+    if incomplete_name:
+        return set()
+    return mentions or None
 
 
 def select_charges(
@@ -206,13 +225,14 @@ def select_charges(
         amounts = amounts or _requested_amounts(text)
         if service_keys is None:
             matches = _matching_services(turn, names)
-            if matches or _QUOTED.search(turn) or (_SERVICE_FILTER.search(turn) and not is_service_reference(turn)):
-                service_keys = matches & paid_keys
+            if matches is not None or _QUOTED.search(turn) or (_SERVICE_FILTER.search(turn) and not is_service_reference(turn)):
+                service_keys = (matches or set()) & paid_keys
         if index == 0:
             if service_keys is None and is_service_reference(turn):
                 # Из соседней темы переносим только ссылку на известное имя.
                 for source in name_context:
-                    if keys := _matching_services(source, names):
+                    keys = _matching_services(source, names)
+                    if keys is not None:
                         service_keys = keys & paid_keys
                         break
             elif awaiting_clarification and service_keys is None and not days and not amounts:
