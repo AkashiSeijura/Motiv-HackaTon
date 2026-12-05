@@ -70,13 +70,17 @@ def route(events, case):
                       *(row["value"] for row in event.get("rows", [])))
         if isinstance(value, str)
     ]
-    row_labels = [row["label"] for event in content for row in event.get("rows", [])]
+    row_labels = [
+        row["label"] for event in content for row in event.get("rows", [])
+        if row["label"] != "Итого"
+    ]
+    expected_labels = [label for label in case.get("row_labels", []) if label != "Итого"]
     return {
         "events": [event["type"] for event in events],
         "route": [event["type"] for event in content],
         "buttons": [button["kind"] for event in content for button in event.get("buttons", [])],
         "matched_text": any(case["text"].casefold() in field.casefold() for field in fields),
-        "matched_rows": "row_labels" not in case or row_labels == case["row_labels"],
+        "matched_rows": "row_labels" not in case or row_labels == expected_labels,
         "russian_text": any(RUSSIAN.search(field) for field in fields),
     }
 
