@@ -38,6 +38,18 @@ class LocalChatTests(unittest.TestCase):
                 self.assertEqual(event["type"], "card")
                 self.assertEqual(event["rows"], [{"label": "Баланс", "value": expected}])
 
+    def test_chat_shows_tariff_package_and_next_charge_cards(self):
+        cases = (
+            ("Какой у меня тариф?", ("Тариф", "Учебный"), ("Абонплата", "300,00 ₽")),
+            ("Сколько у меня осталось ГБ?", ("Интернет", "4 из 10 ГБ")),
+            ("Когда спишут абонплату?", ("Дата списания", "15.12.2026")),
+        )
+        for message, *expected in cases:
+            with self.subTest(message=message):
+                event = self.chat(self.first, message)[-1]
+                self.assertEqual(event["type"], "card")
+                self.assertEqual([(row["label"], row["value"]) for row in event["rows"]], expected)
+
     def test_foreign_number_has_no_card_or_handoff(self):
         events = self.chat(self.first, "Проверь баланс +7 (900) 000-00-02")
         self.assertEqual([e["type"] for e in events], ["status", "message"])
