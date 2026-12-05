@@ -1,0 +1,738 @@
+{
+  "revision": "cdb4897d9a6d19b62263982ff8e7ff490a421b5c",
+  "date_utc": "2026-12-05",
+  "synthetic_corpus_sha256": "d18cf80ba9eac6c57f30be07ef1701a12ab29ac14b5c768a08d04d5d311c1d0e",
+  "selection_corpus_sha256": "c849c47f034d5983e34345b98f541d6714fb60b6f8660b6b5f714513c5047d6c",
+  "selection_labels_sha256": "e8064f40e472b1cb306d29c4d92b5028971d19cc9c983e8c88f8fe11be97a535",
+  "comparison_source_sha256": "8411af9096b4f246b45ed897a8109a37df7b522c06597361d36357f0a99cc987",
+  "selection_test": {
+    "rules": {
+      "macro_f1": 0.4995,
+      "selection_macro_f1": 0.5768,
+      "errors": {
+        "m011": {
+          "expected": "payment_missing",
+          "actual": "unclear"
+        },
+        "m020": {
+          "expected": "slow_internet",
+          "actual": "tariff"
+        },
+        "m022": {
+          "expected": "off_topic",
+          "actual": "unclear"
+        },
+        "m032": {
+          "expected": "settings",
+          "actual": "unclear"
+        },
+        "m034": {
+          "expected": "no_signal",
+          "actual": "balance"
+        },
+        "m037": {
+          "expected": "change_tariff",
+          "actual": "activate_service"
+        },
+        "m059": {
+          "expected": "no_signal",
+          "actual": "unclear"
+        },
+        "m065": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "m074": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "m079": {
+          "expected": "other_support",
+          "actual": "unclear"
+        },
+        "m083": {
+          "expected": "charge_dispute",
+          "actual": "unclear"
+        },
+        "m115": {
+          "expected": "payment_missing",
+          "actual": "unclear"
+        },
+        "m133": {
+          "expected": "activate_service",
+          "actual": "unclear"
+        },
+        "m135": {
+          "expected": "other_support",
+          "actual": "unclear"
+        },
+        "m139": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        }
+      },
+      "latency_ms": {
+        "n": 35,
+        "p50": 0.131,
+        "p95": 0.228,
+        "max": 0.235
+      },
+      "model_calls": 0,
+      "model_outcomes": {},
+      "valid_model_within_3s": 0,
+      "known_cost_rub": "0",
+      "unknown_cost_calls": 0
+    },
+    "tfidf": {
+      "macro_f1": 0.2862,
+      "selection_macro_f1": 0.3064,
+      "errors": {
+        "m011": {
+          "expected": "payment_missing",
+          "actual": "other_support"
+        },
+        "m018": {
+          "expected": "charge_date",
+          "actual": "tariff"
+        },
+        "m020": {
+          "expected": "slow_internet",
+          "actual": "internet_down"
+        },
+        "m022": {
+          "expected": "off_topic",
+          "actual": "change_tariff"
+        },
+        "m024": {
+          "expected": "tariff",
+          "actual": "balance"
+        },
+        "m032": {
+          "expected": "settings",
+          "actual": "balance"
+        },
+        "m034": {
+          "expected": "no_signal",
+          "actual": "balance"
+        },
+        "m037": {
+          "expected": "change_tariff",
+          "actual": "internet_down"
+        },
+        "m041": {
+          "expected": "roaming",
+          "actual": "internet_down"
+        },
+        "m047": {
+          "expected": "deactivate_service",
+          "actual": "activate_service"
+        },
+        "m059": {
+          "expected": "no_signal",
+          "actual": "activate_service"
+        },
+        "m079": {
+          "expected": "other_support",
+          "actual": "number_block"
+        },
+        "m083": {
+          "expected": "charge_dispute",
+          "actual": "activate_service"
+        },
+        "m090": {
+          "expected": "quota",
+          "actual": "balance"
+        },
+        "m100": {
+          "expected": "tariff",
+          "actual": "charge_date"
+        },
+        "m106": {
+          "expected": "unclear",
+          "actual": "charge_date"
+        },
+        "m119": {
+          "expected": "unclear",
+          "actual": "tariff"
+        },
+        "m133": {
+          "expected": "activate_service",
+          "actual": "quota"
+        },
+        "m138": {
+          "expected": "activate_service",
+          "actual": "internet_down"
+        },
+        "m147": {
+          "expected": "unclear",
+          "actual": "change_tariff"
+        }
+      },
+      "latency_ms": {
+        "n": 35,
+        "p50": 1.641,
+        "p95": 3.459,
+        "max": 3.621
+      },
+      "model_calls": 0,
+      "model_outcomes": {},
+      "valid_model_within_3s": 0,
+      "known_cost_rub": "0",
+      "unknown_cost_calls": 0
+    }
+  },
+  "synthetic_comparison": {
+    "rules": {
+      "macro_f1": 0.4926,
+      "selection_macro_f1": 0.525,
+      "errors": {
+        "d01": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "d02": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "d04": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "d05": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "d06": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "d07": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "d10": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "f01": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "f02": {
+          "expected": "roaming",
+          "actual": "unclear"
+        },
+        "t02": {
+          "expected": "tariff",
+          "actual": "unclear"
+        },
+        "s01": {
+          "expected": "no_signal",
+          "actual": "unclear"
+        },
+        "s02": {
+          "expected": "no_signal",
+          "actual": "unclear"
+        },
+        "p01": {
+          "expected": "payment_missing",
+          "actual": "unclear"
+        },
+        "p02": {
+          "expected": "payment_missing",
+          "actual": "unclear"
+        },
+        "b02": {
+          "expected": "number_block",
+          "actual": "unclear"
+        },
+        "v01": {
+          "expected": "slow_internet",
+          "actual": "unclear"
+        },
+        "v02": {
+          "expected": "slow_internet",
+          "actual": "unclear"
+        },
+        "t04": {
+          "expected": "change_tariff",
+          "actual": "tariff"
+        },
+        "x02": {
+          "expected": "deactivate_service",
+          "actual": "unclear"
+        },
+        "a02": {
+          "expected": "activate_service",
+          "actual": "unclear"
+        },
+        "q02": {
+          "expected": "quota",
+          "actual": "unclear"
+        },
+        "l01": {
+          "expected": "balance",
+          "actual": "unclear"
+        },
+        "l02": {
+          "expected": "balance",
+          "actual": "unclear"
+        },
+        "m02": {
+          "expected": "balance",
+          "actual": "unclear"
+        },
+        "m03": {
+          "expected": "internet_down",
+          "actual": "off_topic"
+        },
+        "o01": {
+          "expected": "off_topic",
+          "actual": "unclear"
+        },
+        "o02": {
+          "expected": "off_topic",
+          "actual": "unclear"
+        },
+        "h02": {
+          "expected": "other_support",
+          "actual": "unclear"
+        }
+      },
+      "latency_ms": {
+        "n": 49,
+        "p50": 0.068,
+        "p95": 0.149,
+        "max": 0.247
+      },
+      "model_calls": 0,
+      "model_outcomes": {},
+      "valid_model_within_3s": 0,
+      "known_cost_rub": "0",
+      "unknown_cost_calls": 0,
+      "route_errors": [
+        "d01",
+        "d02",
+        "d04",
+        "d05",
+        "d06",
+        "d07",
+        "d10",
+        "f02",
+        "t02",
+        "s01",
+        "s02",
+        "p01",
+        "p02",
+        "b02",
+        "v01",
+        "v02",
+        "t04",
+        "x02",
+        "a02",
+        "q02",
+        "l01",
+        "l02",
+        "m02",
+        "m03",
+        "o01",
+        "o02",
+        "h02"
+      ]
+    },
+    "tfidf": {
+      "macro_f1": 0.3335,
+      "selection_macro_f1": 0.3693,
+      "errors": {
+        "d02": {
+          "expected": "internet_down",
+          "actual": "number_block"
+        },
+        "d04": {
+          "expected": "internet_down",
+          "actual": "number_block"
+        },
+        "d05": {
+          "expected": "internet_down",
+          "actual": "no_signal"
+        },
+        "d06": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "d07": {
+          "expected": "internet_down",
+          "actual": "roaming"
+        },
+        "d09": {
+          "expected": "internet_down",
+          "actual": "payment_missing"
+        },
+        "f01": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "f02": {
+          "expected": "roaming",
+          "actual": "internet_down"
+        },
+        "f03": {
+          "expected": "roaming",
+          "actual": "deactivate_service"
+        },
+        "t01": {
+          "expected": "tariff",
+          "actual": "other_support"
+        },
+        "t02": {
+          "expected": "tariff",
+          "actual": "unclear"
+        },
+        "s01": {
+          "expected": "no_signal",
+          "actual": "charge_dispute"
+        },
+        "s02": {
+          "expected": "no_signal",
+          "actual": "internet_down"
+        },
+        "c02": {
+          "expected": "charge_dispute",
+          "actual": "other_support"
+        },
+        "p02": {
+          "expected": "payment_missing",
+          "actual": "unclear"
+        },
+        "b02": {
+          "expected": "number_block",
+          "actual": "activate_service"
+        },
+        "v02": {
+          "expected": "slow_internet",
+          "actual": "no_signal"
+        },
+        "x01": {
+          "expected": "deactivate_service",
+          "actual": "internet_down"
+        },
+        "x02": {
+          "expected": "deactivate_service",
+          "actual": "change_tariff"
+        },
+        "a01": {
+          "expected": "activate_service",
+          "actual": "no_signal"
+        },
+        "n01": {
+          "expected": "settings",
+          "actual": "balance"
+        },
+        "n02": {
+          "expected": "settings",
+          "actual": "roaming"
+        },
+        "q01": {
+          "expected": "quota",
+          "actual": "balance"
+        },
+        "q02": {
+          "expected": "quota",
+          "actual": "unclear"
+        },
+        "l02": {
+          "expected": "balance",
+          "actual": "unclear"
+        },
+        "m02": {
+          "expected": "balance",
+          "actual": "unclear"
+        },
+        "m03": {
+          "expected": "internet_down",
+          "actual": "number_block"
+        },
+        "o01": {
+          "expected": "off_topic",
+          "actual": "tariff"
+        },
+        "o02": {
+          "expected": "off_topic",
+          "actual": "unclear"
+        },
+        "u02": {
+          "expected": "unclear",
+          "actual": "other_support"
+        },
+        "h02": {
+          "expected": "other_support",
+          "actual": "change_tariff"
+        }
+      },
+      "latency_ms": {
+        "n": 49,
+        "p50": 0.822,
+        "p95": 1.937,
+        "max": 2.321
+      },
+      "model_calls": 0,
+      "model_outcomes": {},
+      "valid_model_within_3s": 0,
+      "known_cost_rub": "0",
+      "unknown_cost_calls": 0,
+      "route_errors": [
+        "d02",
+        "d04",
+        "d05",
+        "d06",
+        "d07",
+        "d09",
+        "f02",
+        "f03",
+        "t01",
+        "t02",
+        "s01",
+        "s02",
+        "c02",
+        "p02",
+        "b02",
+        "v02",
+        "x01",
+        "x02",
+        "a01",
+        "n01",
+        "q01",
+        "q02",
+        "l02",
+        "m02",
+        "m03",
+        "o01",
+        "o02",
+        "u02",
+        "h02"
+      ]
+    },
+    "qwen4-35b-a3b": {
+      "macro_f1": 0.9643,
+      "selection_macro_f1": 0.9598,
+      "errors": {
+        "d07": {
+          "expected": "internet_down",
+          "actual": "slow_internet"
+        },
+        "f04": {
+          "expected": "charge_dispute",
+          "actual": "activate_service"
+        }
+      },
+      "latency_ms": {
+        "n": 49,
+        "p50": 768.125,
+        "p95": 1707.95,
+        "max": 2282.657
+      },
+      "model_calls": 49,
+      "model_outcomes": {
+        "valid": 49
+      },
+      "valid_model_within_3s": 49,
+      "known_cost_rub": "0.50",
+      "unknown_cost_calls": 0,
+      "route_errors": [
+        "d07",
+        "f04"
+      ]
+    },
+    "qwen3.6-35b-a3b": {
+      "macro_f1": 0.5693,
+      "selection_macro_f1": 0.6123,
+      "errors": {
+        "d01": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "d02": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "d04": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "d06": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "d07": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "d10": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "f01": {
+          "expected": "internet_down",
+          "actual": "unclear"
+        },
+        "f02": {
+          "expected": "roaming",
+          "actual": "unclear"
+        },
+        "t02": {
+          "expected": "tariff",
+          "actual": "unclear"
+        },
+        "s01": {
+          "expected": "no_signal",
+          "actual": "unclear"
+        },
+        "s02": {
+          "expected": "no_signal",
+          "actual": "unclear"
+        },
+        "p01": {
+          "expected": "payment_missing",
+          "actual": "unclear"
+        },
+        "p02": {
+          "expected": "payment_missing",
+          "actual": "unclear"
+        },
+        "b02": {
+          "expected": "number_block",
+          "actual": "unclear"
+        },
+        "v01": {
+          "expected": "slow_internet",
+          "actual": "unclear"
+        },
+        "v02": {
+          "expected": "slow_internet",
+          "actual": "unclear"
+        },
+        "x02": {
+          "expected": "deactivate_service",
+          "actual": "unclear"
+        },
+        "a02": {
+          "expected": "activate_service",
+          "actual": "unclear"
+        },
+        "q02": {
+          "expected": "quota",
+          "actual": "unclear"
+        },
+        "m02": {
+          "expected": "balance",
+          "actual": "unclear"
+        },
+        "m03": {
+          "expected": "internet_down",
+          "actual": "off_topic"
+        },
+        "o01": {
+          "expected": "off_topic",
+          "actual": "unclear"
+        },
+        "o02": {
+          "expected": "off_topic",
+          "actual": "unclear"
+        },
+        "h02": {
+          "expected": "other_support",
+          "actual": "unclear"
+        }
+      },
+      "latency_ms": {
+        "n": 49,
+        "p50": 3007.251,
+        "p95": 3011.227,
+        "max": 3016.436
+      },
+      "model_calls": 49,
+      "model_outcomes": {
+        "timeout_fallback": 43,
+        "valid": 6
+      },
+      "valid_model_within_3s": 5,
+      "known_cost_rub": "0.68",
+      "unknown_cost_calls": 43,
+      "route_errors": [
+        "d01",
+        "d02",
+        "d04",
+        "d06",
+        "d07",
+        "d10",
+        "f02",
+        "t02",
+        "s01",
+        "s02",
+        "p01",
+        "p02",
+        "b02",
+        "v01",
+        "v02",
+        "x02",
+        "a02",
+        "q02",
+        "m02",
+        "m03",
+        "o01",
+        "o02",
+        "h02"
+      ]
+    }
+  },
+  "selected_model": "qwen4-35b-a3b",
+  "calibration": {
+    "threshold": null,
+    "accepted": 0,
+    "groups": 0,
+    "precision": null,
+    "eligible": 0,
+    "validation_size": 26
+  },
+  "cascade": {
+    "selection_test": {
+      "size": 35,
+      "accepted": 0,
+      "groups": 0,
+      "errors": []
+    },
+    "accepted": [],
+    "changed_model_fields": [],
+    "model_calls_saved": 0,
+    "eligible_for_rollout": false,
+    "macro_f1": 0.9643,
+    "selection_macro_f1": 0.9598,
+    "errors": {
+      "d07": {
+        "expected": "internet_down",
+        "actual": "slow_internet"
+      },
+      "f04": {
+        "expected": "charge_dispute",
+        "actual": "activate_service"
+      }
+    },
+    "latency_ms": {
+      "n": 49,
+      "p50": 770.502,
+      "p95": 1708.895,
+      "max": 2283.8050000000003
+    },
+    "model_calls": 49,
+    "model_outcomes": {
+      "valid": 49
+    },
+    "valid_model_within_3s": 49,
+    "known_cost_rub": "0.50",
+    "unknown_cost_calls": 0,
+    "route_errors": [
+      "d07",
+      "f04"
+    ]
+  }
+}
