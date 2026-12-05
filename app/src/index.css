@@ -334,3 +334,79 @@ button { font-family: inherit; }
 
 .presets { display: flex; gap: 8px; flex-wrap: wrap; }
 .presets .btn-ghost { flex: 1; padding: 9px 6px; font-size: 14px; }
+
+/* Светлая тема МОТИВ: единые цвета для экранов, чата и диалогов. */
+:root {
+  --bg: #f7f7f7; --card: #fff; --inner: #f5f5f5; --line: #e9e9e9;
+  --text: #202020; --muted: #6f6f6f; --muted2: #777;
+  --orange: #f37021; --track: #dedede; --recv: #fff; --sent: #f37021; --red: #d83a2e;
+}
+body { background: #f2f2f2; }
+.tabbar { border-color: var(--line); background: #fff; padding-bottom: max(11px, env(safe-area-inset-bottom)); }
+.card, .row { box-shadow: 0 2px 14px rgba(34, 34, 34, .04); }
+.alert { box-shadow: 0 4px 20px rgba(243, 112, 33, .10); }
+.t-disc, .ring-val span { color: #555; }
+.row-ic { background: #fff2e9; color: var(--orange); }
+.topbar-back, .conv-back, .acct-user { color: var(--text); }
+.conv, .inputbar { background: #fff; }
+.msg.in { color: var(--text); box-shadow: 0 2px 12px rgba(34, 34, 34, .04); }
+.msg.out .t { color: #fff1e8; }
+.sources { border-color: var(--line); }
+.choice-btn:last-child, .chip, .btn-ghost { color: var(--text); }
+.inputbar input, .fld input, .fld select, .code-input, .sheet-row { color: var(--text); }
+.inputbar input:focus, .fld input:focus, .fld select:focus, .code-input:focus { border-color: var(--orange); }
+.diag-step { color: var(--text); }
+.kv-row { border-color: var(--line); }
+.kv-row b { color: var(--text); overflow-wrap: anywhere; }
+.kv-row span { min-width: 0; overflow-wrap: anywhere; }
+.kv-card { min-width: 0; width: min(100%, 300px); }
+.msg { overflow-wrap: anywhere; }
+.msg-actions-row > * { max-width: 100%; white-space: normal; text-align: left; }
+.sheet { max-height: 90%; overflow-y: auto; padding-bottom: max(22px, env(safe-area-inset-bottom)); }
+.sheet-kv { gap: 12px; overflow-wrap: anywhere; }
+.form-err { color: #bd3b25; }
+.msg code { background: rgba(0,0,0,.06); }
+@media (max-width: 380px) {
+  .usages { gap: 6px; }
+  .ring, .ring svg { width: 72px; height: 72px; }
+  .duo { gap: 8px; }
+  .duo .mini { padding: 12px; }
+  .inputbar input { min-width: 0; }
+}
+
+.acct-number-button { background: none; border: 0; padding: 0; color: var(--text); cursor: pointer; }
+.detail-card h1 { margin: 8px 0 18px; font-size: 24px; line-height: 1.2; }
+.detail-card h2 { margin: 0 0 10px; font-size: 17px; }
+.detail-card p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.detail-eyebrow { color: var(--muted); font-size: 13px; }
+.detail-row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.detail-row span { color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.detail-row strong { text-align: right; overflow-wrap: anywhere; }
+.detail-row small { display: block; margin-top: 4px; }
+.details-help { margin: 16px; }
+.support-link { color: var(--text); text-decoration: none; text-align: left; }
+.support-button { width: calc(100% - 32px); border: 0; cursor: pointer; font: inherit; }
+
+/* Тема действует на все экраны, включая окна поверх чата. */
+.screen { color: var(--text); }
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; margin: -7px 3px -7px 0;
+  border: 0; border-radius: 50%; background: var(--inner); color: var(--text);
+  font-size: 19px; line-height: 1; cursor: pointer;
+}
+.screen[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #171717; --card: #262626; --inner: #303030; --line: #3a3a3a;
+  --text: #f7f7f7; --muted: #bebebe; --muted2: #aaa;
+  --orange: #f8792c; --track: #505050; --recv: #292929; --sent: #b94d0c; --red: #ff8273;
+}
+.screen[data-theme="dark"] .tabbar,
+.screen[data-theme="dark"] .conv,
+.screen[data-theme="dark"] .inputbar { background: var(--card); }
+.screen[data-theme="dark"] .t-disc,
+.screen[data-theme="dark"] .ring-val span { color: var(--muted); }
+.screen[data-theme="dark"] .row-ic { background: #493126; }
+.screen[data-theme="dark"] .form-err { color: #ff9a86; }
+.screen[data-theme="dark"] .msg code { background: rgba(255,255,255,.1); }
+.handoff-hint { padding: 10px 14px 0; background: var(--card); color: var(--muted); font-size: 13px; line-height: 1.4; }

@@ -95,7 +95,7 @@ export default function ServiceSheet({ button, onDone, onClose }) {
             </div>
             <input className="code-input" value={code} autoFocus inputMode="numeric" maxLength={6}
               placeholder="••••••" onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-              onKeyDown={(e) => e.key === 'Enter' && code.length === 6 && confirm()} />
+              onKeyDown={(e) => e.key === 'Enter' && code.length === 6 && step === 'code' && confirm()} />
             {error && <div className="form-err">{error}</div>}
             <div className="sheet-btns">
               <button className="btn-fill" disabled={code.length !== 6 || step === 'confirming'} onClick={confirm}>

@@ -62,7 +62,7 @@ export default function TopUpSheet({ amount: initial, onDone, onClose }) {
           <>
             <div className="sheet-tt">Оплата {money(link.amount_rub)} ₽</div>
             <div className="sheet-note">
-              Откройте страницу оплаты и нажмите «Оплатить». Это делает человек, не агент. Потом вернитесь сюда.
+              Откройте страницу оплаты, завершите платёж и вернитесь в приложение.
             </div>
             <a className="btn-fill btn-block" style={{ textAlign: 'center', textDecoration: 'none' }}
               href={withToken(link.url)} target="_blank" rel="noopener noreferrer">Перейти к оплате</a>

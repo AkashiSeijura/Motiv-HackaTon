@@ -135,6 +135,13 @@ def balance_card(profile: dict) -> dict | None:
     return {"type": "card", "title": "Ваш счёт", "rows": [{"label": "Баланс", "value": _rubles(total)}]}
 
 
+def negative_balance_topup(profile: dict) -> Decimal | None:
+    balance = _balance_amount(profile)
+    if balance is None or balance >= 0:
+        return None
+    return -balance + Decimal("10")
+
+
 def _object(value: object) -> dict:
     return value if isinstance(value, dict) else {}
 
@@ -378,6 +385,71 @@ def _apn_from_articles(articles: tuple[dict, ...]) -> str | None:
     return next(iter(values)) if len(values) == 1 else None
 
 
+def payment_status(profile: dict) -> list[dict]:
+    """Показывает последние записи о платежах из профиля абонента."""
+    payments = _object(profile.get("billing")).get("payment")
+    statuses = {
+        "paid": "оплачен",
+        "success": "проведён",
+        "completed": "проведён",
+        "pending": "в обработке",
+        "failed": "не прошёл",
+        "expired": "истёк",
+    }
+
+    def payment_time(value: object) -> datetime | None:
+        if not isinstance(value, str):
+            return None
+        try:
+            return datetime.fromisoformat(value)
+        except ValueError:
+            for date_format in ("%d.%m.%Y %H:%M:%S", "%d.%m.%Y %H:%M", "%d.%m.%Y"):
+                try:
+                    return datetime.strptime(value, date_format)
+                except ValueError:
+                    continue
+        return None
+
+    rows = []
+    checked = []
+    if isinstance(payments, list):
+        checked.append("история платежей")
+        for payment in payments:
+            entry = _object(payment)
+            amount = _nonnegative_decimal(entry.get("sum", entry.get("amount_rub", entry.get("amount"))))
+            if amount is None:
+                continue
+            when = payment_time(entry.get("date") or entry.get("at") or entry.get("paymentDate"))
+            status = entry.get("status")
+            value = _rubles(amount)
+            if isinstance(status, str) and status.strip():
+                raw_status = status.strip()
+                value += f" · {statuses.get(raw_status.casefold(), raw_status)}"
+            row = {"label": when.strftime("%d.%m.%Y") if when else "Платёж", "value": value}
+            rows.append((when.replace(tzinfo=None) if when else datetime.min, row))
+
+    if not rows:
+        if isinstance(payments, list) and not payments:
+            text = "В доступной истории платежей записей нет. Передаю вопрос оператору."
+        else:
+            text = "Стенд не вернул данные, по которым можно подтвердить платёж. Передаю вопрос оператору."
+        return [
+            {"type": "message", "text": text},
+            {"type": "handoff", "summary": text, "checked": checked},
+        ]
+
+    rows.sort(key=lambda item: item[0], reverse=True)
+    return [{
+        "type": "card",
+        "title": "Последние платежи",
+        "rows": [row for _, row in rows[:5]],
+        "buttons": [_handoff_button(
+            "payment_missing", None, checked,
+            "Абонент сообщает, что не может найти нужный платёж или проверить его зачисление.",
+        )],
+    }]
+
+
 def explain_charges(profile: dict, question: str) -> dict:
     """Объясняет подтверждённые операции и предлагает отключение платных услуг."""
     operations = _object(profile.get("detalization")).get("operations")
@@ -575,3 +647,11 @@ def diagnose_internet(
     button = handoff(summary)
     button["label"] = "Не помогло — позвать оператора"
     return message(f"{text} Если это не поможет, позовите оператора.", button)
+
+
+def internet_cause(profile: dict) -> tuple[int, Decimal | None]:
+    """Возвращает причину и минимальное пополнение из действующей диагностики."""
+    diagnosis = diagnose_internet(profile)
+    if diagnosis.reason_id is None:
+        raise ValueError("Недостаточно данных профиля для диагностики интернета")
+    return diagnosis.reason_id, diagnosis.top_up_min_rub

@@ -7,11 +7,16 @@ import HomeScreen from './screens/HomeScreen';
 import SupportScreen from './screens/SupportScreen';
 import ChatScreen from './screens/ChatScreen';
 import LoginScreen from './screens/LoginScreen';
+import DetailsScreen from './screens/DetailsScreen';
 import { getSession, getProfile, getToken } from './stand';
 import { proactiveHint } from './agent';
 
 // Макет приложения Мотива: Главная (данные со стенда), Поддержка, чат с агентом.
 export default function App() {
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem('motiv-theme') === 'dark' ? 'dark' : 'light'; }
+    catch (e) { return 'light'; }
+  });
   const [authed, setAuthed] = useState(() => !!getSession());
   const [screen, setScreen] = useState('home');
   const [prev, setPrev] = useState('home');
@@ -21,6 +26,10 @@ export default function App() {
   const [hint, setHint] = useState(null);
   const [menu, setMenu] = useState(false);
   const [topUp, setTopUp] = useState(false);
+
+  useEffect(() => {
+    try { localStorage.setItem('motiv-theme', theme); } catch (e) { /* доступ к хранилищу необязателен */ }
+  }, [theme]);
 
   const loadProfile = useCallback(() => {
     setProfileError('');
@@ -65,16 +74,22 @@ export default function App() {
   return (
     <div className="stage">
       <div className="frame">
-        <div className="screen">
-          <StatusBar />
+        <div className="screen" data-theme={theme}>
+          <StatusBar theme={theme} onToggleTheme={() => setTheme((current) => current === 'light' ? 'dark' : 'light')} />
           {!authed && <LoginScreen onLogin={() => { setScreen('home'); setAuthed(true); }} />}
 
           {authed && screen === 'home' && (
             <>
-              <HomeScreen profile={profile} error={profileError} hint={hint}
+              <HomeScreen profile={profile} error={profileError} hint={hint} onRetry={loadProfile}
                 onHint={(h) => goChat(h.message || null, 'home')} onOpenMenu={() => setMenu(true)}
                 onTopUp={() => setTopUp(true)} />
               <TabBar active="home" onNavigate={setScreen} />
+            </>
+          )}
+          {authed && (screen === 'tariff' || screen === 'expenses') && (
+            <>
+              <DetailsScreen screen={screen} profile={profile} error={profileError} onRetry={loadProfile} onChat={goChat} />
+              <TabBar active={screen} onNavigate={setScreen} />
             </>
           )}
           {authed && screen === 'support' && (
