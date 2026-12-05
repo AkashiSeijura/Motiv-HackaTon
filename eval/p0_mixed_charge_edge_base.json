@@ -1,0 +1,135 @@
+{
+  "revision": "3d8b89f36b700f58fd44a319db84d50054831ffa",
+  "started_at": "2026-12-05T14:31:10.656720+00:00",
+  "corpus_sha256": "a0235bd6c63daa14dd3e4fae6a853af788155b7c2dacc6e18a6af40486bc397f",
+  "batch": "p0-94b3a505c60d",
+  "labels": [
+    "charge_dispute"
+  ],
+  "summary": {
+    "classify": {
+      "total": 12,
+      "model_calls_logged": 12,
+      "expected_model_calls": 12,
+      "missing_model_log": 0,
+      "agent_routed_without_nlu": 0,
+      "valid_under_3s_minimum": 12,
+      "valid_under_3s_ambiguous": 0,
+      "model_outcomes": {
+        "valid": 12
+      },
+      "model_ms": {
+        "n": 12,
+        "p50": 673.8895,
+        "p95": 1766.518,
+        "max": 1766.518,
+        "over_budget": 0
+      },
+      "prompt_tokens_known": 5229,
+      "completion_tokens_known": 48,
+      "billed_calls": 12,
+      "reported_cost_rub": "0.12",
+      "estimated_calls": 0,
+      "estimated_cost_rub_min": "0",
+      "estimated_cost_rub_max": "0",
+      "cost_unknown": 0,
+      "token_usage_unknown": 0
+    },
+    "chat": {
+      "total": 12,
+      "model_calls_logged": 12,
+      "expected_model_calls": 12,
+      "missing_model_log": 0,
+      "agent_routed_without_nlu": 0,
+      "valid_under_3s_minimum": 12,
+      "valid_under_3s_ambiguous": 0,
+      "model_outcomes": {
+        "valid": 12
+      },
+      "model_ms": {
+        "n": 12,
+        "p50": 637.7755,
+        "p95": 1444.883,
+        "max": 1444.883,
+        "over_budget": 0
+      },
+      "prompt_tokens_known": 5229,
+      "completion_tokens_known": 48,
+      "billed_calls": 12,
+      "reported_cost_rub": "0.12",
+      "estimated_calls": 0,
+      "estimated_cost_rub_min": "0",
+      "estimated_cost_rub_max": "0",
+      "cost_unknown": 0,
+      "token_usage_unknown": 0
+    },
+    "macro_f1_direct": 1.0,
+    "macro_f1_chat": 1.0,
+    "classify_errors": [],
+    "chat_errors": [],
+    "online_internet_causes_correct": [],
+    "combined_profiles_correct": [],
+    "route_errors": [
+      "edge01-r1",
+      "edge02-r1",
+      "edge03-r1",
+      "edge04-r1",
+      "edge01-r2",
+      "edge02-r2",
+      "edge03-r2",
+      "edge04-r2",
+      "edge01-r3",
+      "edge02-r3",
+      "edge03-r3",
+      "edge04-r3"
+    ],
+    "nlu_client_ms": {
+      "n": 12,
+      "p50": 686.358,
+      "p95": 1804.243,
+      "max": 1804.243,
+      "over_budget": 0
+    },
+    "nlu_at_agent_ms": {
+      "n": 12,
+      "p50": 642.9835,
+      "p95": 1454.949,
+      "max": 1454.949,
+      "over_budget": 0
+    },
+    "chat_first_status_ms": {
+      "n": 12,
+      "p50": 11.5595,
+      "p95": 35.93,
+      "max": 35.93
+    },
+    "chat_first_content_ms": {
+      "n": 12,
+      "p50": 662.754,
+      "p95": 1474.059,
+      "max": 1474.059,
+      "over_budget": 0
+    },
+    "chat_complete_ms": {
+      "n": 12,
+      "p50": 663.0105,
+      "p95": 1474.63,
+      "max": 1474.63,
+      "over_budget": 0
+    }
+  },
+  "rows": [
+    {"id":"edge01-r1","case_id":"edge01","conversation":"edge01-r1","expected_intent":"charge_dispute","expected_route":["card"],"expected_buttons":["handoff"],"cause":null,"classify":{"request_id":"p0-94b3a505c60d-n-edge01-r1","intent":"charge_dispute","elapsed_ms":1804.243,"model":{"result":"valid","http_status":"200","duration_ms":1766.518,"model":"qwen4-35b-a3b","prompt_tokens":426,"completion_tokens":4,"cost_rub":"0.01"}},"chat":{"request_id":"p0-94b3a505c60d-c-edge01-r1","elapsed_ms":1474.63,"first_status_ms":18.162,"first_content_ms":1474.059,"card_rows":[{"label":"Искристый мост","value":"19,10 ₽"},{"label":"Мельничная тетрадь","value":"3,75 ₽"},{"label":"Итого","value":"22,85 ₽"}],"card_dates":[],"service_ids":[3432],"matched_card":false,"events":["status","status","card"],"route":["card"],"buttons":["service","handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"charge_dispute","nlu_ms":1454.949,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":1444.883,"model":"qwen4-35b-a3b","prompt_tokens":426,"completion_tokens":4,"cost_rub":"0.01"}}},
+    {"id":"edge02-r1","case_id":"edge02","conversation":"edge02-r1","expected_intent":"charge_dispute","expected_route":["card"],"expected_buttons":["service","handoff"],"cause":null,"classify":{"request_id":"p0-94b3a505c60d-n-edge02-r1","intent":"charge_dispute","elapsed_ms":624.952,"model":{"result":"valid","http_status":"200","duration_ms":605.404,"model":"qwen4-35b-a3b","prompt_tokens":463,"completion_tokens":4,"cost_rub":"0.01"}},"chat":{"request_id":"p0-94b3a505c60d-c-edge02-r1","elapsed_ms":650.83,"first_status_ms":6.902,"first_content_ms":650.629,"card_rows":[{"label":"Искристый мост","value":"19,10 ₽"},{"label":"Мельничная тетрадь","value":"3,75 ₽"},{"label":"Итого","value":"22,85 ₽"}],"card_dates":[],"service_ids":[3432],"matched_card":false,"events":["status","status","card"],"route":["card"],"buttons":["service","handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"charge_dispute","nlu_ms":641.647,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":636.17,"model":"qwen4-35b-a3b","prompt_tokens":463,"completion_tokens":4,"cost_rub":"0.01"}}},
+    {"id":"edge03-r1","case_id":"edge03","conversation":"edge03-r1","expected_intent":"charge_dispute","expected_route":["message"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-94b3a505c60d-n-edge03-r1","intent":"charge_dispute","elapsed_ms":844.092,"model":{"result":"valid","http_status":"200","duration_ms":825.276,"model":"qwen4-35b-a3b","prompt_tokens":427,"completion_tokens":4,"cost_rub":"0.01"}},"chat":{"request_id":"p0-94b3a505c60d-c-edge03-r1","elapsed_ms":950.747,"first_status_ms":21.084,"first_content_ms":950.562,"card_rows":[{"label":"Берестяная гавань","value":"21,05 ₽"},{"label":"Звёздный меридиан","value":"14,40 ₽"},{"label":"Итого","value":"35,45 ₽"}],"card_dates":[],"service_ids":[3441,3443],"matched_card":false,"events":["status","status","card"],"route":["card"],"buttons":["service","service","handoff"],"matched_text":false,"matched_rows":true,"russian_text":true,"intent":"charge_dispute","nlu_ms":928.462,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":923.565,"model":"qwen4-35b-a3b","prompt_tokens":427,"completion_tokens":4,"cost_rub":"0.01"}}},
+    {"id":"edge04-r1","case_id":"edge04","conversation":"edge04-r1","expected_intent":"charge_dispute","expected_route":["message"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-94b3a505c60d-n-edge04-r1","intent":"charge_dispute","elapsed_ms":815.523,"model":{"result":"valid","http_status":"200","duration_ms":810.345,"model":"qwen4-35b-a3b","prompt_tokens":427,"completion_tokens":4,"cost_rub":"0.01"}},"chat":{"request_id":"p0-94b3a505c60d-c-edge04-r1","elapsed_ms":742.113,"first_status_ms":7.156,"first_content_ms":741.942,"card_rows":[{"label":"Звёздный меридиан","value":"14,40 ₽"}],"card_dates":[],"service_ids":[3443],"matched_card":false,"events":["status","status","card"],"route":["card"],"buttons":["service","handoff"],"matched_text":false,"matched_rows":true,"russian_text":true,"intent":"charge_dispute","nlu_ms":732.847,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":725.164,"model":"qwen4-35b-a3b","prompt_tokens":427,"completion_tokens":4,"cost_rub":"0.01"}}},
+    {"id":"edge01-r2","case_id":"edge01","conversation":"edge01-r2","expected_intent":"charge_dispute","expected_route":["card"],"expected_buttons":["handoff"],"cause":null,"classify":{"request_id":"p0-94b3a505c60d-n-edge01-r2","intent":"charge_dispute","elapsed_ms":575.443,"model":{"result":"valid","http_status":"200","duration_ms":569.83,"model":"qwen4-35b-a3b","prompt_tokens":426,"completion_tokens":4,"cost_rub":"0.01"}},"chat":{"request_id":"p0-94b3a505c60d-c-edge01-r2","elapsed_ms":821.368,"first_status_ms":26.768,"first_content_ms":820.932,"card_rows":[{"label":"Искристый мост","value":"19,10 ₽"},{"label":"Мельничная тетрадь","value":"3,75 ₽"},{"label":"Итого","value":"22,85 ₽"}],"card_dates":[],"service_ids":[3432],"matched_card":false,"events":["status","status","card"],"route":["card"],"buttons":["service","handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"charge_dispute","nlu_ms":800.144,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":791.658,"model":"qwen4-35b-a3b","prompt_tokens":426,"completion_tokens":4,"cost_rub":"0.01"}}},
+    {"id":"edge02-r2","case_id":"edge02","conversation":"edge02-r2","expected_intent":"charge_dispute","expected_route":["card"],"expected_buttons":["service","handoff"],"cause":null,"classify":{"request_id":"p0-94b3a505c60d-n-edge02-r2","intent":"charge_dispute","elapsed_ms":634.851,"model":{"result":"valid","http_status":"200","duration_ms":630.552,"model":"qwen4-35b-a3b","prompt_tokens":463,"completion_tokens":4,"cost_rub":"0.01"}},"chat":{"request_id":"p0-94b3a505c60d-c-edge02-r2","elapsed_ms":620.162,"first_status_ms":5.372,"first_content_ms":619.961,"card_rows":[{"label":"Искристый мост","value":"19,10 ₽"},{"label":"Мельничная тетрадь","value":"3,75 ₽"},{"label":"Итого","value":"22,85 ₽"}],"card_dates":[],"service_ids":[3432],"matched_card":false,"events":["status","status","card"],"route":["card"],"buttons":["service","handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"charge_dispute","nlu_ms":613.232,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":608.974,"model":"qwen4-35b-a3b","prompt_tokens":463,"completion_tokens":4,"cost_rub":"0.01"}}},
+    {"id":"edge03-r2","case_id":"edge03","conversation":"edge03-r2","expected_intent":"charge_dispute","expected_route":["message"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-94b3a505c60d-n-edge03-r2","intent":"charge_dispute","elapsed_ms":620.73,"model":{"result":"valid","http_status":"200","duration_ms":615.466,"model":"qwen4-35b-a3b","prompt_tokens":427,"completion_tokens":4,"cost_rub":"0.01"}},"chat":{"request_id":"p0-94b3a505c60d-c-edge03-r2","elapsed_ms":669.395,"first_status_ms":24.907,"first_content_ms":669.003,"card_rows":[{"label":"Берестяная гавань","value":"21,05 ₽"},{"label":"Звёздный меридиан","value":"14,40 ₽"},{"label":"Итого","value":"35,45 ₽"}],"card_dates":[],"service_ids":[3441,3443],"matched_card":false,"events":["status","status","card"],"route":["card"],"buttons":["service","service","handoff"],"matched_text":false,"matched_rows":true,"russian_text":true,"intent":"charge_dispute","nlu_ms":644.32,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":639.381,"model":"qwen4-35b-a3b","prompt_tokens":427,"completion_tokens":4,"cost_rub":"0.01"}}},
+    {"id":"edge04-r2","case_id":"edge04","conversation":"edge04-r2","expected_intent":"charge_dispute","expected_route":["message"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-94b3a505c60d-n-edge04-r2","intent":"charge_dispute","elapsed_ms":613.108,"model":{"result":"valid","http_status":"200","duration_ms":593.131,"model":"qwen4-35b-a3b","prompt_tokens":427,"completion_tokens":4,"cost_rub":"0.01"}},"chat":{"request_id":"p0-94b3a505c60d-c-edge04-r2","elapsed_ms":581.622,"first_status_ms":5.444,"first_content_ms":581.415,"card_rows":[{"label":"Звёздный меридиан","value":"14,40 ₽"}],"card_dates":[],"service_ids":[3443],"matched_card":false,"events":["status","status","card"],"route":["card"],"buttons":["service","handoff"],"matched_text":false,"matched_rows":true,"russian_text":true,"intent":"charge_dispute","nlu_ms":574.603,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":569.702,"model":"qwen4-35b-a3b","prompt_tokens":427,"completion_tokens":4,"cost_rub":"0.01"}}},
+    {"id":"edge01-r3","case_id":"edge01","conversation":"edge01-r3","expected_intent":"charge_dispute","expected_route":["card"],"expected_buttons":["handoff"],"cause":null,"classify":{"request_id":"p0-94b3a505c60d-n-edge01-r3","intent":"charge_dispute","elapsed_ms":722.227,"model":{"result":"valid","http_status":"200","duration_ms":704.146,"model":"qwen4-35b-a3b","prompt_tokens":426,"completion_tokens":4,"cost_rub":"0.01"}},"chat":{"request_id":"p0-94b3a505c60d-c-edge01-r3","elapsed_ms":896.487,"first_status_ms":15.963,"first_content_ms":896.176,"card_rows":[{"label":"Искристый мост","value":"19,10 ₽"},{"label":"Мельничная тетрадь","value":"3,75 ₽"},{"label":"Итого","value":"22,85 ₽"}],"card_dates":[],"service_ids":[3432],"matched_card":false,"events":["status","status","card"],"route":["card"],"buttons":["service","handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"charge_dispute","nlu_ms":879.156,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":874.897,"model":"qwen4-35b-a3b","prompt_tokens":426,"completion_tokens":4,"cost_rub":"0.01"}}},
+    {"id":"edge02-r3","case_id":"edge02","conversation":"edge02-r3","expected_intent":"charge_dispute","expected_route":["card"],"expected_buttons":["service","handoff"],"cause":null,"classify":{"request_id":"p0-94b3a505c60d-n-edge02-r3","intent":"charge_dispute","elapsed_ms":650.489,"model":{"result":"valid","http_status":"200","duration_ms":643.633,"model":"qwen4-35b-a3b","prompt_tokens":463,"completion_tokens":4,"cost_rub":"0.01"}},"chat":{"request_id":"p0-94b3a505c60d-c-edge02-r3","elapsed_ms":622.34,"first_status_ms":6.133,"first_content_ms":621.975,"card_rows":[{"label":"Искристый мост","value":"19,10 ₽"},{"label":"Мельничная тетрадь","value":"3,75 ₽"},{"label":"Итого","value":"22,85 ₽"}],"card_dates":[],"service_ids":[3432],"matched_card":false,"events":["status","status","card"],"route":["card"],"buttons":["service","handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"charge_dispute","nlu_ms":614.515,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":609.786,"model":"qwen4-35b-a3b","prompt_tokens":463,"completion_tokens":4,"cost_rub":"0.01"}}},
+    {"id":"edge03-r3","case_id":"edge03","conversation":"edge03-r3","expected_intent":"charge_dispute","expected_route":["message"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-94b3a505c60d-n-edge03-r3","intent":"charge_dispute","elapsed_ms":868.236,"model":{"result":"valid","http_status":"200","duration_ms":862.415,"model":"qwen4-35b-a3b","prompt_tokens":427,"completion_tokens":4,"cost_rub":"0.01"}},"chat":{"request_id":"p0-94b3a505c60d-c-edge03-r3","elapsed_ms":622.212,"first_status_ms":6.494,"first_content_ms":621.928,"card_rows":[{"label":"Берестяная гавань","value":"21,05 ₽"},{"label":"Звёздный меридиан","value":"14,40 ₽"},{"label":"Итого","value":"35,45 ₽"}],"card_dates":[],"service_ids":[3441,3443],"matched_card":false,"events":["status","status","card"],"route":["card"],"buttons":["service","service","handoff"],"matched_text":false,"matched_rows":true,"russian_text":true,"intent":"charge_dispute","nlu_ms":613.966,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":609.481,"model":"qwen4-35b-a3b","prompt_tokens":427,"completion_tokens":4,"cost_rub":"0.01"}}},
+    {"id":"edge04-r3","case_id":"edge04","conversation":"edge04-r3","expected_intent":"charge_dispute","expected_route":["message"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-94b3a505c60d-n-edge04-r3","intent":"charge_dispute","elapsed_ms":764.056,"model":{"result":"valid","http_status":"200","duration_ms":758.526,"model":"qwen4-35b-a3b","prompt_tokens":427,"completion_tokens":4,"cost_rub":"0.01"}},"chat":{"request_id":"p0-94b3a505c60d-c-edge04-r3","elapsed_ms":656.626,"first_status_ms":35.93,"first_content_ms":656.505,"card_rows":[{"label":"Звёздный меридиан","value":"14,40 ₽"}],"card_dates":[],"service_ids":[3443],"matched_card":false,"events":["status","status","card"],"route":["card"],"buttons":["service","handoff"],"matched_text":false,"matched_rows":true,"russian_text":true,"intent":"charge_dispute","nlu_ms":603.973,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":599.698,"model":"qwen4-35b-a3b","prompt_tokens":427,"completion_tokens":4,"cost_rub":"0.01"}}}
+  ]
+}

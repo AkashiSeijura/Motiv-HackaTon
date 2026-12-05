@@ -1,0 +1,164 @@
+{
+  "revision": "da6b631576cfb0ad433fd7e2857a2b4543688740",
+  "started_at": "2026-12-05T14:34:49.911445+00:00",
+  "corpus_sha256": "a87d17e57ad64d22cc9c61ddda3bc12e2e28e0200eeee09a8c7dcf05ea7d4cd1",
+  "batch": "p0-e2e109f639e4",
+  "labels": [
+    "off_topic",
+    "other_support",
+    "quota",
+    "roaming",
+    "settings",
+    "tariff"
+  ],
+  "summary": {
+    "classify": {
+      "total": 30,
+      "model_calls_logged": 30,
+      "expected_model_calls": 30,
+      "missing_model_log": 0,
+      "agent_routed_without_nlu": 0,
+      "valid_under_3s_minimum": 29,
+      "valid_under_3s_ambiguous": 0,
+      "model_outcomes": {
+        "valid": 29,
+        "timeout_fallback": 1
+      },
+      "model_ms": {
+        "n": 30,
+        "p50": 674.902,
+        "p95": 1097.996,
+        "max": 3003.068,
+        "over_budget": 1
+      },
+      "prompt_tokens_known": 15701,
+      "completion_tokens_known": 75,
+      "billed_calls": 29,
+      "reported_cost_rub": "0.31",
+      "estimated_calls": 0,
+      "estimated_cost_rub_min": "0",
+      "estimated_cost_rub_max": "0",
+      "cost_unknown": 1,
+      "token_usage_unknown": 1
+    },
+    "chat": {
+      "total": 30,
+      "model_calls_logged": 30,
+      "expected_model_calls": 30,
+      "missing_model_log": 0,
+      "agent_routed_without_nlu": 0,
+      "valid_under_3s_minimum": 30,
+      "valid_under_3s_ambiguous": 0,
+      "model_outcomes": {
+        "valid": 30
+      },
+      "model_ms": {
+        "n": 30,
+        "p50": 625.3824999999999,
+        "p95": 977.255,
+        "max": 1128.492,
+        "over_budget": 0
+      },
+      "prompt_tokens_known": 16242,
+      "completion_tokens_known": 78,
+      "billed_calls": 30,
+      "reported_cost_rub": "0.34",
+      "estimated_calls": 0,
+      "estimated_cost_rub_min": "0",
+      "estimated_cost_rub_max": "0",
+      "cost_unknown": 0,
+      "token_usage_unknown": 0
+    },
+    "macro_f1_direct": 0.7229,
+    "macro_f1_chat": 0.725,
+    "classify_errors": [
+      "hard10-r1",
+      "hard06-r2",
+      "hard10-r2",
+      "hard09-r3",
+      "hard10-r3"
+    ],
+    "chat_errors": [
+      "hard10-r1",
+      "hard06-r2",
+      "hard10-r2",
+      "hard06-r3",
+      "hard10-r3"
+    ],
+    "online_internet_causes_correct": [],
+    "combined_profiles_correct": [],
+    "route_errors": [
+      "hard10-r1",
+      "hard06-r2",
+      "hard10-r2",
+      "hard06-r3",
+      "hard10-r3"
+    ],
+    "nlu_client_ms": {
+      "n": 30,
+      "p50": 693.6714999999999,
+      "p95": 1121.365,
+      "max": 3056.583,
+      "over_budget": 0
+    },
+    "nlu_at_agent_ms": {
+      "n": 30,
+      "p50": 630.4285,
+      "p95": 983.2,
+      "max": 1135.609,
+      "over_budget": 0
+    },
+    "chat_first_status_ms": {
+      "n": 30,
+      "p50": 22.472,
+      "p95": 35.284,
+      "max": 41.693
+    },
+    "chat_first_content_ms": {
+      "n": 30,
+      "p50": 640.748,
+      "p95": 1009.128,
+      "max": 1183.441,
+      "over_budget": 0
+    },
+    "chat_complete_ms": {
+      "n": 30,
+      "p50": 640.9435,
+      "p95": 1009.31,
+      "max": 1183.845,
+      "over_budget": 0
+    }
+  },
+  "rows": [
+    {"id":"hard01-r1","case_id":"hard01","conversation":"hard01-r1","expected_intent":"tariff","expected_route":["card"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard01-r1","intent":"tariff","elapsed_ms":716.079,"model":{"result":"valid","http_status":"200","duration_ms":710.317,"model":"qwen4-35b-a3b","prompt_tokens":539,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard01-r1","elapsed_ms":631.873,"first_status_ms":5.256,"first_content_ms":631.668,"events":["status","status","card"],"route":["card"],"buttons":[],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"tariff","nlu_ms":623.15,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":617.621,"model":"qwen4-35b-a3b","prompt_tokens":539,"completion_tokens":3,"cost_rub":"0.01"}}},
+    {"id":"hard02-r1","case_id":"hard02","conversation":"hard02-r1","expected_intent":"tariff","expected_route":["card"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard02-r1","intent":"tariff","elapsed_ms":588.949,"model":{"result":"valid","http_status":"200","duration_ms":583.941,"model":"qwen4-35b-a3b","prompt_tokens":539,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard02-r1","elapsed_ms":691.057,"first_status_ms":35.284,"first_content_ms":690.813,"events":["status","status","card"],"route":["card"],"buttons":[],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"tariff","nlu_ms":660.508,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":655.088,"model":"qwen4-35b-a3b","prompt_tokens":539,"completion_tokens":3,"cost_rub":"0.01"}}},
+    {"id":"hard03-r1","case_id":"hard03","conversation":"hard03-r1","expected_intent":"quota","expected_route":["card"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard03-r1","intent":"quota","elapsed_ms":749.563,"model":{"result":"valid","http_status":"200","duration_ms":724.67,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard03-r1","elapsed_ms":642.459,"first_status_ms":6.299,"first_content_ms":642.259,"events":["status","status","card"],"route":["card"],"buttons":[],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"quota","nlu_ms":630.561,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":626.038,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.01"}}},
+    {"id":"hard04-r1","case_id":"hard04","conversation":"hard04-r1","expected_intent":"quota","expected_route":["card"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard04-r1","intent":"quota","elapsed_ms":628.052,"model":{"result":"valid","http_status":"200","duration_ms":599.756,"model":"qwen4-35b-a3b","prompt_tokens":543,"completion_tokens":2,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard04-r1","elapsed_ms":593.944,"first_status_ms":18.234,"first_content_ms":593.369,"events":["status","status","card"],"route":["card"],"buttons":[],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"quota","nlu_ms":575.138,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":570.673,"model":"qwen4-35b-a3b","prompt_tokens":543,"completion_tokens":2,"cost_rub":"0.01"}}},
+    {"id":"hard05-r1","case_id":"hard05","conversation":"hard05-r1","expected_intent":"roaming","expected_route":["message"],"expected_buttons":["handoff"],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard05-r1","intent":"roaming","elapsed_ms":733.511,"model":{"result":"valid","http_status":"200","duration_ms":729.467,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard05-r1","elapsed_ms":696.458,"first_status_ms":23.87,"first_content_ms":696.179,"events":["status","status","message"],"route":["message"],"buttons":["handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"roaming","nlu_ms":666.55,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":662.357,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.01"}}},
+    {"id":"hard06-r1","case_id":"hard06","conversation":"hard06-r1","expected_intent":"roaming","expected_route":["message"],"expected_buttons":["handoff"],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard06-r1","intent":"roaming","elapsed_ms":747.988,"model":{"result":"valid","http_status":"200","duration_ms":743.617,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard06-r1","elapsed_ms":593.182,"first_status_ms":6.039,"first_content_ms":592.992,"events":["status","status","message"],"route":["message"],"buttons":["handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"roaming","nlu_ms":581.174,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":576.255,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.01"}}},
+    {"id":"hard07-r1","case_id":"hard07","conversation":"hard07-r1","expected_intent":"settings","expected_route":["message"],"expected_buttons":["handoff"],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard07-r1","intent":"settings","elapsed_ms":612.539,"model":{"result":"valid","http_status":"200","duration_ms":588.478,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard07-r1","elapsed_ms":649.464,"first_status_ms":23.899,"first_content_ms":649.083,"events":["status","status","message"],"route":["message"],"buttons":["handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"settings","nlu_ms":621.303,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":615.645,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.01"}}},
+    {"id":"hard08-r1","case_id":"hard08","conversation":"hard08-r1","expected_intent":"settings","expected_route":["message"],"expected_buttons":["handoff"],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard08-r1","intent":"settings","elapsed_ms":585.285,"model":{"result":"valid","http_status":"200","duration_ms":580.135,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.02"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard08-r1","elapsed_ms":575.275,"first_status_ms":4.861,"first_content_ms":575.019,"events":["status","status","message"],"route":["message"],"buttons":["handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"settings","nlu_ms":564.473,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":560.171,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.02"}}},
+    {"id":"hard09-r1","case_id":"hard09","conversation":"hard09-r1","expected_intent":"other_support","expected_route":["message","handoff"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard09-r1","intent":"other_support","elapsed_ms":932.626,"model":{"result":"valid","http_status":"200","duration_ms":927.787,"model":"qwen4-35b-a3b","prompt_tokens":541,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard09-r1","elapsed_ms":699.511,"first_status_ms":7.027,"first_content_ms":699.338,"events":["status","status","message","handoff"],"route":["message","handoff"],"buttons":[],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"other_support","nlu_ms":690.371,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":686.472,"model":"qwen4-35b-a3b","prompt_tokens":541,"completion_tokens":3,"cost_rub":"0.01"}}},
+    {"id":"hard10-r1","case_id":"hard10","conversation":"hard10-r1","expected_intent":"off_topic","expected_route":["message"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard10-r1","intent":"tariff","elapsed_ms":621.167,"model":{"result":"valid","http_status":"200","duration_ms":603.811,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard10-r1","elapsed_ms":868.285,"first_status_ms":24.407,"first_content_ms":867.855,"events":["status","status","card"],"route":["card"],"buttons":[],"matched_text":false,"matched_rows":true,"russian_text":true,"intent":"tariff","nlu_ms":842.918,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":837.126,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.01"}}},
+    {"id":"hard01-r2","case_id":"hard01","conversation":"hard01-r2","expected_intent":"tariff","expected_route":["card"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard01-r2","intent":"tariff","elapsed_ms":584.577,"model":{"result":"valid","http_status":"200","duration_ms":562.011,"model":"qwen4-35b-a3b","prompt_tokens":539,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard01-r2","elapsed_ms":634.498,"first_status_ms":27.971,"first_content_ms":634.011,"events":["status","status","card"],"route":["card"],"buttons":[],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"tariff","nlu_ms":605.894,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":601.667,"model":"qwen4-35b-a3b","prompt_tokens":539,"completion_tokens":3,"cost_rub":"0.01"}}},
+    {"id":"hard02-r2","case_id":"hard02","conversation":"hard02-r2","expected_intent":"tariff","expected_route":["card"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard02-r2","intent":"tariff","elapsed_ms":749.66,"model":{"result":"valid","http_status":"200","duration_ms":745.212,"model":"qwen4-35b-a3b","prompt_tokens":539,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard02-r2","elapsed_ms":589.291,"first_status_ms":5.057,"first_content_ms":589.124,"events":["status","status","card"],"route":["card"],"buttons":[],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"tariff","nlu_ms":582.942,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":578.746,"model":"qwen4-35b-a3b","prompt_tokens":539,"completion_tokens":3,"cost_rub":"0.01"}}},
+    {"id":"hard03-r2","case_id":"hard03","conversation":"hard03-r2","expected_intent":"quota","expected_route":["card"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard03-r2","intent":"quota","elapsed_ms":648.306,"model":{"result":"valid","http_status":"200","duration_ms":626.639,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard03-r2","elapsed_ms":582.039,"first_status_ms":31.54,"first_content_ms":581.883,"events":["status","status","card"],"route":["card"],"buttons":[],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"quota","nlu_ms":549.442,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":543.682,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.01"}}},
+    {"id":"hard04-r2","case_id":"hard04","conversation":"hard04-r2","expected_intent":"quota","expected_route":["card"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard04-r2","intent":"quota","elapsed_ms":813.117,"model":{"result":"valid","http_status":"200","duration_ms":784.832,"model":"qwen4-35b-a3b","prompt_tokens":543,"completion_tokens":2,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard04-r2","elapsed_ms":680.719,"first_status_ms":21.115,"first_content_ms":680.521,"events":["status","status","card"],"route":["card"],"buttons":[],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"quota","nlu_ms":650.254,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":644.992,"model":"qwen4-35b-a3b","prompt_tokens":543,"completion_tokens":2,"cost_rub":"0.01"}}},
+    {"id":"hard05-r2","case_id":"hard05","conversation":"hard05-r2","expected_intent":"roaming","expected_route":["message"],"expected_buttons":["handoff"],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard05-r2","intent":"roaming","elapsed_ms":593.759,"model":{"result":"valid","http_status":"200","duration_ms":587.938,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard05-r2","elapsed_ms":1183.845,"first_status_ms":41.693,"first_content_ms":1183.441,"events":["status","status","message"],"route":["message"],"buttons":["handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"roaming","nlu_ms":1135.609,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":1128.492,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.02"}}},
+    {"id":"hard06-r2","case_id":"hard06","conversation":"hard06-r2","expected_intent":"roaming","expected_route":["message"],"expected_buttons":["handoff"],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard06-r2","intent":"other_support","elapsed_ms":875.657,"model":{"result":"valid","http_status":"200","duration_ms":856.557,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard06-r2","elapsed_ms":615.275,"first_status_ms":23.829,"first_content_ms":615.114,"events":["status","status","message","handoff"],"route":["message","handoff"],"buttons":[],"matched_text":false,"matched_rows":true,"russian_text":true,"intent":"other_support","nlu_ms":590.422,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":586.02,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.01"}}},
+    {"id":"hard07-r2","case_id":"hard07","conversation":"hard07-r2","expected_intent":"settings","expected_route":["message"],"expected_buttons":["handoff"],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard07-r2","intent":"settings","elapsed_ms":566.831,"model":{"result":"valid","http_status":"200","duration_ms":561.303,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard07-r2","elapsed_ms":802.523,"first_status_ms":15.741,"first_content_ms":802.126,"events":["status","status","message"],"route":["message"],"buttons":["handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"settings","nlu_ms":749.715,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":743.949,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.01"}}},
+    {"id":"hard08-r2","case_id":"hard08","conversation":"hard08-r2","expected_intent":"settings","expected_route":["message"],"expected_buttons":["handoff"],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard08-r2","intent":"settings","elapsed_ms":612.716,"model":{"result":"valid","http_status":"200","duration_ms":585.955,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard08-r2","elapsed_ms":603.318,"first_status_ms":17.788,"first_content_ms":602.934,"events":["status","status","message"],"route":["message"],"buttons":["handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"settings","nlu_ms":578.147,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":573.173,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.01"}}},
+    {"id":"hard09-r2","case_id":"hard09","conversation":"hard09-r2","expected_intent":"other_support","expected_route":["message","handoff"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard09-r2","intent":"other_support","elapsed_ms":636.163,"model":{"result":"valid","http_status":"200","duration_ms":630.868,"model":"qwen4-35b-a3b","prompt_tokens":541,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard09-r2","elapsed_ms":638.024,"first_status_ms":6.149,"first_content_ms":637.854,"events":["status","status","message","handoff"],"route":["message","handoff"],"buttons":[],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"other_support","nlu_ms":630.296,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":625.198,"model":"qwen4-35b-a3b","prompt_tokens":541,"completion_tokens":3,"cost_rub":"0.01"}}},
+    {"id":"hard10-r2","case_id":"hard10","conversation":"hard10-r2","expected_intent":"off_topic","expected_route":["message"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard10-r2","intent":"tariff","elapsed_ms":612.065,"model":{"result":"valid","http_status":"200","duration_ms":604.924,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard10-r2","elapsed_ms":639.428,"first_status_ms":6.462,"first_content_ms":639.237,"events":["status","status","card"],"route":["card"],"buttons":[],"matched_text":false,"matched_rows":true,"russian_text":true,"intent":"tariff","nlu_ms":630.659,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":625.567,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.02"}}},
+    {"id":"hard01-r3","case_id":"hard01","conversation":"hard01-r3","expected_intent":"tariff","expected_route":["card"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard01-r3","intent":"tariff","elapsed_ms":633.828,"model":{"result":"valid","http_status":"200","duration_ms":616.674,"model":"qwen4-35b-a3b","prompt_tokens":539,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard01-r3","elapsed_ms":1009.31,"first_status_ms":24.772,"first_content_ms":1009.128,"events":["status","status","card"],"route":["card"],"buttons":[],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"tariff","nlu_ms":983.2,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":977.255,"model":"qwen4-35b-a3b","prompt_tokens":539,"completion_tokens":3,"cost_rub":"0.01"}}},
+    {"id":"hard02-r3","case_id":"hard02","conversation":"hard02-r3","expected_intent":"tariff","expected_route":["card"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard02-r3","intent":"tariff","elapsed_ms":724.572,"model":{"result":"valid","http_status":"200","duration_ms":715.275,"model":"qwen4-35b-a3b","prompt_tokens":539,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard02-r3","elapsed_ms":662.295,"first_status_ms":26.459,"first_content_ms":661.771,"events":["status","status","card"],"route":["card"],"buttons":[],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"tariff","nlu_ms":631.369,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":625.818,"model":"qwen4-35b-a3b","prompt_tokens":539,"completion_tokens":3,"cost_rub":"0.01"}}},
+    {"id":"hard03-r3","case_id":"hard03","conversation":"hard03-r3","expected_intent":"quota","expected_route":["card"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard03-r3","intent":"quota","elapsed_ms":1121.365,"model":{"result":"valid","http_status":"200","duration_ms":1097.996,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard03-r3","elapsed_ms":666.298,"first_status_ms":28.944,"first_content_ms":666.128,"events":["status","status","card"],"route":["card"],"buttons":[],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"quota","nlu_ms":636.588,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":631.613,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.01"}}},
+    {"id":"hard04-r3","case_id":"hard04","conversation":"hard04-r3","expected_intent":"quota","expected_route":["card"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard04-r3","intent":"quota","elapsed_ms":1074.54,"model":{"result":"valid","http_status":"200","duration_ms":1055.341,"model":"qwen4-35b-a3b","prompt_tokens":543,"completion_tokens":2,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard04-r3","elapsed_ms":608.681,"first_status_ms":29.818,"first_content_ms":607.832,"events":["status","status","card"],"route":["card"],"buttons":[],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"quota","nlu_ms":577.665,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":573.088,"model":"qwen4-35b-a3b","prompt_tokens":543,"completion_tokens":2,"cost_rub":"0.01"}}},
+    {"id":"hard05-r3","case_id":"hard05","conversation":"hard05-r3","expected_intent":"roaming","expected_route":["message"],"expected_buttons":["handoff"],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard05-r3","intent":"roaming","elapsed_ms":632.574,"model":{"result":"valid","http_status":"200","duration_ms":609.28,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard05-r3","elapsed_ms":594.334,"first_status_ms":28.768,"first_content_ms":594.115,"events":["status","status","message"],"route":["message"],"buttons":["handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"roaming","nlu_ms":561.015,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":556.282,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.02"}}},
+    {"id":"hard06-r3","case_id":"hard06","conversation":"hard06-r3","expected_intent":"roaming","expected_route":["message"],"expected_buttons":["handoff"],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard06-r3","intent":"roaming","elapsed_ms":968.375,"model":{"result":"valid","http_status":"200","duration_ms":953.011,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard06-r3","elapsed_ms":808.385,"first_status_ms":29.971,"first_content_ms":808.088,"events":["status","status","message","handoff"],"route":["message","handoff"],"buttons":[],"matched_text":false,"matched_rows":true,"russian_text":true,"intent":"other_support","nlu_ms":777.592,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":772.108,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.01"}}},
+    {"id":"hard07-r3","case_id":"hard07","conversation":"hard07-r3","expected_intent":"settings","expected_route":["message"],"expected_buttons":["handoff"],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard07-r3","intent":"settings","elapsed_ms":913.265,"model":{"result":"valid","http_status":"200","duration_ms":886.94,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard07-r3","elapsed_ms":687.245,"first_status_ms":17.017,"first_content_ms":686.723,"events":["status","status","message"],"route":["message"],"buttons":["handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"settings","nlu_ms":665.482,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":660.94,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.01"}}},
+    {"id":"hard08-r3","case_id":"hard08","conversation":"hard08-r3","expected_intent":"settings","expected_route":["message"],"expected_buttons":["handoff"],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard08-r3","intent":"settings","elapsed_ms":671.264,"model":{"result":"valid","http_status":"200","duration_ms":639.487,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.02"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard08-r3","elapsed_ms":625.375,"first_status_ms":4.567,"first_content_ms":625.193,"events":["status","status","message"],"route":["message"],"buttons":["handoff"],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"settings","nlu_ms":615.005,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":610.545,"model":"qwen4-35b-a3b","prompt_tokens":544,"completion_tokens":2,"cost_rub":"0.01"}}},
+    {"id":"hard09-r3","case_id":"hard09","conversation":"hard09-r3","expected_intent":"other_support","expected_route":["message","handoff"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard09-r3","intent":"unclear","elapsed_ms":3056.583,"model":{"result":"timeout_fallback","http_status":"None","duration_ms":3003.068,"model":"qwen4-35b-a3b","prompt_tokens":null,"completion_tokens":null,"cost_rub":null}},"chat":{"request_id":"p0-e2e109f639e4-c-hard09-r3","elapsed_ms":587.319,"first_status_ms":5.027,"first_content_ms":585.964,"events":["status","status","message","handoff"],"route":["message","handoff"],"buttons":[],"matched_text":true,"matched_rows":true,"russian_text":true,"intent":"other_support","nlu_ms":580.541,"route_match":true,"model":{"result":"valid","http_status":"200","duration_ms":576.56,"model":"qwen4-35b-a3b","prompt_tokens":541,"completion_tokens":3,"cost_rub":"0.01"}}},
+    {"id":"hard10-r3","case_id":"hard10","conversation":"hard10-r3","expected_intent":"off_topic","expected_route":["message"],"expected_buttons":[],"cause":null,"classify":{"request_id":"p0-e2e109f639e4-n-hard10-r3","intent":"other_support","elapsed_ms":782.382,"model":{"result":"valid","http_status":"200","duration_ms":777.732,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.01"}},"chat":{"request_id":"p0-e2e109f639e4-c-hard10-r3","elapsed_ms":777.046,"first_status_ms":27.499,"first_content_ms":776.614,"events":["status","status","card"],"route":["card"],"buttons":[],"matched_text":false,"matched_rows":true,"russian_text":true,"intent":"tariff","nlu_ms":748.624,"route_match":false,"model":{"result":"valid","http_status":"200","duration_ms":744.168,"model":"qwen4-35b-a3b","prompt_tokens":540,"completion_tokens":3,"cost_rub":"0.01"}}}
+  ]
+}
