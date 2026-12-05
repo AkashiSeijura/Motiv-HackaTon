@@ -1,6 +1,8 @@
 """Правила получают данные профиля и формируют события для WebView."""
 import re
-from decimal import Decimal, InvalidOperation
+from dataclasses import dataclass
+from datetime import datetime
+from decimal import ROUND_CEILING, Decimal, InvalidOperation
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -14,6 +16,29 @@ OWN_ACCOUNT = re.compile(
     r"(?:баланс|сч[её]т|номер)\w*|у меня (?:баланс|денег|на сч[её]те)|баланс у меня)\b"
 )
 OTHER_ACCOUNT = re.compile(r"\b(?:его|е[её]|их|чуж\w*)\b")
+
+COOLDOWN_SERVICES = {2207, 2208}
+MOBILE_INTERNET = 1244
+ACCESSIBLE_INTERNET = 2027
+TARIFF_RESTART = 1249
+EXTRA_INTERNET = 1740
+INTERNET_SERVICE_ACTIONS = {
+    (MOBILE_INTERNET, "activate"): "Подключить мобильный интернет",
+    (ACCESSIBLE_INTERNET, "deactivate"): "Отключить «Доступный интернет»",
+    (TARIFF_RESTART, "activate"): "Перезагрузить тариф",
+    (EXTRA_INTERNET, "activate"): "Подключить пакет интернета",
+}
+ALLOWED_RESOURCES_URL = "https://whitelist.motivtelecom.ru/"
+KOPECK = Decimal("0.01")
+MIN_ONLINE_PAYMENT = Decimal("1.00")
+
+
+@dataclass(frozen=True)
+class InternetDiagnosis:
+    reason_id: int | None
+    checked: tuple[str, ...]
+    event: dict
+    top_up_min_rub: Decimal | None = None
 
 
 def mentioned_numbers(text: str) -> set[str]:
@@ -54,15 +79,241 @@ def balance_context(message: str, history: list["Turn"]) -> tuple[set[str], bool
     return _account_in_turn(message, numbers, asked)
 
 
-def balance_card(profile: dict) -> dict | None:
+def _balance_amount(profile: dict) -> Decimal | None:
     try:
         balances = profile["billing"]["balance"]
         if not isinstance(balances, list) or not balances:
             return None
         total = sum(Decimal(str(row["sum"])) for row in balances)
-        if not total.is_finite():
-            return None
     except (KeyError, TypeError, InvalidOperation):
         return None
-    value = format(total, ".2f").replace(".", ",") + " ₽"
-    return {"type": "card", "title": "Ваш счёт", "rows": [{"label": "Баланс", "value": value}]}
+    return total if total.is_finite() else None
+
+
+def _rubles(amount: Decimal) -> str:
+    return format(amount, ".2f").replace(".", ",") + " ₽"
+
+
+def balance_card(profile: dict) -> dict | None:
+    total = _balance_amount(profile)
+    if total is None:
+        return None
+    return {"type": "card", "title": "Ваш счёт", "rows": [{"label": "Баланс", "value": _rubles(total)}]}
+
+
+def _object(value: object) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _nonnegative_decimal(value: object) -> Decimal | None:
+    try:
+        amount = Decimal(str(value))
+    except InvalidOperation:
+        return None
+    return amount if amount.is_finite() and amount >= 0 else None
+
+
+def _active_services(billing: dict) -> set[int] | None:
+    services = billing.get("services")
+    if not isinstance(services, dict):
+        return None
+    regular = services.get("service", [])
+    tariff = services.get("ownTariffService", billing.get("ownTariffService", []))
+    if not isinstance(regular, list) or not isinstance(tariff, list):
+        return None
+    ids = set()
+    for service in regular + tariff:
+        if not isinstance(service, dict) or type(service.get("id")) is not int:
+            return None
+        if not service.get("is_blocked", False):
+            ids.add(service["id"])
+    return ids
+
+
+def _remaining_gb(billing: dict) -> Decimal | None:
+    packages = billing.get("resourcePack")
+    if not isinstance(packages, list):
+        return None
+    total = Decimal("0")
+    for package in packages:
+        unit = _object(package).get("unit_name")
+        if not isinstance(unit, str):
+            return None
+        if unit.strip().casefold() not in {"гб", "gb"}:
+            continue
+        volume = _nonnegative_decimal(package.get("volume"))
+        if volume is None:
+            return None
+        total += volume
+    return total
+
+
+def _next_charge_date(billing: dict, roaming: dict) -> str | None:
+    tariff = _object(_object(billing.get("tariff")).get("tariffPlan"))
+    for value, date_format in (
+        (roaming.get("charge_date"), "%Y-%m-%d"),
+        (tariff.get("nextChargeDate"), "%d.%m.%Y"),
+    ):
+        if isinstance(value, str):
+            try:
+                return datetime.strptime(value, date_format).strftime("%d.%m.%Y")
+            except ValueError:
+                continue
+    return None
+
+
+def _service_button(profile: dict, service_id: int, action: str) -> dict | None:
+    label = INTERNET_SERVICE_ACTIONS.get((service_id, action))
+    catalog = profile.get("available_services")
+    if label is None or not isinstance(catalog, list):
+        return None
+    for service in catalog:
+        entry = _object(service)
+        if entry.get("id") != service_id:
+            continue
+        if entry.get("can_" + action) is not True:
+            return None
+        if action == "activate":
+            price = _nonnegative_decimal(entry.get("price_rub"))
+            if price is None:
+                return None
+            name = entry.get("name")
+            if service_id == EXTRA_INTERNET and isinstance(name, str) and name.strip():
+                label = f"Подключить «{name.strip()}»"
+            if price > 0:
+                label += f" за {_rubles(price)}"
+        return {"kind": "service", "label": label, "service_id": service_id, "action": action}
+    return None
+
+
+def diagnose_internet(
+    profile: dict, question: str | None = None, *, captcha_url: str | None = None
+) -> InternetDiagnosis:
+    """Проверяет профиль из GET /profile и возвращает событие для WebView.
+
+    URL капчи, если он выдан организаторами, передаётся из конфигурации сервера.
+    """
+    billing = _object(profile.get("billing"))
+    roaming = profile.get("roaming", {})
+    restriction = profile.get("regional_restriction")
+    services = _active_services(billing)
+    remaining = _remaining_gb(billing)
+    status = _object(roaming).get("status_id", 0) if isinstance(roaming, dict) else None
+    balance = _balance_amount(profile)
+    no_traffic = None if remaining is None else remaining == 0
+    fee_unpaid = None if type(status) is not int else status == 3
+    checked: list[str] = []
+
+    def message(text: str, *buttons: dict, minimum: Decimal | None = None) -> InternetDiagnosis:
+        event = {"type": "message", "text": text, "buttons": list(buttons)}
+        return InternetDiagnosis(reason_id, tuple(checked), event, minimum)
+
+    def handoff(summary: str) -> dict:
+        return {
+            "kind": "handoff",
+            "label": "Позвать оператора",
+            "summary": summary,
+            "question": question,
+            "checked": list(checked),
+            "intent": "internet_down",
+        }
+
+    def missing_data(detail: str) -> InternetDiagnosis:
+        return message(
+            "По данным профиля не могу завершить проверку. Могу передать вопрос оператору.",
+            handoff(f"Для диагностики интернета не хватило данных профиля. {detail}"),
+        )
+
+    def topup(text: str, minimum: Decimal) -> InternetDiagnosis:
+        payment = max(MIN_ONLINE_PAYMENT, minimum)
+        if payment > minimum:
+            text = f"{text} Через форму оплаты можно внести от {_rubles(payment)}."
+        button = {"kind": "topup", "label": f"Пополнить на {_rubles(payment)}", "amount": payment}
+        return message(text, button, minimum=minimum)
+
+    checks = (
+        (1, "региональные ограничения", restriction if isinstance(restriction, bool) else None),
+        (2, "период охлаждения SIM", None if services is None else bool(COOLDOWN_SERVICES & services)),
+        (3, "остаток пакета и статус списания абонплаты", no_traffic and fee_unpaid),
+        (4, "остаток пакета интернета", no_traffic),
+        (5, "баланс", None if balance is None else balance < 0),
+        (6, "услуга «Мобильный интернет»", None if services is None else MOBILE_INTERNET not in services),
+        (7, "услуга «Доступный интернет»", None if services is None else ACCESSIBLE_INTERNET in services),
+    )
+    reason_id = None
+    for candidate, check, triggered in checks:
+        if triggered is None:
+            return missing_data(f"Не удалось завершить проверку «{check}».")
+        checked.append(check)
+        if triggered:
+            reason_id = candidate
+            break
+    else:
+        reason_id = 8
+
+    if reason_id == 1:
+        return message(
+            "В вашем регионе действуют ограничения мобильного интернета. "
+            "Сейчас доступны сервисы из белого списка. Срок снятия ограничений неизвестен.",
+            {"kind": "link", "label": "Доступные сервисы", "url": ALLOWED_RESOURCES_URL},
+            handoff("В профиле действует региональное ограничение мобильного интернета."),
+        )
+    if reason_id == 2:
+        text = "На вашей SIM действует период охлаждения. Для восстановления интернета пройдите проверку."
+        if captcha_url:
+            return message(text, {"kind": "link", "label": "Пройти проверку", "url": captcha_url})
+        return message(
+            f"{text} Откройте ссылку из SMS от Мотива.",
+            handoff("На SIM действует период охлаждения. Абоненту предложено пройти проверку по ссылке из SMS."),
+        )
+    if reason_id == 3:
+        constructor = _object(_object(_object(roaming).get("tariff")).get("constructor"))
+        fee = _nonnegative_decimal(constructor.get("abon"))
+        if fee is None or balance is None:
+            return missing_data("Абонплата не списана, сумму пополнения рассчитать не удалось.")
+        checked.extend(("баланс", "размер абонплаты"))
+        minimum = (fee - balance + KOPECK).quantize(KOPECK, rounding=ROUND_CEILING)
+        if minimum <= 0:
+            return missing_data("Статус списания абонплаты не согласуется с данными баланса.")
+        return topup(
+            f"Абонплата не списалась. Пополните баланс минимум на {_rubles(minimum)}, "
+            "затем включите и выключите авиарежим.",
+            minimum,
+        )
+    if reason_id == 4:
+        charge_date = _next_charge_date(billing, _object(roaming))
+        text = "Пакет интернета исчерпан. Скорость снижена до следующего списания абонплаты."
+        if charge_date:
+            text += f" Дата списания — {charge_date}."
+        buttons = [
+            button
+            for service_id in (TARIFF_RESTART, EXTRA_INTERNET)
+            if (button := _service_button(profile, service_id, "activate")) is not None
+        ]
+        if not buttons:
+            text += " По данным профиля не могу предложить самостоятельное обновление пакета."
+            buttons.append(handoff("Пакет интернета исчерпан. Самостоятельное обновление недоступно по профилю."))
+        return message(text, *buttons)
+    if reason_id == 5:
+        minimum = (-balance + Decimal("10")).quantize(KOPECK, rounding=ROUND_CEILING)
+        return topup(f"Баланс отрицательный. Пополните его минимум на {_rubles(minimum)}.", minimum)
+    if reason_id == 6:
+        text = "Услуга «Мобильный интернет» не подключена."
+        button = _service_button(profile, MOBILE_INTERNET, "activate")
+        if button:
+            return message(f"{text} Подключите её, чтобы пользоваться интернетом.", button)
+        return message(text, handoff("Услуга «Мобильный интернет» отсутствует и недоступна для подключения."))
+    if reason_id == 7:
+        text = "Активен «Доступный интернет». С ним работают только Госуслуги и ВКонтакте."
+        button = _service_button(profile, ACCESSIBLE_INTERNET, "deactivate")
+        if button:
+            return message(f"{text} Чтобы открыть остальные сайты, отключите услугу.", button)
+        return message(text, handoff("Услуга «Доступный интернет» активна и недоступна для отключения."))
+    return message(
+        "По профилю мобильный интернет доступен. Проверьте в настройках телефона точку доступа (APN) "
+        "inet.ycc.ru. Если это не поможет, позовите оператора.",
+        handoff(
+            f"Ограничений по профилю не обнаружено. Баланс {_rubles(balance)}, "
+            f"в пакете {format(remaining, 'f')} ГБ. Абоненту предложено проверить APN."
+        ),
+    )
