@@ -1,4 +1,5 @@
 import React from 'react';
+import { nextChargeDate } from '../profile';
 
 const amount = (value) => value == null ? '—' : `${Number(value).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽`;
 
@@ -15,7 +16,7 @@ export default function DetailsScreen({ screen, profile, error, onRetry, onChat 
         <div className="card">Загружаем данные…</div> : tariff ? <>
           <div className="card detail-card"><span className="detail-eyebrow">Ваш тариф</span><h1>{plan.name || 'Нет данных'}</h1>
             <div className="detail-row"><span>Абонентская плата</span><strong>{amount(profile.roaming?.tariff?.constructor?.abon)}</strong></div>
-            <div className="detail-row"><span>Следующее списание</span><strong>{plan.nextChargeDate || '—'}</strong></div>
+            <div className="detail-row"><span>Следующее списание</span><strong>{nextChargeDate(profile) || '—'}</strong></div>
           </div>
           <div className="card detail-card"><h2>Остатки пакетов</h2>{packs.length ? packs.map((pack, i) => <div className="detail-row" key={i}><span>{pack.unit_name}</span><strong>{pack.volume} {pack.nominal != null ? `из ${pack.nominal}` : ''}</strong></div>) : <p>Данные об остатках недоступны</p>}</div>
           <div className="card detail-card"><h2>Подключённые услуги</h2>{services.length ? services.map((service, i) => <div className="detail-row" key={service.id || i}><span>{service.fullName || service.name || `Услуга ${service.id}`}</span><strong>{service.is_blocked ? 'Заблокирована' : 'Подключена'}</strong></div>) : <p>Данные об услугах недоступны</p>}</div>
