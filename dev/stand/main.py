@@ -1,11 +1,11 @@
-"""Минимальный локальный стенд с двумя вымышленными абонентами."""
+"""Локальный стенд с вымышленными абонентами."""
 import json
 import secrets
 from pathlib import Path
 from urllib.parse import parse_qs
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBasic, HTTPBasicCredentials, HTTPBearer
@@ -58,6 +58,16 @@ async def profile(number: str = Depends(subscriber)):
 @app.post("/handoff")
 async def handoff(payload: dict, number: str = Depends(subscriber)):
     return {"ticket_id": "LOCAL-" + uuid4().hex[:8], "message": "Обращение принято учебным стендом."}
+
+
+@app.get("/kb/search")
+async def search_kb(q: str, limit: int = Query(5, ge=0), number: str = Depends(subscriber)):
+    terms = q.casefold().split()
+    if limit and any(term in {"apn", "точка", "доступа"} for term in terms):
+        return {"results": [{"article_id": "local-apn", "title": "Настройка интернета",
+                             "section": "Мобильный интернет", "text": "Точка доступа (APN): inet.ycc.ru",
+                             "score": 1.0, "url": ""}]}
+    return {"results": []}
 
 
 @app.get("/health")
