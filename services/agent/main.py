@@ -110,12 +110,16 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
         finally:
             metrics.profile_ms = round((perf_counter() - start) * 1000, 3)
 
-    async def load_apn() -> tuple[dict, ...]:
+    async def search(query: str) -> tuple[dict, ...]:
+        # Справка не должна превращаться в error: при сбое или нехватке времени ответ строится без неё.
         try:
             async with asyncio.timeout_at(deadline):
-                return await search_kb(stand, authorization, APN_QUERY)
+                return await search_kb(stand, authorization, query)
         except (httpx.HTTPError, TimeoutError, ValueError):
             return ()
+
+    async def load_apn() -> tuple[dict, ...]:
+        return await search(APN_QUERY)
 
     profile = None
     numbers = mentioned_numbers(body.message)
@@ -171,6 +175,7 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
 
         for event in await route_intent(
             intent, body, profile, owner_checked=bool(numbers or referenced) and profile is not None, load_apn=load_apn,
+            search_kb=search,
         ):
             metrics.route = event["type"]
             yield event
