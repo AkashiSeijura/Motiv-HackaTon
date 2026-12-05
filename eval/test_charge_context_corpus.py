@@ -65,3 +65,11 @@ class ChargeContextCorpusTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Уточните", actual["text"])
         self.assertFalse(is_charge_follow_up(ChatRequest(message="За сколько я смогу поменять тариф?",
                                                         history=history)))
+
+    async def test_general_charge_question_still_returns_full_review(self):
+        profile = PROFILES["9000000012"]
+        for message in ("Что за операции попали в детализацию?", "Какие списания были за всё время?"):
+            with self.subTest(message=message):
+                actual, = await route_intent(Intent.CHARGE_DISPUTE, ChatRequest(message=message), profile)
+                self.assertEqual(actual["type"], "card")
+                self.assertEqual(actual["rows"][-1], {"label": "Итого", "value": "47,80 ₽"})
