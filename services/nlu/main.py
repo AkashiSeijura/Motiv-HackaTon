@@ -132,6 +132,8 @@ def local_intent(message: str) -> Intent:
         return Intent.ACTIVATE_SERVICE
     if re.search(r"\b(?:отключи(?:те|ть)?|деактивируй(?:те)?)\b", text):
         return Intent.DEACTIVATE_SERVICE
+    if re.search(r"\bпополнил[аи]?\b.*\bденьги не пришли\b", text):
+        return Intent.PAYMENT_MISSING
     examples = (
         (Intent.NUMBER_BLOCK, ("заблокир", "разблокир", "сменить статус номера", "номер заблокирован")),
         (Intent.OTHER_SUPPORT, ("перенести номер", "перенос номера", "корректировка баланса", "другой вопрос по услугам связи")),
@@ -153,6 +155,7 @@ def local_intent(message: str) -> Intent:
             "сколько sms", "сколько смс",
         )),
         (Intent.BALANCE, ("баланс", "сколько денег")),
+        (Intent.OTHER_SUPPORT, ("где пополнить", "как пополнить", "куда пополнить", "хочу пополнить")),
         (Intent.ROAMING, ("роуминг", "за границей", "за рубежом")),
         (Intent.TARIFF, ("тариф",)),
         (Intent.OFF_TOPIC, ("погод", "фильм", "кино")),
