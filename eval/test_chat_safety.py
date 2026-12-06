@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import unittest
@@ -6,9 +7,10 @@ from unittest.mock import patch
 import httpx
 
 from contracts.chat import ChatRequest
-from services.agent.main import events
-from services.nlu.main import app as nlu_app, local_intent
+from eval.smoke import BALANCE_HISTORY
 from eval.test_stand_profiles import PROFILES
+from services.agent.main import ChatMetrics, events
+from services.nlu.main import app as nlu_app, local_intent
 
 
 class ChatSafetyTests(unittest.IsolatedAsyncioTestCase):
@@ -41,6 +43,42 @@ class ChatSafetyTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(attempts, "Ни один сценарий не дошёл до модели")
                 self.assertEqual(len(attempts), len(responses), "Модель не ответила на все запросы")
                 self.assertTrue(all(200 <= status < 300 for status in responses), responses)
+
+    async def test_slow_provider_keeps_balance_clarification_safe(self):
+        async def provider(request):
+            await asyncio.Event().wait()
+
+        def stand(request):
+            self.assertEqual(request.url.path, "/profile")
+            self.assertEqual(request.headers["authorization"], "Bearer learner")
+            return httpx.Response(200, json=PROFILES["9000000001"])
+
+        body = ChatRequest(message="А баланс?", history=BALANCE_HISTORY)
+        metrics = ChatMetrics()
+        config = {"LLM_BASE_URL": "http://model/v1", "LLM_MODEL": "test-model", "LLM_API_KEY": ""}
+        with (
+            patch.dict(os.environ, config),
+            patch("services.agent.main.ANSWER_LLM", True),
+        ):
+            async with (
+                nlu_app.router.lifespan_context(nlu_app),
+                httpx.AsyncClient(base_url="http://model/v1", transport=httpx.MockTransport(provider)) as model,
+                httpx.AsyncClient(base_url="http://nlu", transport=httpx.ASGITransport(nlu_app)) as nlu,
+                httpx.AsyncClient(base_url="http://stand", transport=httpx.MockTransport(stand)) as billing,
+            ):
+                with patch.object(nlu_app.state, "client", model), self.assertLogs("uvicorn.error") as logs:
+                    result = [event async for event in events(body, "Bearer learner", billing, nlu, metrics)]
+
+        self.assertTrue(any("result=timeout_fallback" in line and f"request_id={metrics.request_id}" in line
+                            for line in logs.output))
+        self.assertEqual((metrics.intent, metrics.route), ("balance", "owner_clarification"))
+        messages = [e for e in result if e["type"] != "status"]
+        self.assertEqual(messages, [{
+            "type": "message",
+            "text": "Проверить баланс номера, с которым вы вошли?",
+            "buttons": [{"kind": "reply", "label": "Проверить мой баланс", "text": "Проверь мой баланс"}],
+        }])
+        self.assertIsNone(metrics.answer)
 
     async def check_cases(self, transport):
         cases = [
