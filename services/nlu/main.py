@@ -132,12 +132,15 @@ def local_intent(message: str) -> Intent:
         return Intent.ACTIVATE_SERVICE
     if re.search(r"\b(?:отключи(?:те|ть)?|деактивируй(?:те)?)\b", text):
         return Intent.DEACTIVATE_SERVICE
+    payment_fragments = ("платеж не зачисл", "не пришел платеж", "пополнение не пришло")
+    if re.search(r"\bпополнил[аи]?\b", text):
+        payment_fragments += ("деньги не пришли",)
     examples = (
         (Intent.NUMBER_BLOCK, ("заблокир", "разблокир", "сменить статус номера", "номер заблокирован")),
         (Intent.OTHER_SUPPORT, ("перенести номер", "перенос номера", "корректировка баланса", "другой вопрос по услугам связи")),
         (Intent.CHARGE_DISPUTE, ("возврат", "верните", "вернуть деньги", "возмест", "оспор")),
         (Intent.CHARGE_DATE, ("следующее списание", "следующего списания", "дата списания", "когда абонплата")),
-        (Intent.PAYMENT_MISSING, ("платеж не зачисл", "не пришел платеж", "пополнение не пришло")),
+        (Intent.PAYMENT_MISSING, payment_fragments),
         (Intent.CHARGE_DISPUTE, ("списа", "списыва", "сняли деньги", "удержали деньги", "ушли деньги", "уточните интересующую операцию")),
         (Intent.INTERNET_DOWN, (
             "не работает интернет", "интернет не работает", "не работает инет", "нет интернета",
@@ -153,6 +156,7 @@ def local_intent(message: str) -> Intent:
             "сколько sms", "сколько смс",
         )),
         (Intent.BALANCE, ("баланс", "сколько денег")),
+        (Intent.OTHER_SUPPORT, ("где пополнить", "как пополнить", "куда пополнить", "хочу пополнить")),
         (Intent.ROAMING, ("роуминг", "за границей", "за рубежом")),
         (Intent.TARIFF, ("тариф",)),
         (Intent.OFF_TOPIC, ("погод", "фильм", "кино")),

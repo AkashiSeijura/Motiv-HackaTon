@@ -19,7 +19,7 @@ class LinkButton(BaseModel):
 class TopUpButton(BaseModel):
     kind: Literal["topup"]
     label: str
-    amount: float = Field(ge=1, allow_inf_nan=False)
+    amount: float | None = Field(default=None, ge=1, allow_inf_nan=False)
 
 
 class ServiceButton(BaseModel):

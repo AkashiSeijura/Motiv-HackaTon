@@ -1,8 +1,12 @@
 """Ошибки, найденные прогоном на боевом стенде в ночь на 6 декабря."""
 
+import json
 import unittest
 
+from pydantic import ValidationError
+
 from contracts.chat import ChatRequest, Intent
+from contracts.events import sse
 from services.agent.router import is_operator_request, route_intent
 from services.agent.rules import service_offer
 
@@ -151,12 +155,41 @@ class DirectAnswerTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(event["text"].startswith("Стоимость: 450,00 ₽."))
         self.assertEqual([b["service_id"] for b in event["buttons"]], [1249])
 
-    async def test_topup_question_gets_a_topup_button_not_payment_history(self):
-        from unittest.mock import patch
-        from decimal import Decimal
-        with patch("services.agent.rules.negative_balance_topup", return_value=Decimal("60.00")):
-            event, = await route_intent(Intent.PAYMENT_MISSING, ChatRequest(message="а где пополнить?"), self.profile)
-        self.assertEqual(event["buttons"], [{"kind": "topup", "label": "Пополнить на 60,00 ₽", "amount": Decimal("60.00")}])
+    async def test_topup_with_positive_balance_serializes_button_without_amount(self):
+        profile = {"billing": {"balance": [{"sum": "100.00"}]}}
+        event, = await route_intent(Intent.PAYMENT_MISSING, ChatRequest(message="А где пополнить?"), profile)
+
+        message = json.loads(sse(event).removeprefix("data: "))
+        self.assertEqual(message["buttons"], [{"kind": "topup", "label": "Пополнить баланс"}])
+
+    async def test_topup_with_negative_balance_serializes_calculated_amount(self):
+        profile = {"billing": {"balance": [{"sum": "-17.35"}]}}
+        event, = await route_intent(Intent.PAYMENT_MISSING, ChatRequest(message="А где пополнить?"), profile)
+
+        message = json.loads(sse(event).removeprefix("data: "))
+        self.assertEqual(message["buttons"], [
+            {"kind": "topup", "label": "Пополнить на 27,35 ₽", "amount": 27.35},
+        ])
+
+    def test_topup_button_validates_supplied_amount(self):
+        button = {"kind": "topup", "label": "Пополнить баланс", "amount": 1}
+        event = {"type": "message", "text": "Пополнение", "buttons": [button]}
+        self.assertEqual(json.loads(sse(event).removeprefix("data: "))["buttons"][0]["amount"], 1)
+
+        for amount in (0.99, float("inf"), float("-inf"), float("nan")):
+            with self.subTest(amount=amount), self.assertRaises(ValidationError):
+                sse({**event, "buttons": [{**button, "amount": amount}]})
+
+    async def test_missing_payment_shows_payment_record_without_topup_button(self):
+        profile = {"billing": {"payment": [{"sum": "100.00", "date": "04.12.2026", "status": "paid"}]}}
+        event, = await route_intent(
+            Intent.PAYMENT_MISSING, ChatRequest(message="Пополнил, деньги не пришли"), profile,
+        )
+
+        card = json.loads(sse(event).removeprefix("data: "))
+        self.assertEqual(card["type"], "card")
+        self.assertEqual(card["rows"], [{"label": "04.12.2026", "value": "100,00 ₽ · оплачен"}])
+        self.assertNotIn("topup", [button["kind"] for button in card.get("buttons", [])])
 
     async def test_missing_payment_is_not_a_topup_question(self):
         events = await route_intent(Intent.PAYMENT_MISSING, ChatRequest(message="пополнил вчера, деньги не пришли"),
