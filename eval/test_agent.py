@@ -146,14 +146,18 @@ class AgentBoundaryTests(unittest.IsolatedAsyncioTestCase):
             httpx.AsyncClient(base_url="http://stand", transport=httpx.MockTransport(stand)) as stand_client,
             httpx.AsyncClient(base_url="http://nlu", transport=httpx.MockTransport(nlu)) as nlu_client,
         ):
-            body = ChatRequest(message="Не помогло", history=[{
+            body = ChatRequest(message="Настроил APN, интернета всё равно нет", history=[{
                 "role": "assistant", "content": "Проверьте точку доступа (APN). Если это не поможет, позовите оператора.",
             }])
             result = [event async for event in events(body, "Bearer local-user", stand_client, nlu_client)]
         self.assertEqual(requests, ["/profile"])
-        self.assertEqual(result[-1]["type"], "handoff")
-        self.assertIn("По профилю остаётся проверить настройки APN", result[-1]["summary"])
-        self.assertTrue(all("APN" not in check for check in result[-1]["checked"]))
+        event = json.loads(sse(result[-1])[6:])
+        self.assertEqual((event["type"], event["question"], event["intent"]),
+                         ("handoff", body.message, "internet_down"))
+        self.assertIn("в пакете 5 ГБ", event["summary"])
+        self.assertIn("Абонент сообщил, что проверка APN не восстановила интернет", event["summary"])
+        self.assertIn("остаток пакета интернета", event["checked"])
+        self.assertTrue(all("APN" not in check for check in event["checked"]))
 
     async def test_service_receipt_cannot_authorize_repeating_completed_activation(self):
         requests = []

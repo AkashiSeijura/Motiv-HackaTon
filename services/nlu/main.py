@@ -10,7 +10,7 @@ from math import isfinite
 from time import perf_counter
 
 import httpx
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 
 from contracts.chat import CHAT_MESSAGE_MAX_CHARS, AnswerRequest, AnswerResponse, ChatRequest, Classification, Intent
 from services.agent.answer_check import check_answer, number_tokens
@@ -193,7 +193,7 @@ def _unwrap_json(content: str) -> str:
     return match.group(1) if match else content
 
 @app.post("/v1/classify", response_model_exclude_none=True)
-async def classify(body: ChatRequest, request: Request) -> Classification:
+async def classify(body: ChatRequest, request: Request, response: Response) -> Classification:
     question = _clean_question(body.message)
     if not question or _VAGUE_FOLLOW_UP.fullmatch(question.strip(" .,!?:…")):
         return Classification(intent=Intent.UNCLEAR)
@@ -215,10 +215,10 @@ async def classify(body: ChatRequest, request: Request) -> Classification:
     usage = {}
     try:
         async with asyncio.timeout(MODEL_TIMEOUT):
-            response = await client.post("chat/completions", json=payload)
-        status = response.status_code
-        response.raise_for_status()
-        result = response.json()
+            provider_response = await client.post("chat/completions", json=payload)
+        status = provider_response.status_code
+        provider_response.raise_for_status()
+        result = provider_response.json()
         if isinstance(result, dict) and isinstance(result.get("usage"), dict):
             usage = result["usage"]
         choice = result["choices"][0]
@@ -265,7 +265,10 @@ async def classify(body: ChatRequest, request: Request) -> Classification:
                  prompt_tokens if type(prompt_tokens) is int and prompt_tokens >= 0 else None,
                  completion_tokens if type(completion_tokens) is int and completion_tokens >= 0 else None,
                  cost, request_id if re.fullmatch(r"[A-Za-z0-9._-]{1,64}", request_id) else "-")
-    return classification if outcome == "valid" else Classification(intent=intent)
+    if outcome != "valid":
+        response.headers["X-NLU-Result"] = outcome
+        return Classification(intent=intent)
+    return classification
 
 
 ANSWER_PROMPT = """Перепиши только draft простым русским языком в 1–3 предложениях, не более 600 символов.

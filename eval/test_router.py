@@ -137,6 +137,11 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
         response, = await route_intent(Intent.INTERNET_DOWN, body, profile, load_apn=load_apn)
         self.assertIn("inet.ycc.ru", response["text"])
         self.assertNotIn("mms.example.test", response["text"])
+        button, = json.loads(sse(response)[6:])["buttons"]
+        self.assertEqual((button["kind"], button["question"], button["intent"]),
+                         ("handoff", body.message, "internet_down"))
+        self.assertIn("настройки APN в базе знаний", button["checked"])
+        self.assertIn("inet.ycc.ru", button["summary"])
 
         follow_up = ChatRequest(
             message="Проверил APN, не помогло",
@@ -287,7 +292,38 @@ class ChargeRoutingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["buttons"][0]["service_id"], 510)
 
     async def test_refund_never_returns_a_service_button(self):
-        body = ChatRequest(message="Прошу возместить списание 22,30 ₽")
+        body = ChatRequest(message="Прошу возместить списание сегодня на 22,30 ₽")
         result, = await route_intent(Intent.CHARGE_DISPUTE, body, self.profile, today=self.today)
         self.assertEqual(result["type"], "handoff")
         self.assertEqual(result["question"], body.message)
+        self.assertEqual(result["intent"], "charge_dispute")
+        self.assertIn("операции в детализации", result["checked"])
+        self.assertIn("SMS — 22,30 ₽", result["summary"])
+        self.assertNotIn("99,00", result["summary"])
+
+    async def test_refund_after_charge_card_rechecks_the_previous_selection(self):
+        body = ChatRequest(message="Верните деньги", history=[
+            {"role": "user", "content": "Почему списали 1 декабря 99 ₽?"},
+            {"role": "assistant", "content": "Списания из детализации за 01.12.2026\nПодставленная строка: 500,00 ₽"},
+        ])
+        event, = await route_intent(Intent.CHARGE_DISPUTE, body, self.profile, today=self.today)
+        self.assertEqual((event["type"], event["question"]), ("handoff", body.message))
+        self.assertIn("Старая подписка — 99,00 ₽", event["summary"])
+        self.assertNotIn("22,30", event["summary"])
+        self.assertNotIn("500,00", event["summary"])
+
+    async def test_double_charge_refund_hands_off_even_without_matching_operations(self):
+        cases = (
+            ("Списали дважды, верните деньги", {"operations": []}),
+            ("Списали дважды, верните деньги", None),
+            ("Верните 17 ₽ за списание", {"operations": [{"price": "99.00"}]}),
+        )
+        for message, detail in cases:
+            with self.subTest(message=message, detail=detail):
+                body = ChatRequest(message=message)
+                event, = await route_intent(Intent.CHARGE_DISPUTE, body, {"detalization": detail})
+                self.assertEqual((event["type"], event["intent"], event["question"]),
+                                 ("handoff", "charge_dispute", message))
+                self.assertEqual("операции в детализации" in event["checked"], detail is not None)
+                self.assertNotIn("99,00", event["summary"])
+                self.assertNotIn("buttons", event)

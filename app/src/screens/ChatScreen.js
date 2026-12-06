@@ -70,13 +70,17 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
     if (handoffPending.current) return;
     handoffPending.current = true;
     const question = ev.question || [...messagesRef.current].reverse().find((m) => m.role === 'user')?.text || '';
+    const payload = { summary: ev.summary || '', question, checked: ev.checked || [], intent: ev.intent || null };
     try {
-      const r = await handoff({ summary: ev.summary || '', question, checked: ev.checked || [], intent: ev.intent || null });
+      const { ticket_id } = await handoff(payload);
       setPersona('operator');
-      push({ role: 'assistant', system: true, text: `Оператор уже видит ваш вопрос.${r.ticket_id ? ` Номер обращения: **${r.ticket_id}**.` : ''}` });
+      push({ role: 'assistant', system: true, text: `Чат передан оператору. Номер обращения **${ticket_id}**.` });
     } catch (e) {
       handoffPending.current = false;
-      push({ role: 'assistant', error: true, text: `Не удалось передать оператору: ${e.message}` });
+      push({
+        role: 'assistant', error: true, text: `Не удалось передать оператору: ${e.message}`,
+        buttons: ev.type === 'handoff' ? [{ ...payload, kind: 'handoff', label: 'Повторить передачу' }] : [],
+      });
     }
   };
 
