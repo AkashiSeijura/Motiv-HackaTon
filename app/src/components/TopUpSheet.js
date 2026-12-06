@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { getProfile, createPaymentLink, withToken } from '../stand';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { getProfile, createPaymentLink, getPayment, withToken } from '../stand';
 
 const PRESETS = [100, 300, 500, 1000];
 const money = (x) => Number(x).toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -13,6 +13,13 @@ export default function TopUpSheet({ amount: initial, onDone, onClose }) {
   const [link, setLink] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const pending = useRef(false);
+  const active = useRef(true);
+
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
 
   useEffect(() => { getProfile().then((p) => setLimit(p.payment_limit)).catch(() => {}); }, []);
 
@@ -20,19 +27,67 @@ export default function TopUpSheet({ amount: initial, onDone, onClose }) {
   const valid = Number.isFinite(value) && value >= 1 && Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
 
   const create = async () => {
+    if (!valid || pending.current || !active.current) return;
+    pending.current = true;
     setError('');
     setBusy(true);
     try {
-      setLink(await createPaymentLink(Math.round(value * 100) / 100));
+      const result = await createPaymentLink(Math.round(value * 100) / 100);
+      if (!result.payment_id || !result.url) throw new Error('Стенд не вернул ссылку на оплату. Повторите попытку.');
+      if (active.current) setLink(result);
     } catch (e) {
-      setError(e.message);
+      if (active.current) setError(e.message);
     } finally {
-      setBusy(false);
+      pending.current = false;
+      if (active.current) setBusy(false);
     }
   };
 
+  const checkPayment = useCallback(async () => {
+    if (!link || pending.current || !active.current) return;
+    pending.current = true;
+    setBusy(true);
+    setError('');
+    let paid = null;
+    try {
+      const result = await getPayment(link.payment_id);
+      if (!active.current) return;
+      if (result.status === 'paid') paid = result;
+      else if (result.status === 'expired') {
+        setLink(null);
+        setError('Срок ссылки истёк. Создайте новую ссылку на оплату.');
+      } else {
+        setError(result.status === 'pending'
+          ? 'Платёж пока не подтверждён. Завершите оплату и проверьте ещё раз.'
+          : 'Не удалось определить статус платежа. Повторите проверку.');
+      }
+    } catch (e) {
+      if (active.current) setError(e.message);
+    } finally {
+      pending.current = false;
+      if (active.current) setBusy(false);
+    }
+    if (paid && active.current) {
+      active.current = false;
+      onDone(paid);
+    }
+  }, [link, onDone]);
+
+  useEffect(() => {
+    if (!link) return undefined;
+    const onReturn = () => { if (document.visibilityState === 'visible') checkPayment(); };
+    window.addEventListener('focus', onReturn);
+    document.addEventListener('visibilitychange', onReturn);
+    return () => {
+      window.removeEventListener('focus', onReturn);
+      document.removeEventListener('visibilitychange', onReturn);
+    };
+  }, [link, checkPayment]);
+
+  const close = () => { active.current = false; onClose(); };
+
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
+    <div className="sheet-backdrop" onClick={close}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         {!link ? (
           <>
@@ -55,7 +110,7 @@ export default function TopUpSheet({ amount: initial, onDone, onClose }) {
               <button className="btn-fill" disabled={!valid || busy} onClick={create}>
                 {busy ? 'Готовим ссылку…' : 'Продолжить'}
               </button>
-              <button className="btn-ghost" onClick={onClose}>Отмена</button>
+              <button className="btn-ghost" onClick={close}>Отмена</button>
             </div>
           </>
         ) : (
@@ -66,9 +121,12 @@ export default function TopUpSheet({ amount: initial, onDone, onClose }) {
             </div>
             <a className="btn-fill btn-block" style={{ textAlign: 'center', textDecoration: 'none' }}
               href={withToken(link.url)} target="_blank" rel="noopener noreferrer">Перейти к оплате</a>
+            {error && <div className="form-err" role="alert">{error}</div>}
             <div className="sheet-btns">
-              <button className="btn-ghost" style={{ flex: 1 }} onClick={() => onDone(link)}>Я оплатил(а)</button>
-              <button className="btn-ghost" onClick={onClose}>Закрыть</button>
+              <button className="btn-ghost" style={{ flex: 1 }} disabled={busy} onClick={checkPayment}>
+                {busy ? 'Проверяем платёж…' : 'Проверить оплату'}
+              </button>
+              <button className="btn-ghost" onClick={close}>Закрыть</button>
             </div>
           </>
         )}

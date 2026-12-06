@@ -38,6 +38,7 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
   const [busy, setBusy] = useState(false);
   const [waiting, setWaiting] = useState(false);    // ждём первое событие от агента
   const [persona, setPersona] = useState('assistant');
+  const [handoffBusy, setHandoffBusy] = useState(false);
   const [topUp, setTopUp] = useState(null);         // кнопка пополнения { kind: 'topup', amount }
   const [sheet, setSheet] = useState(null);         // кнопка услуги, для которой открыт диалог подтверждения
   const [copiedId, setCopiedId] = useState(null);
@@ -49,26 +50,31 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, waiting]);
 
-  const push = (m) => setMessages((prev) => [...prev, { id: nid(), time: now(), ...m }]);
-  const patch = (id, fn) => setMessages((prev) => prev.map((m) => (m.id === id ? fn(m) : m)));
+  const push = useCallback((m) => setMessages((prev) => [...prev, { id: nid(), time: now(), ...m }]), []);
+  const patch = useCallback((id, fn) => setMessages((prev) => prev.map((m) => (m.id === id ? fn(m) : m))), []);
 
-  const doHandoff = async (ev) => {
+  const doHandoff = useCallback(async (ev) => {
     if (handoffPending.current) return;
     handoffPending.current = true;
+    setHandoffBusy(true);
     const question = ev.question || [...messagesRef.current].reverse().find((m) => m.role === 'user')?.text || '';
+    const payload = { summary: ev.summary ?? '', question, checked: ev.checked ?? [], intent: ev.intent ?? null };
     try {
-      const r = await handoff({ summary: ev.summary || '', question, checked: ev.checked || [], intent: ev.intent || null });
+      const r = await handoff(payload);
       setPersona('operator');
-      push({ role: 'assistant', system: true, text: `Оператор уже видит ваш вопрос.${r.ticket_id ? ` Номер обращения: **${r.ticket_id}**.` : ''}` });
+      push({ role: 'assistant', system: true, text: `Обращение передано оператору. Номер обращения: **${r.ticket_id}**.` });
     } catch (e) {
       handoffPending.current = false;
-      push({ role: 'assistant', error: true, text: `Не удалось передать оператору: ${e.message}` });
+      push({ role: 'assistant', error: true, text: `Не удалось передать оператору: ${e.message}`,
+        buttons: [{ ...payload, kind: 'handoff', label: 'Повторить передачу' }] });
+    } finally {
+      setHandoffBusy(false);
     }
-  };
+  }, [push]);
 
   const send = useCallback(async (raw) => {
     const text = (raw !== undefined ? raw : input).trim();
-    if (!text || busy || persona === 'operator') return;
+    if (!text || busy || handoffPending.current || persona === 'operator') return;
     setInput('');
     const history = messagesRef.current
       .filter((m) => !m.steps && !m.system && (m.role === 'user' || m.role === 'assistant'))
@@ -93,13 +99,13 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
           }
         } else if (ev.type === 'message') {
           closeSteps();
-          push({ role: 'assistant', text: ev.text, buttons: ev.buttons });
+          push({ role: 'assistant', text: ev.text, buttons: ev.buttons?.map((b) => b.kind === 'handoff' ? { ...b, question: b.question || text } : b) });
         } else if (ev.type === 'card') {
           closeSteps();
-          push({ role: 'assistant', card: { title: ev.title, rows: ev.rows || [] }, buttons: ev.buttons });
+          push({ role: 'assistant', card: { title: ev.title, rows: ev.rows || [] }, buttons: ev.buttons?.map((b) => b.kind === 'handoff' ? { ...b, question: b.question || text } : b) });
         } else if (ev.type === 'handoff') {
           closeSteps();
-          await doHandoff(ev);
+          await doHandoff({ ...ev, question: ev.question || text });
         } else if (ev.type === 'error') {
           closeSteps();
           push({ role: 'assistant', error: true, text: ev.text });
@@ -112,7 +118,7 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
       setWaiting(false);
       setBusy(false);
     }
-  }, [input, busy, persona]);
+  }, [input, busy, persona, doHandoff, push, patch]);
 
   useEffect(() => {
     if (seed && !seeded.current) {
@@ -123,6 +129,7 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
   }, [seed, send, onConsumeSeed]);
 
   const onButton = (b) => {
+    if (handoffPending.current && b.kind !== 'link') return;
     if (b.kind === 'reply') send(b.text || b.label);
     else if (b.kind === 'link' && b.url) window.open(withToken(b.url), '_blank', 'noopener');
     else if (b.kind === 'topup') setTopUp(b);
@@ -153,9 +160,9 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
         </div>
         <div className="conv-meta">
           <div className="conv-name">{persona === 'operator' ? 'Оператор поддержки' : 'Виртуальный ассистент'}</div>
-          <div className="conv-status online">● {persona === 'operator' ? 'Оператор в курсе вашего вопроса' : 'Онлайн'}</div>
+          <div className="conv-status online">● {handoffBusy ? 'Передаём обращение…' : persona === 'operator' ? 'Обращение передано оператору' : 'Онлайн'}</div>
         </div>
-        {messages.length > 0 && <button className="conv-clear" disabled={busy} onClick={clear}>Очистить</button>}
+        {messages.length > 0 && <button className="conv-clear" disabled={busy || handoffBusy} onClick={clear}>Очистить</button>}
       </div>
 
       <div className="screen-body chat-body">
@@ -203,7 +210,7 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
                   <div className="msg-actions-row">
                     {m.buttons.map((b, i) => (
                       <button key={i} className={'msg-action-btn' + (i > 0 ? ' secondary' : '')}
-                        disabled={(busy || persona === 'operator') && b.kind !== 'link'} onClick={() => onButton(b)}>
+                        disabled={(busy || handoffBusy || persona === 'operator') && b.kind !== 'link'} onClick={() => onButton(b)}>
                         {b.label}
                       </button>
                     ))}
@@ -229,15 +236,15 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
 
       {persona === 'operator' && <div className="handoff-hint" role="status">Нажмите «Очистить», чтобы вернуться к ассистенту.</div>}
       <div className="inputbar">
-        <input type="text" value={input} disabled={persona === 'operator'} onChange={(e) => setInput(e.target.value)}
+        <input type="text" value={input} disabled={handoffBusy || persona === 'operator'} onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && send()} placeholder={persona === 'operator' ? 'Чат передан оператору' : 'Задайте свой вопрос'} />
-        <button className="send-btn" disabled={!input.trim() || busy || persona === 'operator'} onClick={() => send()} aria-label="Отправить">
+        <button className="send-btn" disabled={!input.trim() || busy || handoffBusy || persona === 'operator'} onClick={() => send()} aria-label="Отправить">
           <IconSend />
         </button>
       </div>
 
       {topUp && <TopUpSheet amount={topUp.amount} onClose={() => setTopUp(null)}
-        onDone={() => { setTopUp(null); push({ role: 'assistant', system: true, text: 'Если вы завершили оплату, обновим данные баланса.' }); onProfileChanged?.(); }} />}
+        onDone={() => { setTopUp(null); push({ role: 'assistant', system: true, text: 'Платёж подтверждён. Обновляем баланс.' }); onProfileChanged?.(); }} />}
       {sheet && <ServiceSheet button={sheet} onDone={onServiceDone} onClose={() => setSheet(null)} />}
     </>
   );

@@ -102,12 +102,23 @@ export const getProfile = () => call('/profile');
 export const searchKb = (q, limit = 5) => call('/kb/search', { query: { q, limit } });
 export const checkService = (serviceId, action) =>
   call('/services/check', { method: 'POST', body: { service_id: serviceId, action } });
-export const confirmService = (queryId, code) =>
-  call('/services/confirm', { method: 'POST', body: { query_id: queryId, verify_code: code } });
-export const handoff = (payload) => call('/handoff', { method: 'POST', body: payload });
+export const confirmService = async (queryId, code) => {
+  const result = await call('/services/confirm', { method: 'POST', body: { query_id: queryId, verify_code: code } });
+  if (result.ok !== true) throw new Error('Стенд не подтвердил изменение услуги.');
+  return result;
+};
+export const handoff = async ({ question, intent, checked, summary }) => {
+  const result = await call('/handoff', { method: 'POST', body: { question, intent, checked, summary } });
+  if (!((typeof result.ticket_id === 'string' && result.ticket_id.trim())
+    || (typeof result.ticket_id === 'number' && Number.isFinite(result.ticket_id)))) {
+    throw new Error('Стенд не вернул номер обращения. Повторите передачу.');
+  }
+  return result;
+};
 export const resetSubscriber = () => call('/reset', { method: 'POST' });
 // Ссылка на пополнение на нужную сумму. Платит человек на странице оплаты, не агент.
 export const createPaymentLink = (amount) => call('/payment/link', { method: 'POST', body: { amount } });
+export const getPayment = (paymentId) => call(`/payment/${encodeURIComponent(paymentId)}`);
 
 // Ссылки на оплату открываются с токеном абонента во фрагменте (как «телефон абонента»): приложение добавляет его само,
 // поэтому агенту токен в ссылку вставлять не нужно.
