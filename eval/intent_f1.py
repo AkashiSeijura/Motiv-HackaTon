@@ -19,6 +19,7 @@ from pathlib import Path
 
 DATA = Path(__file__).with_name("data") / "intents_selection.csv"
 TO_ID = {
+    "off_topic": 0, "unclear": 0, "other_support": 0,
     "internet_down": 1, "tariff": 2, "no_signal": 3, "charge_dispute": 4, "payment_missing": 5,
     "number_block": 6, "slow_internet": 7, "change_tariff": 8, "deactivate_service": 9, "roaming": 10,
     "settings": 11, "charge_date": 12, "quota": 13, "activate_service": 14, "balance": 15,
@@ -30,11 +31,11 @@ def load(path: Path = DATA) -> list[dict]:
         return list(csv.DictReader(file))
 
 
-def to_id(intent: str | None) -> int:
-    return TO_ID.get(intent or "", 0)
+def to_id(intent: object) -> int | None:
+    return TO_ID.get(intent) if isinstance(intent, str) else None
 
 
-def macro_f1(gold: list[int], pred: list[int]) -> tuple[float, dict[int, float]]:
+def macro_f1(gold: list[int], pred: list[int | None]) -> tuple[float, dict[int, float]]:
     per_class = {}
     for label in range(16):
         tp = sum(g == label and p == label for g, p in zip(gold, pred))
@@ -49,7 +50,7 @@ def predict_local(rows: list[dict]) -> list[str]:
     return [str(local_intent(row["text"]).value) for row in rows]
 
 
-async def predict_remote(rows: list[dict], url: str, concurrency: int) -> tuple[list[str], list[float]]:
+async def predict_remote(rows: list[dict], url: str, concurrency: int) -> tuple[list[str | None], list[float]]:
     import httpx
 
     semaphore = asyncio.Semaphore(concurrency)
@@ -62,9 +63,12 @@ async def predict_remote(rows: list[dict], url: str, concurrency: int) -> tuple[
                 response = await client.post("/v1/classify", json={"message": row["text"], "history": []},
                                              headers={"X-Request-ID": f"eval-{row['id']}"})
                 response.raise_for_status()
-                intent = response.json().get("intent")
+                payload = response.json()
+                intent = payload.get("intent") if isinstance(payload, dict) else None
+                if response.headers.get("X-NLU-Result", "valid") != "valid" or to_id(intent) is None:
+                    intent = None
             except (httpx.HTTPError, ValueError):
-                intent = "error"
+                intent = None
             times[index] = (time.perf_counter() - start) * 1000
             return intent
 
@@ -73,23 +77,22 @@ async def predict_remote(rows: list[dict], url: str, concurrency: int) -> tuple[
     return list(predictions), times
 
 
-def report(rows: list[dict], predictions: list[str], show_errors: bool) -> float:
+def report(rows: list[dict], predictions: list[str | None], show_errors: bool) -> float:
     gold = [int(row["intent_id"]) for row in rows]
     pred = [to_id(p) for p in predictions]
     score, per_class = macro_f1(gold, pred)
     accuracy = sum(g == p for g, p in zip(gold, pred)) / len(rows)
-    print(f"messages={len(rows)} macro_f1={score:.3f} accuracy={accuracy:.3f} target=0.85")
+    print(f"corpus={DATA.name} messages={len(rows)} technical_errors={pred.count(None)} "
+          f"macro_f1={score:.3f} accuracy={accuracy:.3f} target=0.85")
     counts = Counter(gold)
     for label in range(16):
-        name = next((k for k, v in TO_ID.items() if v == label), "0 (нет темы)")
+        name = ("0 (нет темы)" if label == 0 else next(k for k, v in TO_ID.items() if v == label))
         print(f"  {label:>2} {name:<20} n={counts[label]:>3} f1={per_class[label]:.2f}")
-    errors = Counter(predictions)
-    if errors.get("error"):
-        print(f"ошибок запроса: {errors['error']}")
     if show_errors:
-        for row, g, p, raw in zip(rows, gold, pred, predictions):
+        for row, g, p in zip(rows, gold, pred):
             if g != p:
-                print(f"  {row['id']} ждали {g}, получили {p} ({raw}): {row['text'][:90]}")
+                actual = "техническая ошибка" if p is None else p
+                print(f"  {row['id']} ждали {g}, получили {actual}")
     return score
 
 

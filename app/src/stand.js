@@ -104,7 +104,14 @@ export const checkService = (serviceId, action) =>
   call('/services/check', { method: 'POST', body: { service_id: serviceId, action } });
 export const confirmService = (queryId, code) =>
   call('/services/confirm', { method: 'POST', body: { query_id: queryId, verify_code: code } });
-export const handoff = (payload) => call('/handoff', { method: 'POST', body: payload });
+export async function handoff(payload) {
+  const data = await call('/handoff', { method: 'POST', body: payload });
+  const ticket = data?.ticket_id;
+  if (!(typeof ticket === 'string' && ticket.trim()) && !(Number.isSafeInteger(ticket) && ticket > 0)) {
+    throw new Error('Стенд не вернул номер обращения');
+  }
+  return data;
+}
 export const resetSubscriber = () => call('/reset', { method: 'POST' });
 // Ссылка на пополнение на нужную сумму. Платит человек на странице оплаты, не агент.
 export const createPaymentLink = (amount) => call('/payment/link', { method: 'POST', body: { amount } });

@@ -23,15 +23,11 @@ _CHARGE_QUESTION = re.compile(
 )
 _APN_FAILED = re.compile(
     r"(?:(?:проверил[аи]?|настроил[аи]?)\s+apn\s*[,—-]?\s*)?"
-    r"(?:(?:это\s+)?не\s+помогло|(?:интернет\s+)?вс[её]\s+равно\s+не\s+работает)",
+    r"(?:(?:это\s+)?не\s+помогло|(?:интернет\s+)?вс[её]\s+равно\s+не\s+работает|"
+    r"интернета\s+вс[её]\s+равно\s+нет)",
     re.IGNORECASE,
 )
 _NON_INTERNET_APN = re.compile(r"\b(?:mms|wap|ims|ммс)\b|мультимедийн", re.IGNORECASE)
-_MONEY_REVIEW = re.compile(
-    r"\b(?:верни(?:те)?|вернуть|возврат\w*|оспор\w*|возмест\w*|компенсац\w*|"
-    r"не\s+соглас(?:ен|на|ны))\b",
-    re.IGNORECASE,
-)
 
 # Явная просьба позвать человека. Короткое сообщение без другого вопроса: «позовите оператора», «живого человека».
 _OPERATOR_REQUEST = re.compile(
@@ -136,16 +132,17 @@ def _complete_handoff(event: dict, context: _Context) -> dict:
     if context.owner_checked:
         checked.append("владелец номера")
     facts = []
-    card = rules.balance_card(context.profile)
-    if card is not None:
-        facts.append(f"баланс {card['rows'][0]['value']}")
-    tariff = context.profile
-    for key in ("billing", "tariff", "tariffPlan"):
-        value = tariff.get(key)
-        tariff = value if isinstance(value, dict) else {}
-    name = tariff.get("name")
-    if isinstance(name, str) and name.strip():
-        facts.append(f"тариф «{name.strip()[:120]}»")
+    if context.intent != Intent.CHARGE_DISPUTE:
+        card = rules.balance_card(context.profile)
+        if card is not None:
+            facts.append(f"баланс {card['rows'][0]['value']}")
+        tariff = context.profile
+        for key in ("billing", "tariff", "tariffPlan"):
+            value = tariff.get(key)
+            tariff = value if isinstance(value, dict) else {}
+        name = tariff.get("name")
+        if isinstance(name, str) and name.strip():
+            facts.append(f"тариф «{name.strip()[:120]}»")
     summary = event["summary"]
     if facts:
         summary += " В профиле указаны " + ", ".join(facts) + "."
@@ -384,9 +381,11 @@ async def _internet(context: _Context) -> list[dict]:
     if isinstance(diagnosis, list):
         return diagnosis
     if diagnosis.reason_id == 8 and is_apn_follow_up(context.body):
-        summary = "Абонент сообщил, что проверка точки доступа (APN) не восстановила интернет."
-        if "apn" not in context.body.message.casefold():
-            summary = "Абонент сообщил, что интернет не заработал. По профилю остаётся проверить настройки APN."
+        summary = diagnosis.event["buttons"][0]["summary"]
+        if "apn" in context.body.message.casefold():
+            summary += " Абонент сообщил, что проверка APN не восстановила интернет."
+        else:
+            summary += " Абонент сообщил, что рекомендация не помогла."
         return [_handoff(summary, diagnosis.checked)]
     if diagnosis.reason_id == 8 and context.load_apn is not None:
         articles = _apn_articles(await context.load_apn())
@@ -412,8 +411,7 @@ def _charge_history(body: ChatRequest) -> tuple[str, ...]:
 
 def _charges(context: _Context) -> list[dict]:
     message = context.body.message
-    if _MONEY_REVIEW.search(message):
-        return [_handoff("Абонент просит оспорить списание или вернуть деньги.")]
+    refund = rules.CHARGE_REVIEW.search(message) is not None
     history = context.body.history
     assistant_context = history[-1].content if history and history[-1].role == "assistant" else ""
     previous_messages = _charge_history(context.body)
@@ -422,13 +420,21 @@ def _charges(context: _Context) -> list[dict]:
         (clarification or not _CHARGE_QUESTION.search(message)) and _charge_prompt(assistant_context)
         and any(_CHARGE_QUESTION.search(turn) for turn in previous_messages)
     )
+    filters_from_history = previous_messages if awaiting_clarification and clarification else ()
+    if (refund and not _CHARGE_QUESTION.search(message) and len(history) >= 2
+            and assistant_context.startswith(_CHARGES_CARD) and history[-2].role == "user"):
+        filters_from_history = (history[-2].content,)
     selected = select_charges(
         context.profile, message, context.today,
-        previous_messages=previous_messages if awaiting_clarification and clarification else (),
+        previous_messages=filters_from_history,
         name_context=previous_messages,
         assistant_name_hint=assistant_context,
-        awaiting_clarification=awaiting_clarification, entities=context.entities,
+        awaiting_clarification=awaiting_clarification and not refund, entities=context.entities,
     )
+    if refund:
+        if selected.ambiguous_filters:
+            return [_handoff("Абонент просит оспорить списание или вернуть деньги. Не удалось выделить одну операцию.")]
+        return [rules.explain_charges(selected.profile, message)]
     if selected.ambiguous_filters:
         return [{"type": "message", "text": _PICK_CHARGE}]
     if selected.has_filter and selected.positive_operations == 0:

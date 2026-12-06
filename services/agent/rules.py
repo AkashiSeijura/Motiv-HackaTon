@@ -38,7 +38,8 @@ APN_SETTING = re.compile(
     re.IGNORECASE,
 )
 CHARGE_REVIEW = re.compile(
-    r"\b(?:верни(?:те)?|вернуть|возврат\w*|оспор\w*|не\s+соглас(?:ен|на|ны))\b",
+    r"\b(?:верни(?:те)?|вернуть|возврат\w*|оспор\w*|возмест\w*|компенсац\w*|"
+    r"не\s+соглас(?:ен|на|ны))\b",
     re.IGNORECASE,
 )
 CHARGE_LABELS = {"fee": "Абонплата", "call": "Звонок", "sms": "SMS"}
@@ -556,10 +557,13 @@ def explain_charges(profile: dict, question: str) -> dict:
     if len(ordered) > 1:
         rows.append({"label": "Итого", "value": _rubles(sum((sum(g["prices"]) for _, g in ordered), Decimal("0")))})
 
+    checked_rows = "; ".join(f"{row['label']} — {row['value']}" for row in rows[:3])
     if CHARGE_REVIEW.search(question):
         summary = "Абонент просит оспорить списание или вернуть деньги."
-        if rows:
-            summary += " В детализации есть списания."
+        if checked_rows:
+            summary += f" В детализации найдены списания: {checked_rows}."
+        elif checked and not incomplete:
+            summary += " По доступной детализации списания не найдены."
         return {
             "type": "handoff", "question": question, "checked": checked,
             "intent": "charge_dispute", "summary": summary,
@@ -589,7 +593,7 @@ def explain_charges(profile: dict, question: str) -> dict:
                 "kind": "service", "label": f"Отключить «{name.strip()}»",
                 "service_id": service_id, "action": "deactivate",
             })
-    summary = "Абонент спрашивает о списаниях. Проверены доступные операции в детализации."
+    summary = f"Абонент спрашивает о списаниях. В детализации найдены списания: {checked_rows}."
     title = "Списания из детализации"
     if incomplete:
         title = "Списания, которые удалось проверить"
