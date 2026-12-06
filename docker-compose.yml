@@ -17,6 +17,7 @@ services:
       target: agent
     environment:
       STAND_URL: ${STAND_URL:-https://hackathon.motivtelecom.ru}
+      STAND_CAPTCHA_URL: ${STAND_CAPTCHA_URL:-}
       CLIENT_ID: ${CLIENT_ID:-}
       CLIENT_SECRET: ${CLIENT_SECRET:-}
       WEB_ORIGINS: ${WEB_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
