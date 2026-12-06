@@ -25,6 +25,7 @@ class LocalIntentTests(unittest.TestCase):
             "А где пополнить?": "other_support",
             "Как пополнить баланс?": "balance",
             "Пополнил, деньги не пришли": "payment_missing",
+            "Пополнил, деньги не пришли, верните деньги": "charge_dispute",
             "Пополнила баланс вчера, но деньги не пришли": "payment_missing",
             "Хочу перенести номер": "other_support",
             "Разблокируйте мой номер": "number_block",
