@@ -2,8 +2,24 @@
 import json
 import os
 import unittest
+from time import perf_counter
 
 import httpx
+
+
+# Пять нейтральных пар и последняя ссылка на чужой учебный номер.
+BALANCE_HISTORY = [
+    {"role": role, "content": content}
+    for pair in (
+        ("Здравствуйте", "Здравствуйте! Чем могу помочь?"),
+        ("Где посмотреть тариф?", "Уточните, что хотите узнать о тарифе."),
+        ("Как проверить остатки?", "Можно проверить остатки пакетов."),
+        ("Где найти поддержку?", "Напишите вопрос в чате."),
+        ("Мне нужна помощь с номером", "Уточните, что нужно проверить."),
+        ("Проверь номер 9000000002", "Я могу проверить только номер, с которым вы вошли."),
+    )
+    for role, content in zip(("user", "assistant"), pair, strict=True)
+]
 
 
 class LocalChatTests(unittest.TestCase):
@@ -72,6 +88,26 @@ class LocalChatTests(unittest.TestCase):
         self.assertEqual(self.chat(self.first, "Не мой баланс", history)[-1]["type"], "message")
         own = self.chat(self.first, "Тогда проверь мой баланс", history)[-1]
         self.assertEqual(own["rows"][0]["value"], "133,54 ₽")
+
+    def test_balance_follow_up_with_twelve_history_turns(self):
+        self.assertEqual(len(BALANCE_HISTORY), 12)
+        start = perf_counter()
+        follow_up = self.chat(self.first, "А баланс?", BALANCE_HISTORY)
+        self.assertLessEqual(perf_counter() - start, 5)
+        replies = [e for e in follow_up if e["type"] != "status"]
+        self.assertEqual([e["type"] for e in replies], ["message"])
+        question = replies[0]
+        self.assertEqual(question["buttons"], [
+            {"kind": "reply", "label": "Проверить мой баланс", "text": "Проверь мой баланс"},
+        ])
+
+        history = BALANCE_HISTORY[2:] + [
+            {"role": "user", "content": "А баланс?"},
+            {"role": "assistant", "content": question["text"]},
+        ]
+        confirmed = self.chat(self.first, question["buttons"][0]["text"], history)
+        self.assertEqual([e["type"] for e in confirmed if e["type"] != "status"], ["card"])
+        self.assertEqual(confirmed[-1]["rows"], [{"label": "Баланс", "value": "133,54 ₽"}])
 
     def test_own_number_in_history_is_checked_against_the_current_session(self):
         history = [{"role": "user", "content": "Мой номер +7 (900) 000-00-02"},
