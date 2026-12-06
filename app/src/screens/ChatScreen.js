@@ -141,7 +141,7 @@ export default function ChatScreen({ seed, onConsumeSeed, onBack, onProfileChang
 
   const onButton = (b) => {
     if (b.kind === 'reply') send(b.text || b.label);
-    else if (b.kind === 'link' && b.url) window.open(withToken(b.url), '_blank', 'noopener');
+    else if (b.kind === 'link' && b.url) window.open(b.url, '_blank', 'noopener');
     else if (b.kind === 'topup') setTopUp(b);
     else if (b.kind === 'service') setSheet(b);
     else if (b.kind === 'handoff') doHandoff(b);

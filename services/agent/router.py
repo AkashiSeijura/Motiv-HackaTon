@@ -78,6 +78,7 @@ class _Context:
     load_apn: APNLoader | None
     search_kb: KBSearch | None = None
     entities: Entities | None = None
+    captcha_url: str | None = None
 
 
 def _is_apn_prompt(text: str) -> bool:
@@ -379,7 +380,7 @@ async def _no_signal(context: _Context) -> list[dict]:
 
 
 async def _internet(context: _Context) -> list[dict]:
-    diagnosis = rules.diagnose_internet(context.profile)
+    diagnosis = rules.diagnose_internet(context.profile, captcha_url=context.captcha_url)
     if isinstance(diagnosis, list):
         return diagnosis
     if diagnosis.reason_id == 8 and is_apn_follow_up(context.body):
@@ -582,10 +583,11 @@ async def route_intent(
     search_kb: KBSearch | None = None,
     today: date | None = None,
     entities: Entities | None = None,
+    captcha_url: str | None = None,
 ) -> list[dict]:
     context = _Context(
         intent, body, profile or {}, profile is not None, today or datetime.now(_BILLING_TZ).date(),
-        owner_checked, load_apn, search_kb, entities,
+        owner_checked, load_apn, search_kb, entities, captcha_url,
     )
     events = None
     if context.has_profile and not is_operator_request(body):

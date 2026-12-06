@@ -1,14 +1,17 @@
 import json
+import os
 import unittest
 from datetime import date
 from decimal import Decimal
 from unittest.mock import patch
 
+import httpx
+
 from contracts.chat import ChatRequest, Intent
 from contracts.events import sse
 from eval.test_rules import internet_profile
 from eval.test_stand_profiles import PROFILES
-from services.agent import rules
+from services.agent import main, rules
 from services.agent.router import is_apn_follow_up, is_charge_follow_up, kb_query, route_intent
 
 
@@ -61,7 +64,7 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(rules, "diagnose_internet") as diagnose:
             diagnose.return_value = [{"type": "message", "text": "Диагностика"}]
             self.assertEqual(await route_intent(Intent.INTERNET_DOWN, body, profile), diagnose.return_value)
-            diagnose.assert_called_once_with(profile)
+            diagnose.assert_called_once_with(profile, captcha_url=None)
         with patch.object(rules, "explain_charges") as explain:
             explain.return_value = [{"type": "message", "text": "Списания"}]
             self.assertEqual(await route_intent(Intent.CHARGE_DISPUTE, body, profile), explain.return_value)
@@ -73,6 +76,53 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(rules, "negative_balance_topup", return_value=None) as topup:
             await route_intent(Intent.NO_SIGNAL, body, profile)
             topup.assert_called_once_with(profile)
+
+    async def test_cooldown_button_from_config_in_chat_sse(self):
+        url = "https://example.test/pay/verify?step=sim"
+        profile = PROFILES["9000000002"]
+
+        def nlu_response(request):
+            return httpx.Response(200, json={"intent": Intent.INTERNET_DOWN.value})
+
+        cases = (
+            (url, profile, "link"),
+            ("", profile, "handoff"),
+            ("http://example.test/verify", profile, "handoff"),
+            ("https:///verify", profile, "handoff"),
+            ("https://user@example.test/verify", profile, "handoff"),
+            (url, {**profile, "regional_restriction": True}, "regional"),
+        )
+        for configured, current_profile, expected in cases:
+            with self.subTest(configured=configured, expected=expected):
+                async with (
+                    httpx.AsyncClient(base_url="http://stand", transport=httpx.MockTransport(
+                        lambda request: httpx.Response(200, json=current_profile),
+                    )) as stand,
+                    httpx.AsyncClient(base_url="http://nlu", transport=httpx.MockTransport(nlu_response)) as nlu,
+                    httpx.AsyncClient(base_url="http://agent", transport=httpx.ASGITransport(main.app)) as agent,
+                ):
+                    with (
+                        patch.dict(os.environ, {"STAND_CAPTCHA_URL": configured}),
+                        patch.object(main.app.state, "stand", stand, create=True),
+                        patch.object(main.app.state, "nlu", nlu, create=True),
+                    ):
+                        response = await agent.post("/chat", json={"message": "Не работает интернет"},
+                                                    headers={"Authorization": "Bearer learner"})
+
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.headers["content-type"].startswith("text/event-stream"))
+                event = [json.loads(line[6:]) for line in response.text.splitlines()
+                         if line.startswith("data: ")][-1]
+                self.assertEqual(event["type"], "message")
+                if expected == "regional":
+                    self.assertIn("В вашем регионе", event["text"])
+                    self.assertEqual([button["label"] for button in event["buttons"]],
+                                     ["Доступные сервисы", "Позвать оператора"])
+                elif expected == "link":
+                    self.assertEqual(event["buttons"], [{"kind": "link", "label": "Пройти проверку", "url": url}])
+                else:
+                    self.assertIn("исходящий звонок", event["text"])
+                    self.assertEqual([button["kind"] for button in event["buttons"]], ["handoff"])
 
     async def test_apn_ignores_mms_sections_and_handles_text_follow_up(self):
         body = ChatRequest(message="Интернет не работает")

@@ -14,6 +14,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import HttpUrl, ValidationError
 
 from contracts.chat import AnswerRequest, AnswerResponse, ChatRequest, Classification, Intent
 from contracts.events import sse
@@ -41,6 +42,19 @@ CHAT_BUDGET = 5
 ANSWER_TIMEOUT = 2
 # При меньшем остатке бюджета модель не успеет ответить: токены не тратим и сразу показываем текст правил.
 ANSWER_MIN_WINDOW = 0.5
+
+
+def _stand_captcha_url() -> str | None:
+    value = os.getenv("STAND_CAPTCHA_URL", "").strip()
+    if not value.lower().startswith("https://") or value[8:9] == "/" or re.search(r"[\s\\\x00-\x1f\x7f]", value):
+        return None
+    try:
+        url = HttpUrl(value)
+    except ValidationError:
+        return None
+    if url.username is not None or url.password is not None:
+        return None
+    return value
 
 
 def _answer_mode(value: str) -> bool:
@@ -296,7 +310,7 @@ async def events(body: ChatRequest, authorization: str, stand: httpx.AsyncClient
         explained = False
         routed = await route_intent(
             intent, body, profile, owner_checked=bool(numbers or referenced) and profile is not None, load_apn=load_apn,
-            search_kb=search_prefetched, entities=entities,
+            search_kb=search_prefetched, entities=entities, captcha_url=_stand_captcha_url(),
         )
 
         # Модель меняет только текст одного сообщения правил. Кнопки, карточки и handoff остаются как есть.
